@@ -1,0 +1,252 @@
+[
+  {
+    "id": "hello",
+    "category": "Greetings and introductions",
+    "english": "Hello."
+  },
+  {
+    "id": "good-evening",
+    "category": "Greetings and introductions",
+    "english": "Good evening."
+  },
+  {
+    "id": "goodbye",
+    "category": "Greetings and introductions",
+    "english": "Goodbye."
+  },
+  {
+    "id": "see-you-tomorrow",
+    "category": "Greetings and introductions",
+    "english": "See you tomorrow."
+  },
+  {
+    "id": "my-name",
+    "category": "Greetings and introductions",
+    "english": "My name is Alex."
+  },
+  {
+    "id": "your-name",
+    "category": "Greetings and introductions",
+    "english": "What is your name?"
+  },
+  {
+    "id": "nice-to-meet",
+    "category": "Greetings and introductions",
+    "english": "Nice to meet you."
+  },
+  {
+    "id": "where-from",
+    "category": "Greetings and introductions",
+    "english": "Where are you from?"
+  },
+  {
+    "id": "please",
+    "category": "Courtesy and social interaction",
+    "english": "Please."
+  },
+  {
+    "id": "thank-you",
+    "category": "Courtesy and social interaction",
+    "english": "Thank you."
+  },
+  {
+    "id": "youre-welcome",
+    "category": "Courtesy and social interaction",
+    "english": "You’re welcome."
+  },
+  {
+    "id": "excuse-me",
+    "category": "Courtesy and social interaction",
+    "english": "Excuse me."
+  },
+  {
+    "id": "sorry",
+    "category": "Courtesy and social interaction",
+    "english": "I’m sorry."
+  },
+  {
+    "id": "repeat",
+    "category": "Courtesy and social interaction",
+    "english": "Could you repeat that, please?"
+  },
+  {
+    "id": "what-is-this",
+    "category": "Essential questions",
+    "english": "What is this?"
+  },
+  {
+    "id": "what-mean",
+    "category": "Essential questions",
+    "english": "What does that mean?"
+  },
+  {
+    "id": "speak-english",
+    "category": "Essential questions",
+    "english": "Do you speak English?"
+  },
+  {
+    "id": "help-me",
+    "category": "Essential questions",
+    "english": "Can you help me?"
+  },
+  {
+    "id": "write-down",
+    "category": "Essential questions",
+    "english": "Could you write that down?"
+  },
+  {
+    "id": "speak-slowly",
+    "category": "Essential questions",
+    "english": "Could you speak more slowly?"
+  },
+  {
+    "id": "train-station",
+    "category": "Directions and transportation",
+    "english": "Where is the train station?"
+  },
+  {
+    "id": "bathroom",
+    "category": "Directions and transportation",
+    "english": "Where is the bathroom?"
+  },
+  {
+    "id": "bus-airport",
+    "category": "Directions and transportation",
+    "english": "Does this bus go to the airport?"
+  },
+  {
+    "id": "one-ticket",
+    "category": "Directions and transportation",
+    "english": "One ticket, please."
+  },
+  {
+    "id": "left",
+    "category": "Directions and transportation",
+    "english": "Turn left."
+  },
+  {
+    "id": "right",
+    "category": "Directions and transportation",
+    "english": "Turn right."
+  },
+  {
+    "id": "menu",
+    "category": "Food and drink",
+    "english": "Could I see the menu?"
+  },
+  {
+    "id": "water",
+    "category": "Food and drink",
+    "english": "A glass of water, please."
+  },
+  {
+    "id": "no-meat",
+    "category": "Food and drink",
+    "english": "I don’t eat meat."
+  },
+  {
+    "id": "contains-milk",
+    "category": "Food and drink",
+    "english": "Does this contain milk?"
+  },
+  {
+    "id": "table-two",
+    "category": "Food and drink",
+    "english": "A table for two, please."
+  },
+  {
+    "id": "bill",
+    "category": "Food and drink",
+    "english": "The bill, please."
+  },
+  {
+    "id": "one-to-five",
+    "category": "Numbers, time and money",
+    "english": "One, two, three, four, five."
+  },
+  {
+    "id": "six-to-ten",
+    "category": "Numbers, time and money",
+    "english": "Six, seven, eight, nine, ten."
+  },
+  {
+    "id": "what-time",
+    "category": "Numbers, time and money",
+    "english": "What time is it?"
+  },
+  {
+    "id": "opens",
+    "category": "Numbers, time and money",
+    "english": "What time does it open?"
+  },
+  {
+    "id": "price",
+    "category": "Numbers, time and money",
+    "english": "How much does this cost?"
+  },
+  {
+    "id": "card",
+    "category": "Numbers, time and money",
+    "english": "Can I pay by card?"
+  },
+  {
+    "id": "reservation",
+    "category": "Shopping and accommodation",
+    "english": "I have a reservation."
+  },
+  {
+    "id": "room",
+    "category": "Shopping and accommodation",
+    "english": "Do you have a room available?"
+  },
+  {
+    "id": "one-night",
+    "category": "Shopping and accommodation",
+    "english": "For one night, please."
+  },
+  {
+    "id": "checkout",
+    "category": "Shopping and accommodation",
+    "english": "What time is checkout?"
+  },
+  {
+    "id": "another-size",
+    "category": "Shopping and accommodation",
+    "english": "Do you have this in another size?"
+  },
+  {
+    "id": "receipt",
+    "category": "Shopping and accommodation",
+    "english": "Could I have a receipt?"
+  },
+  {
+    "id": "doctor",
+    "category": "Health and emergencies",
+    "english": "I need a doctor."
+  },
+  {
+    "id": "ambulance",
+    "category": "Health and emergencies",
+    "english": "Please call an ambulance."
+  },
+  {
+    "id": "pharmacy",
+    "category": "Health and emergencies",
+    "english": "Where is the nearest pharmacy?"
+  },
+  {
+    "id": "lost-passport",
+    "category": "Health and emergencies",
+    "english": "I’ve lost my passport."
+  },
+  {
+    "id": "unsafe",
+    "category": "Health and emergencies",
+    "english": "I don’t feel safe here."
+  },
+  {
+    "id": "hospital",
+    "category": "Health and emergencies",
+    "english": "Where is the hospital?"
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "code": "it",
+  "name": "Italian",
+  "locale": "it-IT",
+  "variety": "Italy",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum and editorial translations",
+  "revision": "2026-11-29",
+  "phrases": {
+    "hello": "Salve.",
+    "good-evening": "Buonasera.",
+    "goodbye": "Arrivederci.",
+    "see-you-tomorrow": "A domani.",
+    "my-name": "Mi chiamo Alex.",
+    "your-name": "Come si chiama?",
+    "nice-to-meet": "Piacere di conoscerla.",
+    "where-from": "Di dov’è?",
+    "please": "Per favore.",
+    "thank-you": "Grazie.",
+    "youre-welcome": "Prego.",
+    "excuse-me": "Mi scusi.",
+    "sorry": "Mi dispiace.",
+    "repeat": "Potrebbe ripeterlo, per favore?",
+    "what-is-this": "Che cos’è questo?",
+    "what-mean": "Che cosa significa?",
+    "speak-english": "Parla inglese?",
+    "help-me": "Può aiutarmi?",
+    "write-down": "Potrebbe scriverlo?",
+    "speak-slowly": "Potrebbe parlare più lentamente?",
+    "train-station": "Dov’è la stazione ferroviaria?",
+    "bathroom": "Dov’è il bagno?",
+    "bus-airport": "Questo autobus va all’aeroporto?",
+    "one-ticket": "Un biglietto, per favore.",
+    "left": "Giri a sinistra.",
+    "right": "Giri a destra.",
+    "menu": "Potrei vedere il menù?",
+    "water": "Un bicchiere d’acqua, per favore.",
+    "no-meat": "Non mangio carne.",
+    "contains-milk": "Contiene latte?",
+    "table-two": "Un tavolo per due, per favore.",
+    "bill": "Il conto, per favore.",
+    "one-to-five": "Uno, due, tre, quattro, cinque.",
+    "six-to-ten": "Sei, sette, otto, nove, dieci.",
+    "what-time": "Che ore sono?",
+    "opens": "A che ora apre?",
+    "price": "Quanto costa questo?",
+    "card": "Posso pagare con la carta?",
+    "reservation": "Ho una prenotazione.",
+    "room": "Ha una camera libera?",
+    "one-night": "Per una notte, per favore.",
+    "checkout": "Entro che ora devo lasciare la camera?",
+    "another-size": "Ce l’ha in un’altra taglia?",
+    "receipt": "Potrei avere una ricevuta?",
+    "doctor": "Ho bisogno di un medico.",
+    "ambulance": "Chiami un’ambulanza, per favore.",
+    "pharmacy": "Dov’è la farmacia più vicina?",
+    "lost-passport": "Ho perso il passaporto.",
+    "unsafe": "Qui non mi sento al sicuro.",
+    "hospital": "Dov’è l’ospedale?"
+  },
+  "variants": {
+    "your-name": [
+      "Come ti chiami?"
+    ],
+    "excuse-me": [
+      "Scusami."
+    ],
+    "nice-to-meet": [
+      "Piacere di conoscerti."
+    ]
+  },
+  "notes": {
+    "your-name": "Come si chiama? uses polite Lei. With someone you address as tu, ask “Come ti chiami?”",
+    "hello": "Salve works as a neutral greeting. Ciao is informal."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Buonasera. Ho una prenotazione.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "Come si chiama?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Mi chiamo Alex.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "European Union · Working together",
+      "url": "https://op.europa.eu/webpub/com/europe-better-together/en/EUROPE_Organising_together.html",
+      "scope": "Basic greetings and thanks only; general editorial reference."
+    }
+  ],
+  "accessed": "2026-11-29"
+}

@@ -1,0 +1,30 @@
+{
+  "JP": {
+    "title": "South Wind, Clear Sky (Red Fuji)",
+    "artist": "Katsushika Hokusai",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Fuji_southern_wind_clear_morning.jpg",
+    "license": "Public domain",
+    "adaptation": "Landscape detail of the original artwork"
+  },
+  "IT": {
+    "title": "The Grand Canal, Venice",
+    "artist": "Canaletto",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Grand_Canal%2C_Venice_by_Canaletto%2C_Grasset_Collection.jpg",
+    "license": "Public domain",
+    "adaptation": "Landscape detail of the original artwork"
+  },
+  "EG": {
+    "title": "The Great Sphinx, Pyramids of Girzeh",
+    "artist": "Louis Haghe, after David Roberts",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Great_Sphinx%2C_pyramids_of_Girzeh_July_17th_1839_-_David_Roberts%2C_R.A._LCCN2002717585.jpg",
+    "license": "Public domain",
+    "adaptation": "Landscape detail of the original artwork"
+  },
+  "FR": {
+    "title": "The Manneporte (Étretat)",
+    "artist": "Claude Monet",
+    "source": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_La_Manneporte_%28%C3%89tretat%29.jpg",
+    "license": "Public domain",
+    "adaptation": "Landscape detail of the original artwork"
+  }
+}

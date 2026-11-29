@@ -1,0 +1,20 @@
+# Lingua starter packs
+
+The stable key for a learning record is the language code plus the phrase concept ID. Country selection may suggest a course. Moving between countries should preserve the course’s learning history.
+
+The eight curriculum categories have 8, 6, 6, 6, 6, 6, 6 and 6 concepts, respectively. Every initial pack covers the full sequence. The translations target the explicitly named variety. The geographic scope of a language exceeds the scope of its starter pack.
+
+## Content and review
+
+The English prompts, lesson ordering, translations, regional notes and sample hotel conversations are original educational content prepared for this project. The packs carry editorial draft status and a revision date. The listed European Union resource covers basic greetings and thanks. It does not validate the full curriculum. No native-speaker sign-off or recorded pronunciation review has taken place. The native browser voice, when present, is a synthesis aid.
+
+For a new language, retain the stable IDs. Supply a BCP 47 locale compatible with the intended voice, identify the variety and record provenance. Include acceptable alternatives in the optional variants object. Use an English usage note when a standard answer depends on formality, regional usage or the speaker. Add sources for new claims and record speaker review separately from the structural content checks.
+
+## Data shape
+
+* `concepts.json` is the ordered list of IDs, English meanings and categories.
+* A language pack stores primary native-script strings in `phrases`, keyed by concept ID.
+* `variants` contains additional acceptable strings for selected concepts.
+* `notes` contains targeted usage or register guidance for selected concepts.
+* `dialogues` contains short bilingual exchanges and the IDs they revisit.
+* `source`, `revision`, `reviewStatus` and `referenceNotes` record editorial provenance.

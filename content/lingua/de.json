@@ -1,0 +1,113 @@
+{
+  "code": "de",
+  "name": "German",
+  "locale": "de-DE",
+  "variety": "Germany",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum and editorial translations",
+  "revision": "2026-11-29",
+  "phrases": {
+    "hello": "Hallo.",
+    "good-evening": "Guten Abend.",
+    "goodbye": "Auf Wiedersehen.",
+    "see-you-tomorrow": "Bis morgen.",
+    "my-name": "Ich heiße Alex.",
+    "your-name": "Wie heißen Sie?",
+    "nice-to-meet": "Schön, Sie kennenzulernen.",
+    "where-from": "Woher kommen Sie?",
+    "please": "Bitte.",
+    "thank-you": "Danke.",
+    "youre-welcome": "Gern geschehen.",
+    "excuse-me": "Entschuldigung.",
+    "sorry": "Es tut mir leid.",
+    "repeat": "Könnten Sie das bitte wiederholen?",
+    "what-is-this": "Was ist das?",
+    "what-mean": "Was bedeutet das?",
+    "speak-english": "Sprechen Sie Englisch?",
+    "help-me": "Können Sie mir helfen?",
+    "write-down": "Könnten Sie das aufschreiben?",
+    "speak-slowly": "Könnten Sie langsamer sprechen?",
+    "train-station": "Wo ist der Bahnhof?",
+    "bathroom": "Wo ist die Toilette?",
+    "bus-airport": "Fährt dieser Bus zum Flughafen?",
+    "one-ticket": "Eine Fahrkarte, bitte.",
+    "left": "Biegen Sie links ab.",
+    "right": "Biegen Sie rechts ab.",
+    "menu": "Dürfte ich die Speisekarte sehen?",
+    "water": "Ein Glas Wasser, bitte.",
+    "no-meat": "Ich esse kein Fleisch.",
+    "contains-milk": "Ist da Milch drin?",
+    "table-two": "Einen Tisch für zwei, bitte.",
+    "bill": "Die Rechnung, bitte.",
+    "one-to-five": "Eins, zwei, drei, vier, fünf.",
+    "six-to-ten": "Sechs, sieben, acht, neun, zehn.",
+    "what-time": "Wie spät ist es?",
+    "opens": "Um wie viel Uhr öffnet es?",
+    "price": "Wie viel kostet das?",
+    "card": "Kann ich mit Karte bezahlen?",
+    "reservation": "Ich habe eine Reservierung.",
+    "room": "Haben Sie ein Zimmer frei?",
+    "one-night": "Für eine Nacht, bitte.",
+    "checkout": "Bis wann muss ich auschecken?",
+    "another-size": "Haben Sie das in einer anderen Größe?",
+    "receipt": "Könnte ich eine Quittung bekommen?",
+    "doctor": "Ich brauche einen Arzt.",
+    "ambulance": "Rufen Sie bitte einen Krankenwagen.",
+    "pharmacy": "Wo ist die nächste Apotheke?",
+    "lost-passport": "Ich habe meinen Reisepass verloren.",
+    "unsafe": "Ich fühle mich hier nicht sicher.",
+    "hospital": "Wo ist das Krankenhaus?"
+  },
+  "variants": {
+    "your-name": [
+      "Wie heißt du?"
+    ],
+    "please": [
+      "Bitte schön."
+    ],
+    "excuse-me": [
+      "Entschuldigen Sie bitte."
+    ]
+  },
+  "notes": {
+    "your-name": "Sie is the polite form of address. With someone you address as du, ask “Wie heißt du?”",
+    "youre-welcome": "Gern geschehen is a common response to thanks."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Guten Abend. Ich habe eine Reservierung.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "Wie heißen Sie?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Ich heiße Alex.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "European Union · Working together",
+      "url": "https://op.europa.eu/webpub/com/europe-better-together/en/EUROPE_Organising_together.html",
+      "scope": "Basic greetings and thanks only; general editorial reference."
+    }
+  ],
+  "accessed": "2026-11-29"
+}

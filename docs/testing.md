@@ -1,0 +1,9 @@
+# Testing
+
+Use Node 22+ and npm ci. The content and model suite runs with npm test. npm run build performs a strict TypeScript check and creates the offline production build.
+
+Install browser engines with npx playwright install --with-deps chromium firefox webkit. Run npm run playtest after the build. The runner serves dist at a temporary loopback port, interacts through normal UI controls, and closes the server. Set FULL_QA=1 for the 100-session browser exercise; set BROWSER=firefox or BROWSER=webkit for the same feature smoke tests on those engines. CHROMIUM_BINARY can point to an available Chromium binary. No live services or credentials are required.
+
+World-data tests validate spherical inclusion, ring orientation, stable IDs, country/language relationships and source references. Historical checks cover place and date metadata. Curriculum checks cover all translations and eight category counts. Deterministic runs exercise 120 five-question sessions, 100 complete strategy matches, and 100 intervention simulations paired with 100 passive baselines. Browser checks cover map hits, a linked lesson, offline loading, profile persistence, equal daily challenges and responsive touch controls.
+
+The capture script tools/capture.mjs uses Playwright video and local FFmpeg to generate screenshots and both trailer orientations from actual gameplay. Browser touch emulation and headless WebKit are separate from physical iPhone/Safari testing.

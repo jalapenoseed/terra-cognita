@@ -1,0 +1,113 @@
+{
+  "code": "es",
+  "name": "Spanish",
+  "locale": "es-ES",
+  "variety": "Spain",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum and editorial translations",
+  "revision": "2026-11-29",
+  "phrases": {
+    "hello": "Hola.",
+    "good-evening": "Buenas noches.",
+    "goodbye": "Adiós.",
+    "see-you-tomorrow": "Hasta mañana.",
+    "my-name": "Me llamo Alex.",
+    "your-name": "¿Cómo se llama?",
+    "nice-to-meet": "Mucho gusto.",
+    "where-from": "¿De dónde es usted?",
+    "please": "Por favor.",
+    "thank-you": "Gracias.",
+    "youre-welcome": "De nada.",
+    "excuse-me": "Disculpe.",
+    "sorry": "Lo siento.",
+    "repeat": "¿Podría repetirlo, por favor?",
+    "what-is-this": "¿Qué es esto?",
+    "what-mean": "¿Qué significa eso?",
+    "speak-english": "¿Habla inglés?",
+    "help-me": "¿Me puede ayudar?",
+    "write-down": "¿Podría escribirlo?",
+    "speak-slowly": "¿Podría hablar más despacio?",
+    "train-station": "¿Dónde está la estación de tren?",
+    "bathroom": "¿Dónde está el baño?",
+    "bus-airport": "¿Este autobús va al aeropuerto?",
+    "one-ticket": "Un billete, por favor.",
+    "left": "Gire a la izquierda.",
+    "right": "Gire a la derecha.",
+    "menu": "¿Podría ver la carta?",
+    "water": "Un vaso de agua, por favor.",
+    "no-meat": "No como carne.",
+    "contains-milk": "¿Esto lleva leche?",
+    "table-two": "Una mesa para dos, por favor.",
+    "bill": "La cuenta, por favor.",
+    "one-to-five": "Uno, dos, tres, cuatro, cinco.",
+    "six-to-ten": "Seis, siete, ocho, nueve, diez.",
+    "what-time": "¿Qué hora es?",
+    "opens": "¿A qué hora abre?",
+    "price": "¿Cuánto cuesta esto?",
+    "card": "¿Puedo pagar con tarjeta?",
+    "reservation": "Tengo una reserva.",
+    "room": "¿Tiene una habitación libre?",
+    "one-night": "Para una noche, por favor.",
+    "checkout": "¿A qué hora hay que dejar la habitación?",
+    "another-size": "¿Tiene esto en otra talla?",
+    "receipt": "¿Me puede dar un recibo?",
+    "doctor": "Necesito un médico.",
+    "ambulance": "Llame a una ambulancia, por favor.",
+    "pharmacy": "¿Dónde está la farmacia más cercana?",
+    "lost-passport": "He perdido el pasaporte.",
+    "unsafe": "Aquí no me siento a salvo.",
+    "hospital": "¿Dónde está el hospital?"
+  },
+  "variants": {
+    "your-name": [
+      "¿Cómo te llamas?"
+    ],
+    "excuse-me": [
+      "Disculpa."
+    ],
+    "thank-you": [
+      "Muchas gracias."
+    ]
+  },
+  "notes": {
+    "your-name": "This pack uses usted with a stranger. With someone you address as tú, ask “¿Cómo te llamas?”",
+    "one-ticket": "Billete is usual in Spain. You may hear boleto or pasaje elsewhere."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Buenas noches. Tengo una reserva.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "¿Cómo se llama?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Me llamo Alex.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "European Union · Working together",
+      "url": "https://op.europa.eu/webpub/com/europe-better-together/en/EUROPE_Organising_together.html",
+      "scope": "Basic greetings and thanks only; general editorial reference."
+    }
+  ],
+  "accessed": "2026-11-29"
+}

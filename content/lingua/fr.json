@@ -1,0 +1,117 @@
+{
+  "code": "fr",
+  "name": "French",
+  "locale": "fr-FR",
+  "variety": "France",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum and editorial translations",
+  "revision": "2026-11-29",
+  "phrases": {
+    "hello": "Bonjour.",
+    "good-evening": "Bonsoir.",
+    "goodbye": "Au revoir.",
+    "see-you-tomorrow": "À demain.",
+    "my-name": "Je m’appelle Alex.",
+    "your-name": "Comment vous appelez-vous ?",
+    "nice-to-meet": "Ravi de faire votre connaissance.",
+    "where-from": "D’où venez-vous ?",
+    "please": "S’il vous plaît.",
+    "thank-you": "Merci.",
+    "youre-welcome": "De rien.",
+    "excuse-me": "Excusez-moi.",
+    "sorry": "Je suis désolé.",
+    "repeat": "Pourriez-vous répéter, s’il vous plaît ?",
+    "what-is-this": "Qu’est-ce que c’est ?",
+    "what-mean": "Qu’est-ce que ça veut dire ?",
+    "speak-english": "Parlez-vous anglais ?",
+    "help-me": "Pouvez-vous m’aider ?",
+    "write-down": "Pourriez-vous l’écrire ?",
+    "speak-slowly": "Pourriez-vous parler plus lentement ?",
+    "train-station": "Où est la gare ?",
+    "bathroom": "Où sont les toilettes ?",
+    "bus-airport": "Ce bus va-t-il à l’aéroport ?",
+    "one-ticket": "Un billet, s’il vous plaît.",
+    "left": "Tournez à gauche.",
+    "right": "Tournez à droite.",
+    "menu": "Puis-je voir le menu ?",
+    "water": "Un verre d’eau, s’il vous plaît.",
+    "no-meat": "Je ne mange pas de viande.",
+    "contains-milk": "Est-ce que ça contient du lait ?",
+    "table-two": "Une table pour deux, s’il vous plaît.",
+    "bill": "L’addition, s’il vous plaît.",
+    "one-to-five": "Un, deux, trois, quatre, cinq.",
+    "six-to-ten": "Six, sept, huit, neuf, dix.",
+    "what-time": "Quelle heure est-il ?",
+    "opens": "À quelle heure est-ce que ça ouvre ?",
+    "price": "Combien ça coûte ?",
+    "card": "Puis-je payer par carte ?",
+    "reservation": "J’ai une réservation.",
+    "room": "Avez-vous une chambre libre ?",
+    "one-night": "Pour une nuit, s’il vous plaît.",
+    "checkout": "À quelle heure faut-il libérer la chambre ?",
+    "another-size": "L’avez-vous dans une autre taille ?",
+    "receipt": "Puis-je avoir un reçu ?",
+    "doctor": "J’ai besoin d’un médecin.",
+    "ambulance": "Appelez une ambulance, s’il vous plaît.",
+    "pharmacy": "Où est la pharmacie la plus proche ?",
+    "lost-passport": "J’ai perdu mon passeport.",
+    "unsafe": "Je ne me sens pas en sécurité ici.",
+    "hospital": "Où est l’hôpital ?"
+  },
+  "variants": {
+    "your-name": [
+      "Comment t’appelles-tu ?"
+    ],
+    "please": [
+      "S’il te plaît."
+    ],
+    "sorry": [
+      "Je suis désolée."
+    ],
+    "nice-to-meet": [
+      "Ravie de faire votre connaissance."
+    ]
+  },
+  "notes": {
+    "your-name": "Use vous for polite address. With someone you address as tu, ask “Comment t’appelles-tu ?”",
+    "sorry": "The written form désolée is used by a woman. Both forms sound alike.",
+    "nice-to-meet": "A woman can use ravie. Ravi and ravie are pronounced alike."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Bonsoir. J’ai une réservation.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "Comment vous appelez-vous ?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Je m’appelle Alex.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "European Union · Working together",
+      "url": "https://op.europa.eu/webpub/com/europe-better-together/en/EUROPE_Organising_together.html",
+      "scope": "Basic greetings and thanks only; general editorial reference."
+    }
+  ],
+  "accessed": "2026-11-29"
+}

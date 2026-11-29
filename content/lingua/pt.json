@@ -1,0 +1,113 @@
+{
+  "code": "pt",
+  "name": "Portuguese",
+  "locale": "pt-BR",
+  "variety": "Brazil",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum and editorial translations",
+  "revision": "2026-11-29",
+  "phrases": {
+    "hello": "Olá.",
+    "good-evening": "Boa noite.",
+    "goodbye": "Tchau.",
+    "see-you-tomorrow": "Até amanhã.",
+    "my-name": "Meu nome é Alex.",
+    "your-name": "Qual é o seu nome?",
+    "nice-to-meet": "Prazer em conhecer você.",
+    "where-from": "De onde você é?",
+    "please": "Por favor.",
+    "thank-you": "Obrigado.",
+    "youre-welcome": "De nada.",
+    "excuse-me": "Com licença.",
+    "sorry": "Sinto muito.",
+    "repeat": "Pode repetir, por favor?",
+    "what-is-this": "O que é isto?",
+    "what-mean": "O que isso significa?",
+    "speak-english": "Você fala inglês?",
+    "help-me": "Pode me ajudar?",
+    "write-down": "Pode anotar isso?",
+    "speak-slowly": "Pode falar mais devagar?",
+    "train-station": "Onde fica a estação de trem?",
+    "bathroom": "Onde fica o banheiro?",
+    "bus-airport": "Este ônibus vai para o aeroporto?",
+    "one-ticket": "Uma passagem, por favor.",
+    "left": "Vire à esquerda.",
+    "right": "Vire à direita.",
+    "menu": "Posso ver o cardápio?",
+    "water": "Um copo de água, por favor.",
+    "no-meat": "Eu não como carne.",
+    "contains-milk": "Isso contém leite?",
+    "table-two": "Uma mesa para duas pessoas, por favor.",
+    "bill": "A conta, por favor.",
+    "one-to-five": "Um, dois, três, quatro, cinco.",
+    "six-to-ten": "Seis, sete, oito, nove, dez.",
+    "what-time": "Que horas são?",
+    "opens": "Que horas abre?",
+    "price": "Quanto custa isso?",
+    "card": "Posso pagar com cartão?",
+    "reservation": "Tenho uma reserva.",
+    "room": "Tem um quarto disponível?",
+    "one-night": "Por uma noite, por favor.",
+    "checkout": "Até que horas preciso liberar o quarto?",
+    "another-size": "Tem isso em outro tamanho?",
+    "receipt": "Pode me dar um recibo?",
+    "doctor": "Preciso de um médico.",
+    "ambulance": "Chame uma ambulância, por favor.",
+    "pharmacy": "Onde fica a farmácia mais próxima?",
+    "lost-passport": "Perdi meu passaporte.",
+    "unsafe": "Não me sinto em segurança aqui.",
+    "hospital": "Onde fica o hospital?"
+  },
+  "variants": {
+    "thank-you": [
+      "Obrigada."
+    ],
+    "my-name": [
+      "Eu me chamo Alex."
+    ],
+    "goodbye": [
+      "Até logo."
+    ]
+  },
+  "notes": {
+    "thank-you": "A man traditionally says obrigado and a woman obrigada.",
+    "train-station": "Trem and ônibus are Brazilian terms. In Portugal you will hear comboio and autocarro."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Boa noite. Tenho uma reserva.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "Qual é o seu nome?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Meu nome é Alex.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "European Union · Working together",
+      "url": "https://op.europa.eu/webpub/com/europe-better-together/en/EUROPE_Organising_together.html",
+      "scope": "Basic greetings and thanks only; general editorial reference."
+    }
+  ],
+  "accessed": "2026-11-29"
+}

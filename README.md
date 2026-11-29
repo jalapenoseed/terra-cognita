@@ -1,2 +1,27 @@
-# terra-cognita
-Terra Cognita — an interactive world atlas, phrasebook and history game by Jalapeño Seed Productions
+# Terra Cognita — World Mastery
+
+An interactive field atlas by Jalapeño Seed Productions. Find a place, open its field guide, practice a language and test what you remember. Play a twelve-turn trading rivalry or lead a regional renewable-energy transition.
+
+**[Play the atlas](https://jalapenoseed.github.io/terra-cognita/) · [Jalapeño Seed Arcade](https://jalapenoseed.github.io/jalapeno-arcade/)**
+
+Drag or pinch the map. Select a country or search for a city. Use the layer menu for waterways and political or mastery views. Open the field journal for your progress and the World Systems Lab. Answers earn XP when due. Demonstrating recall on a later day earns retention.
+
+## First field edition
+
+- Atlas and rotatable globe with 264 selectable geographical units, 1,320 cities, 379 named water features and illustrated field guides. Some territories have separate records. Country profiles link their source metadata.
+- Geography sessions include capital recall, map picking, region recognition, a UTC daily draw, optional timers and regional practice.
+- Lingua has five complete 50-concept packs, recognition and written practice, device voice playback, usage notes and bilingual hotel dialogues. Native-speaker review is pending.
+- Chronos includes 36 sourced historical events across 18 countries, a chronological-order game, and geographic site markers.
+- Dominion's first economic campaign has adjacent charters, upgrades, research, trade, two AI settings and scored matches. The first simulation models fictional renewable-energy adoption with grants, network effects, a deadline and a measurable target.
+- Offline-capable PWA with one local journal, review dates, streaks, learning accuracy and earned mastery.
+- Local music and cues, browser speech, accessibility preferences, and mobile portrait/landscape layouts.
+
+## Run and verify
+
+Use Node 22+ and npm. Run `npm ci`, then `npm run dev`. Use `npm test` for content and deterministic model checks. `npm run build` checks TypeScript and writes a self-contained site to `dist/`. Full browser instructions are in [Testing](docs/testing.md).
+
+## Project documents
+
+[Design and roadmap](docs/design.md) · [Architecture and schema](docs/architecture.md) · [Content contributions](docs/contributing-content.md) · [Asset register](docs/licenses.md) · [World data and boundary policy](docs/world-sources.md) · [Deployment](docs/deployment.md) · [Changelog](CHANGELOG.md)
+
+Independent packs are credited separately. The machine-readable country database is distributed under ODbL 1.0. See the register before reusing assets or data.
