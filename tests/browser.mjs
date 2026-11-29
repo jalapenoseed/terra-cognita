@@ -138,7 +138,8 @@ try {
         }),
       );
   });
-  await context.setOffline(true);
+  server.setDisconnected(true);
+  if (kind !== "webkit") await context.setOffline(true);
   await p.reload();
   await p.locator(".peek").waitFor();
   await nav("Languages");
@@ -146,7 +147,8 @@ try {
   await p.getByRole("button", { name: "Read phrasebook" }).click();
   assert.equal(await p.locator(".booklist article").count(), 50);
   await close();
-  await context.setOffline(false);
+  server.setDisconnected(false);
+  if (kind !== "webkit") await context.setOffline(false);
   check("offline reload and a different language pack");
   if (kind === "chromium" && process.env.FULL_QA === "1") {
     await nav("Geography");

@@ -14,7 +14,9 @@ export async function serve() {
     ".webmanifest": "application/manifest+json",
     ".woff2": "font/woff2",
   };
+  let disconnected = false;
   const server = createServer(async (req, res) => {
+    if (disconnected) { req.socket.destroy(); return; }
     try {
       const name = decodeURIComponent(
         new URL(req.url, "http://localhost").pathname,
@@ -38,6 +40,7 @@ export async function serve() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   return {
     url: "http://127.0.0.1:" + server.address().port,
+    setDisconnected: value => { disconnected = value; },
     close: () => server.close(),
   };
 }

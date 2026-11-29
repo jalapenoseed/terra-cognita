@@ -25,3 +25,7 @@ Use Node 22+ and npm. Run `npm ci`, then `npm run dev`. Use `npm test` for conte
 [Design and roadmap](docs/design.md) · [Architecture and schema](docs/architecture.md) · [Content contributions](docs/contributing-content.md) · [Asset register](docs/licenses.md) · [World data and boundary policy](docs/world-sources.md) · [Deployment](docs/deployment.md) · [Changelog](CHANGELOG.md)
 
 Independent packs are credited separately. The machine-readable country database is distributed under ODbL 1.0. See the register before reusing assets or data.
+
+## Gameplay and evidence
+
+[Desktop screenshot](docs/media/atlas-desktop.jpg) · [Phone screenshot](docs/media/atlas-phone.jpg) · [Horizontal gameplay trailer](docs/media/terra-cognita-overview.mp4) · [Vertical gameplay trailer](docs/media/terra-cognita-vertical.mp4) · [Verification report](docs/verification.md)
