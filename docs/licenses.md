@@ -10,6 +10,7 @@
 | History and field notes | Original summaries. Every entry links the factual source and distinguishes independent editorial review. |
 | Language content | Original studio teaching material and draft translations. content/lingua/README.md documents the review path. |
 | Fonts | DM Sans and Cormorant Garamond through Fontsource. SIL Open Font License 1.1. Bundled license notices in public/licenses. |
+| Japanese study font | Glyph subset of Noto Serif CJK JP Regular, distributed under SIL Open Font License 1.1. See [font attribution and license](../public/licenses/japanese-study.txt). |
 | Atlas flags | Panayiotis Lipiridis and flag-icons contributors, [flag-icons 7.6.0](https://github.com/lipis/flag-icons), MIT. The 4:3 SVG illustrations were rendered into one lossless WebP sheet. The original notice is in public/licenses/flag-icons.txt. Flags follow this edition of the collection. Units without an assigned icon use their mapped outline. |
 | Interface icons | Lucide, ISC license. Project compass, monogram animation, icon and presentation composed for Terra Cognita. |
 | UI, build and projection libraries | React (MIT), D3 Geo (ISC), Vite (MIT). Dependency versions in package-lock.json. Third-party distribution notices are in public/licenses. |

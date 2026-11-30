@@ -125,3 +125,12 @@
     font-size: clamp(1.95rem, 8vw, 2.7rem);
   }
 }
+
+.fx-world [role="button"][aria-disabled="false"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fx-world [role="button"]:focus-visible .fx-pin-target {
+  stroke: #ffe2a4;
+  stroke-width: 2;
+}

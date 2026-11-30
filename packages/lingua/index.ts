@@ -2,7 +2,7 @@ import concepts from "../../content/lingua/concepts.json";
 import situations from "../../content/lingua/situations.json";
 import { chooseForStudy, type Journal } from "../progression";
 import { shuffled } from "../quiz-engine";
-import type { Pack } from "../../apps/web/types";
+import { languageNames, type Pack } from "../../apps/web/types";
 
 export type Scene = {
   id: string;
@@ -35,7 +35,7 @@ export type Lesson = {
   touched: number;
 };
 export type Saved = Record<string, Lesson>;
-const codes = ["es", "fr", "de", "it", "pt"];
+const codes = Object.keys(languageNames);
 
 export function createLesson(
   code: string,
@@ -79,9 +79,31 @@ export function accepts(pack: Pack, id: string, value: string) {
       .replace(/\p{P}/gu, " ")
       .replace(/\s+/g, " ")
       .trim();
-  return [pack.phrases[id], ...(pack.variants[id] ?? [])].some(
-    (item) => normalize(item) === normalize(value),
-  );
+  const input = normalize(value);
+  if (
+    [pack.phrases[id], ...(pack.variants[id] ?? [])].some(
+      (item) => normalize(item) === input,
+    )
+  )
+    return true;
+  const romanization = pack.romanization?.[id];
+  if (pack.code !== "ja" || !romanization) return false;
+  // Accept common keyboard spellings of the taught long vowels, including
+  // an unmarked vowel, without discarding unrelated letters in the answer.
+  const latin = (text: string) =>
+    normalize(text.normalize("NFKC")).replace(/\s/g, "");
+  const vowels: Record<string, string> = {
+    ā: "(?:ā|aa|a)",
+    ī: "(?:ī|ii|i)",
+    ū: "(?:ū|uu|u)",
+    ē: "(?:ē|ee|ei|e)",
+    ō: "(?:ō|oo|ou|o)",
+  };
+  const model = latin(romanization);
+  if (!/^[a-zāīūēō]+$/.test(model)) return false;
+  return new RegExp(
+    "^" + Array.from(model, (c) => vowels[c] ?? c).join("") + "$",
+  ).test(latin(value));
 }
 
 export function readSessions(raw: string | null): Saved {

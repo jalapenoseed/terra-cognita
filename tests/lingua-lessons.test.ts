@@ -78,3 +78,39 @@ describe("Lingua situational lessons", () => {
     expect(readSessions(JSON.stringify({ fr: lesson }))).toEqual({});
   });
 });
+
+import japanese from "../content/lingua/ja.json";
+describe("Japanese course", () => {
+  const pack: Pack = japanese;
+  it("covers every existing situation and provides a reading for each native phrase", () => {
+    expect(new Set(Object.keys(pack.romanization!))).toEqual(
+      new Set(conceptMap.keys()),
+    );
+    for (const id of conceptMap.keys()) {
+      expect(pack.phrases[id]).toMatch(/[ぁ-んァ-ン]/u);
+      expect(accepts(pack, id, pack.phrases[id])).toBe(true);
+      expect(accepts(pack, id, pack.romanization![id])).toBe(true);
+    }
+    expect(
+      readSessions(
+        JSON.stringify({
+          ja: createLesson("ja", scenes[0], "Written answer", fresh()),
+        }),
+      ).ja.code,
+    ).toBe("ja");
+  });
+  it("recognizes common long-vowel input without matching unrelated words", () => {
+    for (const reply of [
+      "Arigatō gozaimasu.",
+      "arigatou gozaimasu",
+      "ARIGATO GOZAIMASU",
+      "arigatoogozaimasu",
+    ])
+      expect(accepts(pack, "thank-you", reply)).toBe(true);
+    expect(accepts(pack, "ambulance", "Kyuukyuusha o yonde kudasai")).toBe(
+      true,
+    );
+    expect(accepts(pack, "thank-you", "Arigat")).toBe(false);
+    expect(accepts(pack, "right", pack.romanization!.left)).toBe(false);
+  });
+});

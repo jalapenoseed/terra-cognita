@@ -23,11 +23,13 @@ function Locator({
   place,
   card,
   reveal,
+  onPick,
 }: {
   countries: Country[];
   place: Country;
   card?: FieldCard;
   reveal?: boolean;
+  onPick?: (label: string) => void;
 }) {
   const outline = useMemo(() => {
     const cached = cachedWorld.get(countries);
@@ -45,10 +47,10 @@ function Locator({
     <svg
       className="fx-world"
       viewBox="-3 -4 366 186"
-      role="img"
+      role={onPick ? "group" : "img"}
       aria-label={
         card
-          ? "World map with answer pins. Each answer button includes its coordinates."
+          ? "World map with answer pins. Select a pin on the map or choose its coordinates below."
           : "World map highlighting " + place.name
       }
     >
@@ -74,8 +76,25 @@ function Locator({
       {pins.map((p) => {
         const [x, y] = projection(p.point)!;
         const active = (!card || reveal) && p.name === place.name;
+        const interactive = Boolean(onPick && p.label);
+        const selectPin = () => { if (!reveal) onPick?.(p.label); };
         return (
-          <g key={p.name} transform={"translate(" + x + " " + y + ")"}>
+          <g
+            key={p.name}
+            transform={"translate(" + x + " " + y + ")"}
+            role={interactive ? "button" : undefined}
+            tabIndex={interactive && !reveal ? 0 : undefined}
+            aria-label={interactive ? "Map pin " + p.label + ", " + coords(p.point) : undefined}
+            aria-disabled={interactive ? Boolean(reveal) : undefined}
+            onClick={interactive ? selectPin : undefined}
+            onKeyDown={interactive ? event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectPin();
+              }
+            } : undefined}
+          >
+            {interactive && <circle className="fx-pin-target" r="18" fill="transparent" />}
             <circle
               r={p.label ? 7 : 6}
               fill={active ? "#f1cd81" : "#183a3d"}
@@ -243,6 +262,7 @@ export default function FieldExercise({
               countries={countries}
               place={country}
               card={card}
+              onPick={choose}
               reveal={picked !== null}
             />
           )}

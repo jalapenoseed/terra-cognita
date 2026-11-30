@@ -47,7 +47,7 @@ async function tap(locator) {
   assert(
     box && box.width >= 24 && box.height >= 24,
     "undersized interactive control: " +
-      (await locator.innerText()) +
+      (await locator.textContent()) +
       " " +
       JSON.stringify(box),
   );
@@ -102,7 +102,12 @@ try {
   await tap(button(p, "Practice this place"));
   await tap(button(p, "Begin field check"));
   for (let i = 0; i < 3; i++) {
-    await tap(p.locator(".fx-answers button").first());
+    if (i === 0) {
+      await tap(p.getByRole("button", {name: /^Map pin A,/}));
+      assert(await p.getByRole("button", {name: /^Map pin A,/}).isDisabled());
+    } else {
+      await tap(p.locator(".fx-answers button").first());
+    }
     await p.locator(".fx-feedback").waitFor();
     await tap(button(p, i === 2 ? "See field result" : "Next fact"));
   }
@@ -204,6 +209,15 @@ try {
   await capture(page, "namibia-atlas-desktop");
   await withinViewport(page);
   assert.deepEqual(errors, []);
+  await page.goto(server.url + "#practice/NAM");
+  await button(page, "Begin field check").press("Enter");
+  await page.getByRole("heading", { name: "Which pin marks Namibia?" }).waitFor();
+  await page.keyboard.press("Tab");
+  const keyboardPin = page.getByRole("button", {name: /^Map pin A,/});
+  assert(await keyboardPin.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Space");
+  await page.locator(".fx-feedback").waitFor();
+  assert(await keyboardPin.isDisabled());
   console.log(
     "PASS 1440×900 slash search, Enter selection, Tab to guide, Escape return; no page errors",
   );

@@ -1,6 +1,6 @@
 {
   "name": "terra-cognita",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An interactive atlas with country field guides, guided journeys, and travel language practice.",
   "scripts": {
     "test": "vitest run",

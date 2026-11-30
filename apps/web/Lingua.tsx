@@ -33,7 +33,7 @@ import {
 } from "../../packages/lingua";
 import "./lingua.css";
 
-const loaders = import.meta.glob("../../content/lingua/{es,fr,de,it,pt}.json", {
+const loaders = import.meta.glob("../../content/lingua/[a-z][a-z].json", {
   import: "default",
 });
 const badges = {
@@ -227,6 +227,12 @@ export default function Lingua({
       <Volume2 size={16} />
     </button>
   );
+  const reading = (id: string) =>
+    pack?.romanization?.[id] ? (
+      <span className="lingua-reading" lang={pack.code + "-Latn"}>
+        {pack.romanization[id]}
+      </span>
+    ) : null;
   const audio = (text: string) => (
     <div className="lingua-audio">
       {voice ? (
@@ -368,6 +374,14 @@ export default function Lingua({
                     <div key={i}>
                       <small>{l.role}</small>
                       <b lang={pack.locale}>{l.text}</b>
+                      {l.romanization && (
+                        <span
+                          className="lingua-reading"
+                          lang={pack.code + "-Latn"}
+                        >
+                          {l.romanization}
+                        </span>
+                      )}
                       <span>{l.english}</span>
                     </div>
                   ))}
@@ -461,6 +475,7 @@ export default function Lingua({
                           </strong>
                           {readButton(c.id)}
                         </div>
+                        {reading(c.id)}
                         {pack.notes[c.id] && <p>{pack.notes[c.id]}</p>}
                       </article>
                     ))}
@@ -522,6 +537,7 @@ export default function Lingua({
                     <Mic size={19} />
                     <span className="lingua-label">Say it aloud</span>
                     <strong lang={pack.locale}>{current}</strong>
+                    {reading(card.id)}
                     <span>{concept.english}</span>
                     {audio(current)}
                   </div>
@@ -548,10 +564,18 @@ export default function Lingua({
                         {listening
                           ? "Play the phrase and choose its meaning."
                           : lesson.mode === "Written answer"
-                            ? "Write the phrase you would say."
+                            ? pack.romanization
+                              ? "Write in Japanese script or romaji. Long-vowel marks are optional."
+                              : "Write the phrase you would say."
                             : "Choose the phrase you would say."}
                       </p>
                       {listening && audio(current)}
+                      {listening && pack.romanization && (
+                        <details className="lingua-latin-hint">
+                          <summary>Show romanization</summary>
+                          {reading(card.id)}
+                        </details>
+                      )}
                       {lesson.mode === "Listening" && !voice && (
                         <p className="muted">
                           Audio is unavailable here. Use written recognition to
@@ -623,6 +647,7 @@ export default function Lingua({
                           </p>
                         )}
                         <strong lang={pack.locale}>{current}</strong>
+                        {reading(card.id)}
                         <p>{pack.notes[card.id] ?? scene.prompts[card.id]}</p>
                         {pack.variants[card.id]?.length > 0 && (
                           <p>
@@ -666,6 +691,7 @@ export default function Lingua({
                   <li key={c.id}>
                     <span>
                       <b lang={pack.locale}>{pack.phrases[c.id]}</b>
+                      {reading(c.id)}
                       <small>{conceptMap.get(c.id)?.english}</small>
                     </span>
                     <span>

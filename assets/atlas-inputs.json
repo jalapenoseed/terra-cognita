@@ -1,0 +1,9 @@
+{
+  "geometry": "90e71498028122d153f8055563f8a8087658eb6e184e8deaa1bc1e746bb4ab70",
+  "pickRGBA": "e11872f69b661e6223c8ace86f734783ea0a201fcf4005261c40e4e05740647d",
+  "assets/world-relief.webp": "6b072e07a23cf6d732571cecb8272092c03605d264170fbc2bd278d3ad519d16",
+  "packages/map-engine/geometry.ts": "a020b2a3cfc330261d368f4105bec262d2300daa974ddc68e089df4b727a0af8",
+  "packages/map-engine/surfaces.ts": "4ee5ea29e796e14b5d786d4008dccfa8d8af47a2d89fc927c25f39d8154506f3",
+  "assets/atlas-physical.webp": "dfec27ca50c04244e7993f46e31115a25ca743e7c5141fb0c873eb623cb32f0a",
+  "assets/atlas-picking.webp": "350816db1ba5034d713f528d86ddbf833a962ead9a05644506a43d1bf3c364d1"
+}

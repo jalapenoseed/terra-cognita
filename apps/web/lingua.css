@@ -284,3 +284,24 @@
     height: 33px;
   }
 }
+@font-face {
+  font-family: "Terra Japanese Study";
+  src: url("../../assets/japanese-study.woff") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.lingua [lang="ja-JP"] {
+  font-family:
+    "Hiragino Mincho ProN", "Yu Mincho", "Terra Japanese Study", serif;
+  line-height: 1.45;
+}
+.lingua .lingua-reading {
+  display: block;
+  width: 100%;
+  font: 500 0.9rem/1.45 var(--sans);
+  color: #40574e;
+}
+.lingua .lingua-latin-hint {
+  padding: 0.5rem 0;
+  margin: 0.4rem 0;
+}

@@ -1,0 +1,184 @@
+{
+  "code": "ja",
+  "name": "Japanese",
+  "locale": "ja-JP",
+  "variety": "Japan",
+  "review": "Draft · native-speaker review pending",
+  "source": "Original Terra Cognita travel curriculum, editorial translations and romanization",
+  "revision": "2026-11-30",
+  "phrases": {
+    "hello": "こんにちは。",
+    "good-evening": "こんばんは。",
+    "goodbye": "失礼します。",
+    "see-you-tomorrow": "また明日。",
+    "my-name": "アレックスといいます。",
+    "your-name": "お名前は何ですか。",
+    "nice-to-meet": "お会いできてうれしいです。",
+    "where-from": "ご出身はどちらですか。",
+    "please": "お願いします。",
+    "thank-you": "ありがとうございます。",
+    "youre-welcome": "どういたしまして。",
+    "excuse-me": "すみません。",
+    "sorry": "ごめんなさい。",
+    "repeat": "もう一度言っていただけますか。",
+    "what-is-this": "これは何ですか。",
+    "what-mean": "それはどういう意味ですか。",
+    "speak-english": "英語を話せますか。",
+    "help-me": "手伝っていただけますか。",
+    "write-down": "それを書いていただけますか。",
+    "speak-slowly": "もう少しゆっくり話していただけますか。",
+    "train-station": "駅はどこですか。",
+    "bathroom": "トイレはどこですか。",
+    "bus-airport": "このバスは空港に行きますか。",
+    "one-ticket": "切符を一枚ください。",
+    "left": "左に曲がってください。",
+    "right": "右に曲がってください。",
+    "menu": "メニューを見せていただけますか。",
+    "water": "お水を一杯ください。",
+    "no-meat": "肉は食べません。",
+    "contains-milk": "これには牛乳が入っていますか。",
+    "table-two": "二人用の席をお願いします。",
+    "bill": "お会計をお願いします。",
+    "one-to-five": "いち、に、さん、よん、ご。",
+    "six-to-ten": "ろく、なな、はち、きゅう、じゅう。",
+    "what-time": "今何時ですか。",
+    "opens": "何時に開きますか。",
+    "price": "これはいくらですか。",
+    "card": "カードで払えますか。",
+    "reservation": "予約しています。",
+    "room": "空いている部屋はありますか。",
+    "one-night": "一泊でお願いします。",
+    "checkout": "チェックアウトは何時までですか。",
+    "another-size": "これは別のサイズもありますか。",
+    "receipt": "領収書をいただけますか。",
+    "doctor": "医師の診察が必要です。",
+    "ambulance": "救急車を呼んでください。",
+    "pharmacy": "一番近い薬局はどこですか。",
+    "lost-passport": "パスポートをなくしました。",
+    "unsafe": "ここは安全だとは思えません。",
+    "hospital": "病院はどこですか。"
+  },
+  "romanization": {
+    "hello": "Konnichiwa.",
+    "good-evening": "Konbanwa.",
+    "goodbye": "Shitsurei shimasu.",
+    "see-you-tomorrow": "Mata ashita.",
+    "my-name": "Arekkusu to iimasu.",
+    "your-name": "Onamae wa nan desu ka?",
+    "nice-to-meet": "Oai dekite ureshii desu.",
+    "where-from": "Goshusshin wa dochira desu ka?",
+    "please": "Onegai shimasu.",
+    "thank-you": "Arigatō gozaimasu.",
+    "youre-welcome": "Dō itashimashite.",
+    "excuse-me": "Sumimasen.",
+    "sorry": "Gomennasai.",
+    "repeat": "Mō ichido itte itadakemasu ka?",
+    "what-is-this": "Kore wa nan desu ka?",
+    "what-mean": "Sore wa dō iu imi desu ka?",
+    "speak-english": "Eigo o hanasemasu ka?",
+    "help-me": "Tetsudatte itadakemasu ka?",
+    "write-down": "Sore o kaite itadakemasu ka?",
+    "speak-slowly": "Mō sukoshi yukkuri hanashite itadakemasu ka?",
+    "train-station": "Eki wa doko desu ka?",
+    "bathroom": "Toire wa doko desu ka?",
+    "bus-airport": "Kono basu wa kūkō ni ikimasu ka?",
+    "one-ticket": "Kippu o ichimai kudasai.",
+    "left": "Hidari ni magatte kudasai.",
+    "right": "Migi ni magatte kudasai.",
+    "menu": "Menyū o misete itadakemasu ka?",
+    "water": "Omizu o ippai kudasai.",
+    "no-meat": "Niku wa tabemasen.",
+    "contains-milk": "Kore ni wa gyūnyū ga haitte imasu ka?",
+    "table-two": "Futariyō no seki o onegai shimasu.",
+    "bill": "Okaikei o onegai shimasu.",
+    "one-to-five": "Ichi, ni, san, yon, go.",
+    "six-to-ten": "Roku, nana, hachi, kyū, jū.",
+    "what-time": "Ima nanji desu ka?",
+    "opens": "Nanji ni akimasu ka?",
+    "price": "Kore wa ikura desu ka?",
+    "card": "Kādo de haraemasu ka?",
+    "reservation": "Yoyaku shite imasu.",
+    "room": "Aite iru heya wa arimasu ka?",
+    "one-night": "Ippaku de onegai shimasu.",
+    "checkout": "Chekkuauto wa nanji made desu ka?",
+    "another-size": "Kore wa betsu no saizu mo arimasu ka?",
+    "receipt": "Ryōshūsho o itadakemasu ka?",
+    "doctor": "Ishi no shinsatsu ga hitsuyō desu.",
+    "ambulance": "Kyūkyūsha o yonde kudasai.",
+    "pharmacy": "Ichiban chikai yakkyoku wa doko desu ka?",
+    "lost-passport": "Pasupōto o nakushimashita.",
+    "unsafe": "Koko wa anzen da to wa omoemasen.",
+    "hospital": "Byōin wa doko desu ka?"
+  },
+  "variants": {
+    "goodbye": [
+      "さようなら。"
+    ],
+    "my-name": [
+      "アレックスです。"
+    ],
+    "nice-to-meet": [
+      "はじめまして。"
+    ]
+  },
+  "notes": {
+    "goodbye": "Shitsurei shimasu is a polite way to excuse yourself as you leave. With friends you can use jaa ne.",
+    "nice-to-meet": "Hajimemashite is a conventional greeting when meeting for the first time.",
+    "hello": "The final は in this greeting is pronounced wa.",
+    "good-evening": "Use konbanwa on meeting someone in the evening.",
+    "please": "Onegai shimasu works for a request. The wording changes when you ask someone to perform a particular action.",
+    "excuse-me": "Sumimasen can get someone’s attention or express an apology.",
+    "my-name": "To iimasu introduces the name you use. Replace Arekkusu with your own name.",
+    "repeat": "Itadakemasu ka makes the request polite.",
+    "one-ticket": "Mai is a counter for flat items such as tickets.",
+    "one-to-five": "These are counting forms. The forms for people, flat things and nights can differ.",
+    "table-two": "Futari is the count for two people.",
+    "one-night": "Ippaku means a one-night stay.",
+    "receipt": "Ryōshūsho usually means a formal receipt. A till receipt is commonly called reshīto."
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "こんばんは。予約しています。",
+          "romanization": "Konbanwa. Yoyaku shite imasu.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "お名前を伺ってもよろしいですか。",
+          "romanization": "Onamae o ukagatte mo yoroshii desu ka?",
+          "english": "May I have your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "アレックスといいます。",
+          "romanization": "Arekkusu to iimasu.",
+          "english": "My name is Alex."
+        }
+      ]
+    }
+  ],
+  "reviewStatus": "draft",
+  "referenceNotes": [
+    {
+      "title": "Japan Foundation · Irodori Starter (A1)",
+      "url": "https://www.irodori.jpf.go.jp/en/starter/pdf.html",
+      "scope": "Reference for beginner travel and everyday communication settings."
+    },
+    {
+      "title": "Japan Foundation · Irodori Starter contents",
+      "url": "https://www.irodori.jpf.go.jp/assets/data/starter/pdf/X_contents_en.pdf",
+      "scope": "Reference for greetings and usage contexts. Native-speaker review of the original pack remains pending."
+    }
+  ],
+  "accessed": "2026-11-30"
+}

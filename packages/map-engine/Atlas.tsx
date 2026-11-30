@@ -1,14 +1,13 @@
-import { sphericalGeometry } from "./geometry";
+import { atlasGeometry, createSurface, renderSurface, renderPicking, W, H, type Layer, type Hydro } from "./surfaces";
+import physicalURL from "../../assets/atlas-physical.webp?url";
+import pickingURL from "../../assets/atlas-picking.webp?url";
+export type { Layer } from "./surfaces";
 import reliefURL from "../../assets/world-relief.webp?url";
 import hydroURL from "../../content/hydrography.json?url";
-import type { Geometry } from "geojson";
-import React, { useEffect, useRef } from "react";
-import { geoEquirectangular, geoPath } from "d3-geo";
+import React, { useEffect, useRef, useMemo } from "react";
 import type { Country, Pair } from "../../apps/web/types";
 export type View = { lon: number; lat: number; zoom: number; globe: boolean };
 export const homeView: View = { lon: 11, lat: 14, zoom: 1, globe: false };
-export type Layer = "Physical" | "Political" | "Mastery";
-type Hydro = { features: { name: string; kind: string; geometry: Geometry }[] };
 type Props = {
   water: boolean;
   countries: Country[];
@@ -27,131 +26,6 @@ type Props = {
 };
 const rad = Math.PI / 180,
   wrap = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
-const W = 2800,
-  H = W / 2;
-const hue = [
-  "#b7b899",
-  "#c5b79a",
-  "#9da991",
-  "#d1bf9c",
-  "#a7b39a",
-  "#b9b095",
-  "#b0bca5",
-];
-function build(
-  countries: Country[],
-  relief: HTMLImageElement | null,
-  layer: Layer,
-  mastered: Set<string>,
-  accessible: boolean,
-  hydro: Hydro | null,
-) {
-  const base = document.createElement("canvas"),
-    hit = document.createElement("canvas");
-  base.width = hit.width = W;
-  base.height = hit.height = H;
-  const ctx = base.getContext("2d", { willReadFrequently: true })!,
-    pick = hit.getContext("2d", { willReadFrequently: true })!;
-  const proj = geoEquirectangular()
-    .translate([W / 2, H / 2])
-    .scale(W / (2 * Math.PI));
-  const geo = geoPath(proj);
-  const paths = countries.map((c) => {
-    if (!c.geometry) return null;
-    const g = sphericalGeometry(c.geometry);
-    return new Path2D(geo(g) || "");
-  });
-  const ocean = ctx.createLinearGradient(0, 0, W, H);
-  ocean.addColorStop(0, "#30565b");
-  ocean.addColorStop(0.45, "#254e55");
-  ocean.addColorStop(1, "#173e47");
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, W, H);
-  if (relief) {
-    ctx.globalAlpha = 0.23;
-    ctx.drawImage(relief, 0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  for (const [lineWidth, alpha] of [
-    [23, 0.07],
-    [14, 0.12],
-    [7, 0.18],
-  ]) {
-    ctx.strokeStyle = "rgba(161,192,180," + alpha + ")";
-    ctx.lineWidth = lineWidth;
-    for (const p of paths) if (p) ctx.stroke(p);
-  }
-  const land = new Path2D();
-  paths.forEach((p, i) => {
-    if (!p) return;
-    land.addPath(p);
-    const c = countries[i];
-    ctx.fillStyle =
-      layer === "Mastery"
-        ? mastered.has(c.id)
-          ? "#efcc75"
-          : "#708d88"
-        : layer === "Political"
-          ? hue[i % hue.length]
-          : "#b7baa2";
-    ctx.fill(p);
-    const id = i + 1;
-    pick.fillStyle =
-      "rgb(" +
-      ((id >> 16) & 255) +
-      "," +
-      ((id >> 8) & 255) +
-      "," +
-      (id & 255) +
-      ")";
-    pick.fill(p);
-  });
-  if (relief) {
-    ctx.save();
-    ctx.clip(land);
-    ctx.globalAlpha =
-      layer === "Physical" ? 0.96 : layer === "Political" ? 0.36 : 0.19;
-    ctx.drawImage(relief, 0, 0, W, H);
-    ctx.restore();
-  }
-  for (const p of paths)
-    if (p) {
-      ctx.lineWidth = layer === "Political" ? 1.85 : 1.12;
-      ctx.strokeStyle = accessible ? "#152f39" : "#697969";
-      ctx.stroke(p);
-    }
-  if (hydro) {
-    for (const f of hydro.features) {
-      const shape = new Path2D(geo(f.geometry) || "");
-      ctx.strokeStyle = "#407b85";
-      ctx.lineWidth = 1.9;
-      if (f.kind === "lake") {
-        ctx.fillStyle = "#638e94";
-        ctx.fill(shape);
-      } else ctx.stroke(shape);
-    }
-  }
-  ctx.strokeStyle = "rgba(200,213,189,.16)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 0; x < W; x += W / 24) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-  }
-  for (let y = 0; y < H; y += W / 24) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-  }
-  ctx.stroke();
-  return {
-    base,
-    hit: pick.getImageData(0, 0, W, H).data,
-    pixels: ctx.getImageData(0, 0, W, H).data,
-    paths,
-  };
-}
 type Projection = {
   place: (p: Pair) => Pair | null;
   invert: (x: number, y: number) => Pair | null;
@@ -243,90 +117,129 @@ const overviewIds = new Set([
   "ESP",
   "JPN",
 ]);
+const images = new Map<string, Promise<HTMLImageElement>>();
+function loadImage(url: string) {
+  let pending = images.get(url);
+  if (!pending) {
+    pending = new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        images.delete(url);
+        reject(new Error("Map image could not load"));
+      };
+      img.src = url;
+    });
+    images.set(url, pending);
+  }
+  return pending;
+}
+let hydroData: Promise<Hydro> | undefined;
+function loadHydro() {
+  return (hydroData ??= fetch(hydroURL)
+    .then((r) => {
+      if (!r.ok) throw new Error("Waterways could not load");
+      return r.json() as Promise<Hydro>;
+    })
+    .catch((e) => {
+      hydroData = undefined;
+      throw e;
+    }));
+}
 export function Atlas(props: Props) {
   const ref = useRef<HTMLCanvasElement>(null),
     live = useRef(props);
   live.current = props;
-  const cityTargets=useRef<{country:Country;city:Country["cities"][number];x:number;y:number}[]>([]);
-  const scene = useRef<ReturnType<typeof build> | null>(null),
-    draw = useRef(() => {}),
+  const cityTargets = useRef<
+    {
+      country: Country;
+      city: Country["cities"][number];
+      x: number;
+      y: number;
+    }[]
+  >([]);
+  const geometry = useMemo(
+    () => atlasGeometry(props.countries),
+    [props.countries],
+  );
+  const scene = useRef<{
+    base: HTMLImageElement | HTMLCanvasElement;
+    pixels?: Uint8ClampedArray;
+  } | null>(null);
+  const picker = useRef<CanvasRenderingContext2D | null>(null);
+  const draw = useRef(() => {}),
     raf = useRef(0);
   const schedule = () => {
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(() => draw.current());
   };
-  const hydro = useRef<Hydro | null>(null);
   useEffect(() => {
-    if (!props.water || hydro.current) return;
-    let alive = true;
-    fetch(hydroURL)
-      .then((r) => r.json())
-      .then((data) => {
-        if (alive) {
-          hydro.current = data;
-          const p = live.current;
-          scene.current = build(
-            p.countries,
-            relief.current,
-            p.layer,
-            p.mastered,
-            p.colorblind,
-            data,
-          );
-          schedule();
-        }
+    let active = true;
+    loadImage(pickingURL)
+      .then((img) => {
+        if (!active) return;
+        const ctx = createSurface();
+        ctx.drawImage(img, 0, 0);
+        picker.current = ctx;
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) picker.current = renderPicking(geometry).getContext("2d");
+      });
     return () => {
-      alive = false;
+      active = false;
+      picker.current = null;
     };
-  }, [props.water]);
-  const relief = useRef<HTMLImageElement | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const img = new Image();
-    img.onload = () => {
-      if (alive) {
-        relief.current = img;
-        const p = live.current;
-        scene.current = build(
-          p.countries,
-          img,
-          p.layer,
-          p.mastered,
-          p.colorblind,
-          p.water ? hydro.current : null,
-        );
-        schedule();
-      }
-    };
-    img.src = reliefURL;
-    return () => {
-      alive = false;
-    };
-  }, []);
+  }, [geometry]);
   const retentionKey =
     props.layer === "Mastery" ? [...props.mastered].sort().join(",") : "";
   useEffect(() => {
-    scene.current = build(
-      props.countries,
-      relief.current,
-      props.layer,
-      props.mastered,
-      props.colorblind,
-      props.water ? hydro.current : null,
-    );
-    schedule();
-  }, [
-    props.countries,
-    props.layer,
-    retentionKey,
-    props.colorblind,
-    props.water,
-  ]);
+    let active = true;
+    const standard =
+      props.layer === "Physical" && !props.water && !props.colorblind;
+    async function construct() {
+      let base: HTMLImageElement | HTMLCanvasElement | undefined;
+      if (standard) {
+        try {
+          base = await loadImage(physicalURL);
+        } catch {
+          /* Rebuild from the source geometry if needed. */
+        }
+      }
+      if (!base) {
+        const [relief, water] = await Promise.all([
+          loadImage(reliefURL).catch(() => null),
+          props.water ? loadHydro().catch(() => null) : null,
+        ]);
+        if (!active) return;
+        base = renderSurface(
+          props.countries,
+          geometry,
+          relief,
+          props.layer,
+          props.mastered,
+          props.colorblind,
+          water,
+        );
+      }
+      if (active) {
+        scene.current = { base };
+        schedule();
+      }
+    }
+    void construct();
+    return () => {
+      active = false;
+    };
+  }, [geometry, props.layer, retentionKey, props.colorblind, props.water]);
   useEffect(() => {
     schedule();
-  }, [props.view, props.selected, props.hiddenLabels, props.marker, props.markerLabel]);
+  }, [
+    props.view,
+    props.selected,
+    props.hiddenLabels,
+    props.marker,
+    props.markerLabel,
+  ]);
   draw.current = () => {
     const canvas = ref.current,
       sc = scene.current;
@@ -358,7 +271,7 @@ export function Atlas(props: Props) {
       for (let i = -1; i <= 1; i++) {
         ctx.drawImage(sc.base, x + i * width, y, width, height);
         const ix = p.countries.findIndex((c) => c.id === p.selected),
-          path = sc.paths[ix];
+          path = geometry.path(ix);
         if (path && !p.hiddenLabels) {
           ctx.save();
           ctx.translate(x + i * width, y);
@@ -372,6 +285,14 @@ export function Atlas(props: Props) {
         }
       }
     } else {
+      if (!sc.pixels) {
+        const ctx =
+          sc.base instanceof HTMLCanvasElement
+            ? sc.base.getContext("2d")!
+            : createSurface();
+        if (sc.base !== ctx.canvas) ctx.drawImage(sc.base, 0, 0);
+        sc.pixels = ctx.getImageData(0, 0, W, H).data;
+      }
       const r = s / rad,
         res = Math.min(660, Math.ceil(2 * r));
       const tex = document.createElement("canvas");
@@ -428,7 +349,7 @@ export function Atlas(props: Props) {
       ctx.fillText(str, q[0], q[1]);
       ctx.restore();
     }
-    cityTargets.current=[];
+    cityTargets.current = [];
     if (!p.hiddenLabels) {
       const tiny = w < 700;
       for (const [n, x, y] of oceans)
@@ -484,18 +405,44 @@ export function Atlas(props: Props) {
       }
       const selected = p.countries.find((c) => c.id === p.selected);
       const point = p.marker || selected?.center;
-      if(selected&&v.zoom>=2.5&&p.onCity){
-        ctx.save();ctx.font='12px Georgia';ctx.textBaseline='middle';
-        const pin=point?proj.place(point):null;
-        for(const city of selected.cities){const xy=proj.place(city.center);if(!xy)continue;const [x,y]=xy;
-          if(x<16||x>w-20||y<18||y>h-30||(pin&&Math.hypot(pin[0]-x,pin[1]-y)<20))continue;
-          const width=ctx.measureText(city.name).width;
-          if(cityTargets.current.some(t=>Math.abs(t.x-x)<width+18&&Math.abs(t.y-y)<21))continue;
-          cityTargets.current.push({country:selected,city,x,y});ctx.strokeStyle='#f5eed6';ctx.lineWidth=2.8;ctx.fillStyle='#23464b';
-          ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
-          let tx=x+7;if(tx+width>w-14)tx=x-7-width;
-          ctx.strokeText(city.name,tx,y);ctx.fillText(city.name,tx,y);
-        }ctx.restore()
+      if (selected && v.zoom >= 2.5 && p.onCity) {
+        ctx.save();
+        ctx.font = "12px Georgia";
+        ctx.textBaseline = "middle";
+        const pin = point ? proj.place(point) : null;
+        for (const city of selected.cities) {
+          const xy = proj.place(city.center);
+          if (!xy) continue;
+          const [x, y] = xy;
+          if (
+            x < 16 ||
+            x > w - 20 ||
+            y < 18 ||
+            y > h - 30 ||
+            (pin && Math.hypot(pin[0] - x, pin[1] - y) < 20)
+          )
+            continue;
+          const width = ctx.measureText(city.name).width;
+          if (
+            cityTargets.current.some(
+              (t) => Math.abs(t.x - x) < width + 18 && Math.abs(t.y - y) < 21,
+            )
+          )
+            continue;
+          cityTargets.current.push({ country: selected, city, x, y });
+          ctx.strokeStyle = "#f5eed6";
+          ctx.lineWidth = 2.8;
+          ctx.fillStyle = "#23464b";
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          let tx = x + 7;
+          if (tx + width > w - 14) tx = x - 7 - width;
+          ctx.strokeText(city.name, tx, y);
+          ctx.fillText(city.name, tx, y);
+        }
+        ctx.restore();
       }
       if (selected && point) {
         const q = proj.place(point);
@@ -514,9 +461,15 @@ export function Atlas(props: Props) {
           ctx.fill();
           ctx.stroke();
           ctx.font = "600 13px Georgia";
-          const name = p.markerLabel||selected.name;
+          const name = p.markerLabel || selected.name;
           const length = ctx.measureText(name).width + 17;
-          const labelX=Math.max(5,Math.min(w-length-5,x+length+60>w?x-9-length:x+9));
+          const labelX = Math.max(
+            5,
+            Math.min(
+              w - length - 5,
+              x + length + 60 > w ? x - 9 - length : x + 9,
+            ),
+          );
           ctx.fillStyle = "#183638";
           ctx.fillRect(labelX, y - 12, length, 23);
           ctx.strokeStyle = "#b9a277";
@@ -596,8 +549,13 @@ export function Atlas(props: Props) {
         return;
       }
       if (moved || e.type === "pointercancel") return;
-      const city = cityTargets.current.find(t=>Math.hypot(t.x-pt[0],t.y-pt[1])<12);
-      if(city&&live.current.onCity){live.current.onCity(city.country,city.city);return}
+      const city = cityTargets.current.find(
+        (t) => Math.hypot(t.x - pt[0], t.y - pt[1]) < 12,
+      );
+      if (city && live.current.onCity) {
+        live.current.onCity(city.country, city.city);
+        return;
+      }
       const pos = projection(
           canvas.clientWidth,
           canvas.clientHeight,
@@ -605,13 +563,18 @@ export function Atlas(props: Props) {
         ).invert(...pt),
         sc = scene.current;
       if (!pos || !sc) return;
-      const idx =
-        4 *
-        (Math.min(H - 1, Math.max(0, Math.floor(((90 - pos[1]) * W) / 360))) *
-          W +
-          Math.min(W - 1, Math.max(0, Math.floor(((pos[0] + 180) * W) / 360))));
-      const i =
-        (sc.hit[idx] << 16) + (sc.hit[idx + 1] << 8) + sc.hit[idx + 2] - 1;
+      if (!picker.current)
+        picker.current = renderPicking(geometry).getContext("2d");
+      const x = Math.max(
+        0,
+        Math.min(W - 1, Math.floor(((pos[0] + 180) * W) / 360)),
+      );
+      const y = Math.max(
+        0,
+        Math.min(H - 1, Math.floor(((90 - pos[1]) * W) / 360)),
+      );
+      const hit = picker.current!.getImageData(x, y, 1, 1).data;
+      const i = (hit[0] << 16) + (hit[1] << 8) + hit[2] - 1;
       const c = live.current.countries[i];
       if (c) live.current.onSelect(c.id);
     };
@@ -640,13 +603,39 @@ export function Atlas(props: Props) {
       canvas.removeEventListener("pointercancel", up);
       canvas.removeEventListener("wheel", wheel);
     };
-  }, []);
+  }, [geometry]);
   return (
     <canvas
       ref={ref}
       className="mapcanvas"
       tabIndex={0}
-      onKeyDown={e=>{const steps:Record<string,Pair>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};const delta=steps[e.key];if(delta){e.preventDefault();const d=12/props.view.zoom;props.setView({...props.view,lon:wrap(props.view.lon+delta[0]*d),lat:Math.max(-78,Math.min(78,props.view.lat+delta[1]*d))})}else if(e.key==='+'||e.key==='-'||e.key==='='){e.preventDefault();props.setView({...props.view,zoom:Math.max(.78,Math.min(8,props.view.zoom*(e.key==='-'?1/1.35:1.35)))})}}}
+      onKeyDown={(e) => {
+        const steps: Record<string, Pair> = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, 1],
+          ArrowDown: [0, -1],
+        };
+        const delta = steps[e.key];
+        if (delta) {
+          e.preventDefault();
+          const d = 12 / props.view.zoom;
+          props.setView({
+            ...props.view,
+            lon: wrap(props.view.lon + delta[0] * d),
+            lat: Math.max(-78, Math.min(78, props.view.lat + delta[1] * d)),
+          });
+        } else if (e.key === "+" || e.key === "-" || e.key === "=") {
+          e.preventDefault();
+          props.setView({
+            ...props.view,
+            zoom: Math.max(
+              0.78,
+              Math.min(8, props.view.zoom * (e.key === "-" ? 1 / 1.35 : 1.35)),
+            ),
+          });
+        }
+      }}
       aria-label="Interactive world map. Search for a country or city for keyboard selection."
       role="img"
     />

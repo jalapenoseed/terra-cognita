@@ -10,7 +10,7 @@ const json = (p: string) =>
 const countries: Country[] = json("world.json").countries,
   events: HistoryEvent[] = json("history.json");
 describe("field edition", () => {
-  it("contains five complete, independently keyed 50-phrase books", () => {
+  it("contains six complete, independently keyed 50-phrase books", () => {
     const concepts = json("lingua/concepts.json") as Concept[];
     expect(new Set(concepts.map((c) => c.id)).size).toBe(50);
     const counts = new Map<string, number>();
@@ -18,7 +18,7 @@ describe("field edition", () => {
       counts.set(c.category, (counts.get(c.category) || 0) + 1),
     );
     expect([...counts.values()]).toEqual([8, 6, 6, 6, 6, 6, 6, 6]);
-    for (const iso of ["es", "it", "de", "fr", "pt"]) {
+    for (const iso of ["es", "it", "de", "fr", "pt", "ja"]) {
       const p = json("lingua/" + iso + ".json") as Pack;
       expect(Object.keys(p.phrases).sort()).toEqual(
         concepts.map((c) => c.id).sort(),
