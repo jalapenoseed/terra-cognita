@@ -26,5 +26,76 @@
     "source": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_La_Manneporte_%28%C3%89tretat%29.jpg",
     "license": "Public domain",
     "adaptation": "Landscape detail of the original artwork"
+  },
+  "NA": {
+    "title": "Deadvlei, Namib Desert",
+    "artist": "Mhwater",
+    "source": "https://commons.wikimedia.org/wiki/File:Deadvlei.jpg",
+    "license": "Public domain",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "GH": {
+    "title": "Cape Coast Castle courtyard",
+    "artist": "ZSM",
+    "source": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Castle%2C_Ghana.jpg",
+    "license": "CC BY-SA 3.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "PE": {
+    "title": "Machu Picchu, Cusco",
+    "artist": "Brian Jeffery Beggerly",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Machu_Picchu.jpg",
+    "license": "CC BY 2.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "FJ": {
+    "title": "Wailoaloa Beach, Viti Levu",
+    "artist": "Keith Yahl",
+    "source": "https://commons.wikimedia.org/wiki/File:Fiji_Public_Beach.jpg",
+    "license": "CC BY 2.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "MA": {
+    "title": "Aït Benhaddou",
+    "artist": "Yair Haklai",
+    "source": "https://commons.wikimedia.org/wiki/File:A%C3%AFt_Benhaddou.jpg",
+    "license": "CC BY-SA 4.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "ID": {
+    "title": "Borobudur Temple, Java",
+    "artist": "22Kartika",
+    "source": "https://commons.wikimedia.org/wiki/File:Borobudur_Temple.jpg",
+    "license": "CC BY-SA 3.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "KE": {
+    "title": "Elephants in Amboseli National Park",
+    "artist": "Action4ifaw",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephants_in_Amboseli_Kenya.jpg",
+    "license": "CC BY-SA 4.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "NP": {
+    "title": "Swayambhunath Stupa, Kathmandu",
+    "artist": "Aleksandr Rain",
+    "source": "https://commons.wikimedia.org/wiki/File:Swayambhunath_Stupa_in_Kathmandu.JPG",
+    "license": "CC BY-SA 3.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "BT": {
+    "title": "Paro Taktsang monastery",
+    "artist": "Goyaldevender",
+    "source": "https://commons.wikimedia.org/wiki/File:Paro_Taktsang.jpg",
+    "license": "CC BY-SA 3.0",
+    "adaptation": "Landscape crop, resized and encoded as WebP.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
   }
 }

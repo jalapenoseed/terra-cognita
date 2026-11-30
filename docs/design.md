@@ -23,3 +23,15 @@ The energy scenario uses the same European graph. Fictional adoption rises accor
 | 5 · Global systems | Renewable diffusion with grants, speed, pause, goal and score | Compare multiple scenarios, draw time-series charts and add scenario save slots |
 | 6 · Online | Offline profile and deterministic simulation functions | Independent server validation, private lobbies, abuse controls, test quotas and operator spending controls before launch |
 | 7 · Production | PWA, repeatable functional tests and recorded gameplay | Real-device speech/accessibility audit, richer sound, wider storefront trials and editorial review |
+
+## Country guides edition
+
+The map is the starting point. A first-time player can tap a visible place or take a guided trip. The country card identifies the place, opens its reading and offers a local field check. Completing a question or returning from a guide keeps the selected country in context. The journal brings returning players back to their places and lessons.
+
+| Reference interaction | Implementation in Terra Cognita |
+| --- | --- |
+| [Google Earth map stories](https://www.google.com/intl/en_au/earth/outreach/learn/create-a-map-or-story-in-google-earth-web/) connect a sequence of geographic viewpoints with pictures and short text. | A field trip connects three historical places. At each stop the atlas moves to the site, the player reads a sourced account, then answers a recall question. |
+| [Seterra map practice](https://www.geoguessr.com/vgp/3007) lets learners explore names and practice locating places. | The guide gives the learner geographical context before asking them to locate the country on an unlabeled map. Missed answers get a second round. |
+| [Duolingo’s learning path](https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo/) makes the next lesson and review accessible. | Lingua offers a situation to start or one unfinished lesson to continue. Learners can read, hear, recall and review a phrase. Progress persists independently of countries. |
+
+The first edition left 169 of 264 places without a field note, gallery plate, dated timeline or linked course. Every place now has its own reading, map location and playable check. Smaller territories and disputed regions have more limited coverage. Each guide identifies its source and scope.

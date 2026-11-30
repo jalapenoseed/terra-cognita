@@ -18,3 +18,13 @@ For a new language, retain the stable IDs. Supply a BCP 47 locale compatible wit
 * `notes` contains targeted usage or register guidance for selected concepts.
 * `dialogues` contains short bilingual exchanges and the IDs they revisit.
 * `source`, `revision`, `reviewStatus` and `referenceNotes` record editorial provenance.
+
+## Guided situations
+
+`situations.json` defines eight settings, each with an opening scene and prompts keyed to existing concepts. Together they cover the 50 concepts. A session chooses up to five phrases using the journal’s review schedule, then places them in scene order. A learner can browse the complete phrasebook by curriculum category.
+
+Read-and-say practice leads into recall through choice or writing. Listening exercises appear when the operating system provides a compatible voice. Text remains available on devices without one. Slow and normal playback use the selected local synthesis interface. No recordings of the learner are made.
+
+An unfinished lesson is saved per language under `terra-cognita.lingua.sessions.v1` in browser storage. Pending choices, draft text and graded feedback survive closing the panel or refreshing. Resume buttons can reopen any unfinished lesson. Completed answers feed the shared journal, and learners can repeat only the phrases missed.
+
+Run `npx vitest run tests/lingua-lessons.test.ts` to verify scenario coverage, choices, acceptable variants and restore behavior. After a production build, run `node tests/lingua-browser.mjs` for the 390 × 844 phone flow. Set `CHROMIUM_BINARY` to use an existing Chromium executable.

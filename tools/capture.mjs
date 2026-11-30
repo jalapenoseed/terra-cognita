@@ -56,6 +56,7 @@ try {
     await page.getByRole("button", { name: "Italian phrases" }).click();
     await page.getByRole("button", { name: "Start five phrases" }).click();
     await pause(1050);
+    await page.getByRole("button", { name: "Try from memory" }).click();
     await page.locator(".options button").first().click();
     await pause(900);
     await page.getByRole("button", { name: "Return to atlas" }).click();

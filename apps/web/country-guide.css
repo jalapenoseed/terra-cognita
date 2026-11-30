@@ -1,0 +1,417 @@
+.sheet:has(> .country-guide) {
+  width: min(600px, 100%);
+  padding: 0;
+}
+.sheet:has(> .country-guide) > .close {
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  color: #f9f1df;
+  background: #193b38f2;
+  border: 1px solid #e3d5acc9;
+}
+.country-guide {
+  --cg-gutter: clamp(20px, 4vw, 35px);
+  --cg-muted: #536359;
+  --cg-line: #c5bfaa;
+  --cg-teal: #25534c;
+  min-width: 0;
+  color: var(--ink);
+}
+.country-guide button,
+.country-guide summary {
+  touch-action: manipulation;
+}
+.country-guide :is(button, a, summary):focus-visible {
+  outline: 3px solid #a46b29;
+  outline-offset: 2px;
+}
+.cg-cover {
+  position: relative;
+  height: clamp(150px, 26vh, 238px);
+  margin: 0;
+  overflow: hidden;
+  background: #193c3d;
+  border-bottom: 3px double #ad9766;
+}
+.cg-cover > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.cg-head,
+.cg-body {
+  padding: 23px var(--cg-gutter) 0;
+}
+.cg-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #69522f;
+  font: 600 0.72rem/1.35 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cg-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.country-guide .cg-title h2 {
+  overflow-wrap: anywhere;
+  font: 600 clamp(2.7rem, 5vw, 4rem)/0.99 var(--serif);
+  margin: 8px 0;
+  color: #223e38;
+}
+.cg-flag {
+  max-width: 55px;
+  width: 10%;
+  flex-shrink: 0;
+  text-align: right;
+}
+.cg-flag > * {
+  max-width: 100%;
+}
+.cg-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--cg-muted);
+  font: 400 0.9rem/1.5 var(--sans);
+  gap: 1px 8px;
+}
+.cg-subtitle span + span:before {
+  content: "·";
+  margin-right: 8px;
+}
+.country-guide .cg-status {
+  padding: 9px 11px;
+  border-left: 2px solid #a48750;
+  color: #514b38;
+  background: #dfd9c44a;
+  font-size: 0.87rem;
+}
+.cg-actionbar,
+.cg-learning,
+.cg-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.cg-actionbar {
+  margin: 17px 0 18px;
+}
+.cg-actionbar > button,
+.cg-learning button,
+.cg-places button,
+.cg-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 43px;
+  padding: 8px 12px;
+  border: 1px solid #adae94;
+  border-radius: 3px;
+  color: var(--cg-teal);
+  background: transparent;
+  font: 600 0.86rem/1.25 var(--sans);
+}
+.cg-actionbar > .cg-practice {
+  border-color: #244e45;
+  background: #254e47;
+  color: #faf4de;
+}
+.cg-actionbar > .cg-practice:hover {
+  background: #336357;
+}
+.cg-actionbar > button:not(.cg-practice):hover,
+.cg-learning button:hover,
+.cg-places button:hover,
+.cg-inline:hover {
+  background: #dce3d3;
+}
+.cg-tabs {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 var(--cg-gutter);
+  border-top: 1px solid var(--cg-line);
+  border-bottom: 1px solid var(--cg-line);
+  background: #e8e8d8;
+}
+.cg-tabs button {
+  flex: 0 0 auto;
+  min-height: 45px;
+  padding: 6px 1px 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #4c5e51;
+  font: 600 0.85rem/1.25 var(--sans);
+}
+.cg-tabs button[aria-pressed="true"] {
+  color: #173f36;
+  border-bottom-color: var(--cg-teal);
+}
+.cg-body {
+  padding-top: 0;
+  padding-bottom: 29px;
+}
+.cg-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+  margin: 8px 0 0;
+}
+.cg-facts div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cg-line);
+  min-width: 0;
+}
+.cg-facts dt,
+.country-guide .cg-fine,
+.cg-native small {
+  color: var(--cg-muted);
+  font-size: 0.78rem;
+}
+.cg-facts dd {
+  overflow-wrap: anywhere;
+  margin: 1px 0 0;
+  font: 600 clamp(1.25rem, 2vw, 1.55rem)/1.2 var(--serif);
+}
+.country-guide :is(.cg-chapter, .cg-block) {
+  margin: 22px 0;
+}
+.country-guide h3 {
+  font: 600 clamp(1.65rem, 3vw, 2.15rem)/1.05 var(--serif);
+  margin: 0 0 12px;
+}
+.country-guide h4 {
+  margin: 15px 0 5px;
+  color: var(--cg-muted);
+  font: 600 0.82rem/1.4 var(--sans);
+}
+.country-guide p {
+  font: 400 0.96rem/1.55 var(--sans);
+  overflow-wrap: anywhere;
+}
+.cg-learning button {
+  justify-content: flex-start;
+  border-color: #bdbaa0;
+  background: #faf6e6;
+}
+.cg-learning button svg:last-child {
+  margin-left: 3px;
+}
+.cg-note {
+  margin: 22px 0;
+  padding: 18px 0 18px 16px;
+  border-left: 3px double #aa8d55;
+  background: linear-gradient(90deg, #ded5b646, transparent 75%);
+}
+.cg-note .cg-kicker {
+  margin-bottom: 6px;
+}
+.country-guide .cg-note p {
+  margin: 7px 0;
+}
+.cg-source {
+  display: inline;
+  font-size: 0.79rem;
+  color: #315e52;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #9ca78d;
+  text-underline-offset: 2px;
+}
+.cg-source svg {
+  display: inline;
+  vertical-align: -1px;
+  margin-left: 3px;
+}
+.cg-places {
+  gap: 2px 11px;
+}
+.cg-places button,
+.cg-inline {
+  border: 0;
+  padding: 6px 2px;
+  min-height: 40px;
+  font-weight: 500;
+  justify-content: flex-start;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #a5ad99;
+  text-underline-offset: 3px;
+}
+.country-guide .cg-fine {
+  margin: 4px 0 0;
+}
+.cg-native {
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+.cg-native li {
+  display: grid;
+  gap: 2px;
+}
+.cg-native b {
+  font-size: 1.06rem;
+}
+.cg-timeline {
+  padding-left: 14px;
+  margin: 15px 0 0 2px;
+  border-left: 1px solid #ac985d;
+  list-style: none;
+}
+.cg-timeline li {
+  margin: 0 0 18px;
+  position: relative;
+}
+.cg-timeline li:before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  background: #867142;
+  transform: rotate(45deg);
+}
+.cg-timeline li small {
+  display: block;
+  color: #645533;
+  font-size: 0.81rem;
+}
+.cg-timeline li b {
+  display: block;
+  margin-top: 3px;
+  font: 600 1.35rem/1.2 var(--serif);
+}
+.cg-timeline li p {
+  margin: 4px 0;
+}
+.cg-archiveby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  margin-bottom: 12px;
+  font-size: 0.79rem;
+  color: var(--cg-muted);
+}
+.country-guide .cg-entry {
+  margin: 0;
+  padding: 0;
+}
+.country-guide .cg-entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 1px;
+  font: 600 0.94rem/1.3 var(--sans);
+  color: #254637;
+  list-style: none;
+}
+.cg-entry summary::-webkit-details-marker {
+  display: none;
+}
+.cg-entry[open] summary svg {
+  transform: rotate(90deg);
+}
+.cg-entrytext p {
+  white-space: pre-line;
+  margin: 2px 0 13px;
+}
+.country-guide .cg-references {
+  padding: 16px 0 0;
+  margin-top: 24px;
+}
+.cg-references summary {
+  padding: 3px 0;
+  color: #3e594b;
+  font-weight: 600;
+}
+.country-guide .cg-references p,
+.cg-references li {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.cg-references ul {
+  margin: 8px 0;
+  padding-left: 17px;
+}
+.contrast .country-guide {
+  --cg-muted: #283a30;
+  --cg-line: #736f5c;
+  --cg-teal: #123e31;
+}
+@media (max-width: 660px) {
+  .sheet:has(> .country-guide) {
+    max-height: 96%;
+    border-radius: 5px 5px 0 0;
+  }
+  .cg-cover {
+    height: clamp(115px, 18dvh, 156px);
+  }
+  .cg-head {
+    padding-top: 15px;
+  }
+  .cg-title h2 {
+    font-size: 2.7rem;
+  }
+  .cg-tabs {
+    gap: 13px;
+    padding-inline: 15px;
+  }
+  .cg-tabs button {
+    font-size: 0.8rem;
+  }
+  .cg-facts {
+    margin-top: 2px;
+  }
+  .cg-actionbar {
+    margin: 13px 0;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cg-cover {
+    height: 100px;
+  }
+}
+.cg-cover > .atlasEmblem {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cg-cover figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px var(--cg-gutter) 7px;
+  color: #fff9e9;
+  background: linear-gradient(transparent, #172a2bd1);
+  font: 500 0.77rem/1.3 var(--sans);
+  text-shadow: 0 1px 3px #101a17;
+}
+.cg-cover figcaption span {
+  color: #f1e6cd;
+}
+.cg-note .cg-entrytext p:first-letter {
+  text-transform: uppercase;
+}
+.scrim:has(.country-guide) {
+  overflow: hidden;
+}

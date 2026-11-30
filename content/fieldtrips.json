@@ -1,0 +1,122 @@
+[
+  {
+    "id": "harbours",
+    "title": "Harbours of empire",
+    "intro": "Discover how forts and plantations connected three ports.",
+    "stops": [
+      {
+        "event": "history.pt.belem",
+        "question": "Which river did Belém’s tower guard?",
+        "choices": [
+          "The Guadalquivir",
+          "The Tagus",
+          "The Seine"
+        ],
+        "answer": 1,
+        "feedback": "The tower stood beside the Tagus at the entrance to Lisbon’s port."
+      },
+      {
+        "event": "history.br.salvador-capital",
+        "question": "What did Salvador’s port connect to the region’s sugar plantations?",
+        "choices": [
+          "The Atlantic slave trade",
+          "Indian Ocean spice routes",
+          "Overland silver caravans"
+        ],
+        "answer": 0,
+        "feedback": "Salvador tied the Atlantic trade in enslaved people to the plantation economy around the Bay of All Saints."
+      },
+      {
+        "event": "history.ke.fort-jesus",
+        "question": "Why did the Portuguese build a fort on Mombasa’s coral ridge?",
+        "choices": [
+          "To mark a border in the desert",
+          "To shelter ships on the Tagus",
+          "To oversee the harbour and contest ocean trade"
+        ],
+        "answer": 2,
+        "feedback": "The fort overlooked the harbour, a strategic position on the Indian Ocean trade network."
+      }
+    ]
+  },
+  {
+    "id": "courts",
+    "title": "Seats of power",
+    "intro": "See how the palace, the city and the capital could differ.",
+    "stops": [
+      {
+        "event": "history.jp.nara-capital",
+        "question": "Which buildings help us read Nara’s religious life alongside its palace?",
+        "choices": [
+          "Buddhist temples and Shinto shrines",
+          "Royal dockyards and forts",
+          "Courthouses and observatories"
+        ],
+        "answer": 0,
+        "feedback": "The temples and shrines complement the palace evidence in Japan’s eighth-century capital."
+      },
+      {
+        "event": "history.cn.forbidden-city",
+        "question": "Which dynasties governed from Beijing’s Forbidden City?",
+        "choices": [
+          "Han and Tang",
+          "Qin and Han",
+          "Ming and Qing"
+        ],
+        "answer": 2,
+        "feedback": "Ming rulers built the palace. Qing rulers subsequently used it as a seat of power."
+      },
+      {
+        "event": "history.fr.court-to-versailles",
+        "question": "When the government moved to Versailles, which city kept its formal capital status?",
+        "choices": [
+          "Nara",
+          "Paris",
+          "Lyon"
+        ],
+        "answer": 1,
+        "feedback": "Louis XIV governed from Versailles while Paris remained the formal capital."
+      }
+    ]
+  },
+  {
+    "id": "design",
+    "title": "Designing a city",
+    "intro": "Follow modern design from a workshop to an entire capital.",
+    "stops": [
+      {
+        "event": "history.de.weimar-bauhaus",
+        "question": "What brought artists, craftspeople and designers together in Weimar?",
+        "choices": [
+          "A railway company",
+          "A royal library",
+          "The Bauhaus school"
+        ],
+        "answer": 2,
+        "feedback": "Walter Gropius founded the Bauhaus in Weimar in 1919 to bring these disciplines together."
+      },
+      {
+        "event": "history.au.sydney-design",
+        "question": "What distinguished Jørn Utzon’s winning design for Sydney Harbour?",
+        "choices": [
+          "Curved roofs over performance halls",
+          "One square tower for offices",
+          "A ring of underground gardens"
+        ],
+        "answer": 0,
+        "feedback": "Utzon’s scheme grouped the performance halls beneath a series of curved roofs."
+      },
+      {
+        "event": "history.br.brasilia-capital",
+        "question": "Who designed Brasília’s city plan?",
+        "choices": [
+          "Walter Gropius",
+          "Lúcio Costa",
+          "Jørn Utzon"
+        ],
+        "answer": 1,
+        "feedback": "Lúcio Costa planned the city. Oscar Niemeyer designed major public buildings."
+      }
+    ]
+  }
+]

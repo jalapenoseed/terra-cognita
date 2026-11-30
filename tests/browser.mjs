@@ -52,6 +52,7 @@ try {
   check("city → country → 50-phrase book");
   await p.getByRole("button", { name: "Start five phrases" }).click();
   for (let i = 0; i < 5; i++) {
+    await p.getByRole("button",{name:"Try from memory"}).click();
     await p.locator(".options button").first().click();
     await p
       .getByRole("button", {

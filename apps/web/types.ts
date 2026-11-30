@@ -5,6 +5,7 @@ export type Country = {
   iso2: string;
   name: string;
   officialName: string;
+  nativeNames?: Record<string,string>;
   region: string;
   subregion: string;
   center: Pair;

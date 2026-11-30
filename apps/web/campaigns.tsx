@@ -14,12 +14,14 @@ import {
 import { energy, tick, invest } from "../../packages/contagion";
 export default function Campaigns({
   countries,
+  initialMode="Strategy",
   finish,
 }: {
   countries: Country[];
+  initialMode?:"Strategy"|"Renewable adoption";
   finish: (mode: string, win: boolean) => void;
 }) {
-  const [mode, choose] = useState("Strategy"),
+  const [mode, choose] = useState<string>(initialMode),
     [b, board] = useState(() => newBoard(countries)),
     [s, sim] = useState(() => energy(b, Math.floor(Math.random() * 10000))),
     [i, select] = useState(0),

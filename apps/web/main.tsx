@@ -8,18 +8,18 @@ import React, {
 } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowLeft,
   ArrowRight,
-  AudioLines,
+  Route,
+  Gamepad2,
+  Leaf,
+  Landmark,
   BookOpen,
   BookOpenText,
   Bookmark,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
-  Crosshair,
   Flag,
   Globe2,
   GraduationCap,
@@ -34,7 +34,6 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
-  Sparkles,
   Trophy,
   X,
 } from "lucide-react";
@@ -43,7 +42,6 @@ import {
   homeView,
   type View,
   type Layer,
-  projection,
 } from "../../packages/map-engine/Atlas";
 import {
   fresh,
@@ -60,7 +58,8 @@ import {
 } from "../../packages/quiz-engine";
 import worldURL from "../../content/world.json?url";
 import historyData from "../../content/history.json";
-import notesData from "../../content/fieldnotes.json";
+import {recallAtlas,rememberAtlas,decodeLink,linkTo,pageLabel,type Screen,type Destination,type NavEntry,type AtlasLocation} from "./navigation";
+import {CountryFlag,AtlasEmblem} from "./AtlasEmblem";
 import plateData from "../../content/plates.json";
 import {
   type Country,
@@ -68,32 +67,30 @@ import {
   type Pair,
   languageNames,
 } from "./types";
+import {atlasIndex,searchAtlas} from "../../packages/map-engine/search";
 import { ambient, chime } from "./audio";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "./style.css";
+import "./atlas-edition.css";
+import "./journey.css";
 const Lingua = lazy(() => import("./Lingua"));
 const Campaigns = lazy(() => import("./campaigns"));
-type Screen =
-  | "atlas"
-  | "country"
-  | "languages"
-  | "geography"
-  | "history"
-  | "journal"
-  | "settings"
-  | "challenges"
-  | "campaigns";
+const CountryGuide=lazy(()=>import('./CountryGuide'));
+const FieldExercise=lazy(()=>import('./FieldExercise'));
+const HistoryReader=lazy(()=>import("./HistoryReader"));
+const FieldTrips=lazy(()=>import('./FieldTrips'));
+const remembered=location.hash?undefined:recallAtlas();
+const incoming=remembered?{screen:"atlas" as const,id:remembered.id}:decodeLink(location.hash);
+const initialEntry:NavEntry=history.state?.terra?.destination?.screen===incoming.screen&&history.state.terra.destination.id===incoming.id?history.state.terra:{destination:incoming,location:remembered};
 type Registry = {
   countries: Country[];
   sources: Record<string, { title: string; url: string; license: string }>;
   revision: string;
 };
 const events = historyData as HistoryEvent[],
-  notes: Record<string, { title: string; text: string; source: string }> =
-    notesData,
   plates: Record<
     string,
     { title: string; artist: string; source: string; license: string }
@@ -104,6 +101,7 @@ const nav = [
   { screen: "languages", label: "Languages", icon: Languages },
   { screen: "geography", label: "Geography", icon: Globe2 },
   { screen: "history", label: "History", icon: History },
+  { screen:"challenges",label:"Play",icon:Gamepad2 },
 ] as const;
 const pos = (n: number, positive: string, negative: string) =>
   Math.abs(n).toFixed(1) + "° " + (n < 0 ? negative : positive);
@@ -119,20 +117,25 @@ function App() {
       }
     }),
     [saveFail, saveError] = useState(false);
-  const [screen, setScreen] = useState<Screen>("atlas"),
-    [selected, select] = useState("JPN"),
+  const [screen, setScreen] = useState<Screen>(incoming.screen),
+    [selected, select] = useState(incoming.id),
     [peek, showPeek] = useState(true),
     [search, query] = useState(""),
     [searchOpen, searching] = useState(false),
+    [activeResult,highlightResult]=useState(0),
     [view, setView] = useState<View>(() =>
-      innerWidth < 661 ? { ...homeView, lon: 129, lat: 28 } : homeView,
+      initialEntry.location?.view || (innerWidth < 661 ? { ...homeView, lon: 129, lat: 28 } : homeView),
     ),
     [layer, setLayer] = useState<Layer>("Physical"),
     [layers, layersOpen] = useState(false),
     [water, toggleWater] = useState(false),
-    [lang, startLang] = useState("es"),
-    [hist, historyCountry] = useState("JP"),
-    [marker, setMarker] = useState<Pair | undefined>(),
+    [lang, startLang] = useState(initialEntry.destination.lang||"es"),
+    [langContext, setLangContext]=useState(initialEntry.destination.context||""),
+    [campaign,startCampaign]=useState<"Strategy"|"Renewable adoption">(initialEntry.destination.campaign||"Strategy"),
+    [backTo, setBackTo]=useState(initialEntry.back||""),
+    [markerLabel, setMarkerLabel]=useState(initialEntry.location?.label||""),
+    [hist, historyCountry] = useState(initialEntry.destination.historyCountry||"JP"),
+    [marker, setMarker] = useState<Pair | undefined>(initialEntry.location?.point),
     [quiz, setQuiz] = useState<Question[]>([]),
     [step, increment] = useState(0),
     [answer, setAnswer] = useState<string | null>(null),
@@ -152,7 +155,7 @@ function App() {
         if (!r.ok) throw Error();
         return r.json();
       })
-      .then(setDB)
+      .then((data:Registry)=>{const target=data.countries.find(x=>x.id===incoming.id);if(!target)select('JPN');else if(!initialEntry.location && location.hash && incoming.screen!=='trips')setView({...homeView,lon:target.center[0],lat:target.center[1],zoom:1.8});setDB(data)})
       .catch(() => fail(true));
     const t = setTimeout(() => splashSet(false), 1200);
     return () => clearTimeout(t);
@@ -173,7 +176,37 @@ function App() {
   const c = countries.find((x) => x.id === selected);
   const current = quiz[step];
   const mapRound = screen === "geography" && current?.kind === "map";
-  const modal = screen !== "atlas" && !mapRound;
+  const tripOpen=screen==='trips';
+  const modal = screen !== "atlas" && !mapRound && !tripOpen;
+  const previousMap = useRef<AtlasLocation|null>(null);
+  const destination:Destination={screen,id:selected,lang,context:langContext,historyCountry:hist,campaign};
+  const locationNow:AtlasLocation={id:selected,view,point:marker,label:markerLabel};
+  const locationRef=useRef(locationNow);locationRef.current=locationNow;
+  // Keep the destination in view while travelling across the antimeridian.
+  const flight=useRef(0);
+  const noMotion=useRef(false);noMotion.current=profile.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setCamera(target:View){cancelAnimationFrame(flight.current);setView(target)}
+  const flyTo=React.useCallback((point:Pair,zoom:number,offset=0)=>{
+    cancelAnimationFrame(flight.current);
+    const start=locationRef.current.view;
+    const end={...start,lon:point[0],lat:Math.max(-78,Math.min(78,point[1]+offset)),zoom};
+    if(noMotion.current||start.globe){setView(end);return}
+    const delta=((end.lon-start.lon+540)%360)-180,begin=performance.now();
+    const animate=(t:number)=>{const span=Math.min(1,(t-begin)/420),p=1-(1-span)**3;
+      setView(span===1?end:{...start,lon:((start.lon+p*delta+540)%360)-180,lat:start.lat+(end.lat-start.lat)*p,zoom:start.zoom+(end.zoom-start.zoom)*p});
+      if(span<1)flight.current=requestAnimationFrame(animate);
+    };flight.current=requestAnimationFrame(animate);
+  },[]);
+  useEffect(()=>()=>cancelAnimationFrame(flight.current),[]);
+  useEffect(()=>{if(!db||(!profile.visits.length && !remembered)||mapRound)return;
+    const timer=setTimeout(()=>rememberAtlas(locationRef.current),500);return()=>clearTimeout(timer)
+  },[db,selected,view,markerLabel,profile.visits,mapRound]);
+  const focusTrip=React.useCallback((x:Country,point:Pair,label:string)=>{
+    select(x.id);setMarker(point);setMarkerLabel(label);showPeek(false);
+    flyTo(point,2.75,innerWidth<661?-10:0);
+    setProfile(p=>p.visits.includes(x.id)?p:{...p,visits:[...p.visits,x.id]});
+  },[]);
+
   useEffect(() => {
     if (!modal) return;
     lastFocus.current = document.activeElement as HTMLElement;
@@ -194,59 +227,37 @@ function App() {
       ),
     [profile.recall],
   );
-  const searchResults = useMemo(() => {
-    const s = search.trim().toLocaleLowerCase();
-    if (!s)
-      return featured
-        .map((id) => countries.find((x) => x.id === id))
-        .filter((x): x is Country => !!x)
-        .map((c) => ({ c, label: c.name, detail: c.subregion, pt: c.center }));
-    type Hit = { c: Country; label: string; detail: string; pt: Pair };
-    const exact: Hit[] = [],
-      rest: Hit[] = [];
-    for (const c of countries) {
-      const match = (q: string) => q.toLowerCase().includes(s);
-      if (
-        match(c.name) ||
-        match(c.officialName) ||
-        [c.iso2, c.id].some((x) => x?.toLowerCase() === s)
-      ) {
-        (c.name.toLowerCase().startsWith(s) ? exact : rest).push({
-          c,
-          label: c.name,
-          detail: c.subregion,
-          pt: c.center,
-        });
-      }
-      for (const city of c.cities || [])
-        if (match(city.name))
-          (city.name.toLowerCase() === s ? exact : rest).push({
-            c,
-            label: city.name,
-            detail: c.name,
-            pt: city.center,
-          });
-      if (
-        c.capital.some(match) &&
-        !c.cities.some((x) => c.capital.includes(x.name) && match(x.name))
-      )
-        rest.push({
-          c,
-          label: c.capital.find(match)!,
-          detail: c.name,
-          pt: c.center,
-        });
+  const placeIndex=useMemo(()=>atlasIndex(countries),[countries]);
+  const searchResults=useMemo(()=>search.trim()?searchAtlas(placeIndex,search):featured.flatMap(id=>{const item=placeIndex.find(p=>p.item.c.id===id&&!p.item.city);return item?[item.item]:[]}),[placeIndex,search]);
+  function restoreMap(loc:AtlasLocation){
+    select(loc.id);setMarker(loc.point);setMarkerLabel(loc.label||"");setCamera(loc.view);
+  }
+  function applyEntry(entry:NavEntry){
+    const d=entry.destination;
+    setScreen(d.screen);select(d.id);setBackTo(entry.back||"");setLangContext(d.context||"");
+    if(d.lang) startLang(d.lang);
+    if(d.historyCountry) historyCountry(d.historyCountry);
+    if(d.campaign) startCampaign(d.campaign);
+    layersOpen(false);searching(false);query("");setQuiz([]);bump(n=>n+1);
+    if(entry.location)restoreMap(entry.location);
+  }
+  useEffect(()=>{
+    const back=()=>{const entry=history.state?.terra as NavEntry|undefined;
+      previousMap.current=null;
+      if(entry?.destination){applyEntry(entry)}else{const d=decodeLink(location.hash);applyEntry({destination:d})}
+    };
+    window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back);
+  },[]);
+  function open(s:Screen,changes:Partial<Destination>={}){
+    let loc=locationRef.current;
+    if(previousMap.current){loc=previousMap.current;previousMap.current=null;restoreMap(loc);showPeek(true)}
+    const next:Destination={...destination,screen:s,id:loc.id,context:undefined,...(s==="history"?{historyCountry:c?.iso2||c?.id||hist}:{}),...changes};
+    const entry:NavEntry={destination:next,back:screen!=='atlas'&&s!=='atlas'&&screen!==s?pageLabel(destination,c?.name||selected):undefined};
+    if(s!==screen||next.id!==selected){
+      history.replaceState({terra:{destination,location:locationRef.current,back:backTo}},'',linkTo(destination));
+      history.pushState({terra:entry},'',linkTo(next));
     }
-    return [...exact, ...rest].slice(0, 9);
-  }, [countries, search]);
-  function open(s: Screen) {
-    setScreen(s);
-    layersOpen(false);
-    searching(false);
-    query("");
-    setQuiz([]);
-    setMarker(undefined);
-    bump((n) => n + 1);
+    applyEntry(entry);
   }
   function close() {
     open("atlas");
@@ -258,7 +269,7 @@ function App() {
           searching(false);
           searchField.current?.blur();
         } else if (layers) layersOpen(false);
-        else if (screen !== "atlas") close();
+        else if (screen !== "atlas") { if(backTo)history.back();else close(); }
         else showPeek(false);
       }
       if (
@@ -290,8 +301,11 @@ function App() {
     }
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [screen, layers, searchOpen, modal]);
-  function visit(x: Country, focus = false, pt?: Pair) {
+  }, [screen, layers, searchOpen, modal, backTo]);
+  function visit(x: Country, focus = false, pt?: Pair,label?:string) {
+    if(screen!=="atlas")open("atlas",{id:x.id});
+    else if(location.hash)history.replaceState({terra:{destination:{screen:"atlas",id:x.id}}},"",linkTo({screen:"atlas",id:x.id}));
+    setMarkerLabel(label||"");
     select(x.id);
     showPeek(true);
     setMarker(pt);
@@ -301,19 +315,11 @@ function App() {
     setProfile((p) =>
       p.visits.includes(x.id) ? p : { ...p, visits: [...p.visits, x.id] },
     );
-    if (focus)
-      setView((v) => ({
-        ...v,
-        lon: (pt || x.center)[0],
-        lat: (pt || x.center)[1],
-        zoom: Math.max(v.zoom, 1.8),
-      }));
+    if(focus){const zoom=pt && label && label!==x.name?4.1:Math.max(1.8,Math.min(6.5,3.8-Math.log10(Math.max(1,(x.areaKm2||300000)/30000))));flyTo(pt||x.center,zoom)}
+
   }
   function fieldGuide() {
-    if (c) {
-      visit(c);
-      setScreen("country");
-    }
+    if(c){setProfile(p=>p.visits.includes(c.id)?p:{...p,visits:[...p.visits,c.id]});open("country")}
   }
   function grade(key: string, ok: boolean) {
     setProfile((p) => record(p, key, ok));
@@ -352,7 +358,8 @@ function App() {
     setDeadline(timed && !day ? Date.now() + 30000 : 0);
     setClock(30);
     if (mode === "map") {
-      setView(homeView);
+      previousMap.current=locationRef.current;
+      setCamera(homeView);
       showPeek(false);
     }
     bump((n) => n + 1);
@@ -456,10 +463,8 @@ function App() {
       </button>
     </div>
   );
-  const eligibleHistory = [...new Set(events.map((e) => e.country))]
-    .map((iso) => countries.find((c) => c.iso2 === iso))
-    .filter((x): x is Country => !!x)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const dueItem=Object.entries(profile.recall).filter(([k,r])=>r.due<=Date.now()&&(k.startsWith('geo:')||k.startsWith('lang:'))).sort((a,b)=>a[1].due-b[1].due)[0]?.[0]?.split(':');
+  const dueCountry=dueItem?.[0]==='geo'?countries.find(x=>x.id===dueItem[2]):undefined;
   const studyStreak = (() => {
     const d = new Date();
     if (!profile.days.includes(d.toLocaleDateString("en-CA")))
@@ -490,16 +495,15 @@ function App() {
       </main>
     );
   const plate = plates[c.iso2];
-  const field = notes[c.iso2];
-  const csEvents = events.filter((e) => e.country === c.iso2);
+
   const changeFeatured = (dir: number) => {
     const n =
       (featured.indexOf(c.id) + dir + featured.length) % featured.length;
     const item = countries.find((x) => x.id === featured[n]);
     if (item) {
       visit(item);
-      if (view.zoom > 1.3 || view.globe)
-        setView((v) => ({ ...v, lon: item.center[0], lat: item.center[1] }));
+      if (innerWidth<661 || view.zoom > 1.3 || view.globe)
+        flyTo(item.center,view.zoom);
     }
   };
   return (
@@ -534,7 +538,7 @@ function App() {
             <button
               key={s}
               aria-current={
-                screen === s || (s === "atlas" && screen === "country")
+                screen === s || (s === "atlas" && ["country","trips","practice"].includes(screen)) || (s==="challenges"&&screen==="campaigns")
                   ? "page"
                   : undefined
               }
@@ -564,31 +568,34 @@ function App() {
           water={water}
           countries={countries}
           view={view}
-          setView={setView}
+          setView={setCamera}
           selected={selected}
           mastered={mastered}
           hiddenLabels={!!mapRound}
           colorblind={profile.settings.colorblind}
           layer={layer}
           marker={marker}
+          markerLabel={markerLabel}
+          onCity={tripOpen||mapRound?undefined:(x,city)=>visit(x,true,city.center,city.name)}
           onSelect={(id) => {
             const x = countries.find((c) => c.id === id);
             if (x) {
               if (mapRound) respond(x.name);
-              else visit(x);
+              else if(!tripOpen) visit(x);
             }
           }}
         />
         <div className="vignette" />
         <div className="grain" />
-        {!mapRound && (
+        {!mapRound && !tripOpen && (
           <>
             <div className="maptitle">
               <div className="kicker">
-                <i /> Exploration atlas
+                <i /> {layer} cartography
               </div>
               <h1>World Atlas</h1>
-              <span>Explore countries, cultures, and civilizations.</span>
+              <span>Choose a country to open its field guide.</span>
+              <button className="triplaunch" onClick={()=>open("trips")}><Route size={16}/> Field trips <ChevronRight size={15}/></button>
             </div>
             <div className="searchbox">
               <div className="searchinput">
@@ -598,15 +605,20 @@ function App() {
                   placeholder="Find a country or city…"
                   value={search}
                   ref={searchField}
-                  onFocus={() => searching(true)}
+                  aria-controls={searchOpen?"atlas-search-results":undefined}
+                  aria-activedescendant={searchOpen&&searchResults[activeResult]?"atlas-result-"+activeResult:undefined}
+                  onFocus={() => {highlightResult(0);searching(true)}}
                   onChange={(e) => {
-                    query(e.target.value);
+                    query(e.target.value);highlightResult(0);
                     searching(true);
                   }}
                   onKeyDown={(e) => {
+                    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&searchResults.length){
+                      e.preventDefault();highlightResult(i=>(i+(e.key==="ArrowDown"?1:-1)+searchResults.length)%searchResults.length);return;
+                    }
                     if (e.key === "Enter" && searchResults.length) {
-                      const r = searchResults[0];
-                      visit(r.c, true, r.pt);
+                      e.preventDefault();const r = searchResults[activeResult]||searchResults[0];
+                      visit(r.c, true, r.pt,r.label);
                       searchField.current?.blur();
                     }
                   }}
@@ -627,12 +639,12 @@ function App() {
                 )}
               </div>
               {searchOpen && (
-                <div className="results">
+                <div className="results" id="atlas-search-results">
                   <small>
                     {search ? "Atlas index" : "Featured destinations"}
                   </small>
                   {searchResults.map((r, i) => (
-                    <button key={i} onClick={() => visit(r.c, true, r.pt)}>
+                    <button key={i} id={"atlas-result-"+i} className={i===activeResult?"search-active":""} onMouseEnter={()=>highlightResult(i)} onClick={() => visit(r.c, true, r.pt,r.label)}>
                       <MapPin size={15} />
                       <b>{r.label}</b>
                       <small>{r.detail}</small>
@@ -651,7 +663,7 @@ function App() {
             className="icon"
             aria-label="Zoom in"
             onClick={() =>
-              setView((v) => ({ ...v, zoom: Math.min(8, v.zoom * 1.35) }))
+              setCamera({ ...view, zoom: Math.min(8, view.zoom * 1.35) })
             }
           >
             <Plus size={19} />
@@ -660,7 +672,7 @@ function App() {
             className="icon"
             aria-label="Zoom out"
             onClick={() =>
-              setView((v) => ({ ...v, zoom: Math.max(0.78, v.zoom / 1.35) }))
+              setCamera({ ...view, zoom: Math.max(0.78, view.zoom / 1.35) })
             }
           >
             <Minus size={19} />
@@ -669,7 +681,7 @@ function App() {
             className="icon"
             aria-label="Reset map view"
             onClick={() => {
-              setView(
+              setCamera(
                 innerWidth < 661
                   ? { ...homeView, lon: 129, lat: 28 }
                   : homeView,
@@ -681,18 +693,18 @@ function App() {
           </button>
         </div>
         {!mapRound && (
-          <div className="map-options">
+          <div className="map-options" hidden={tripOpen}>
             <div className="projection">
               <button
                 aria-pressed={!view.globe}
-                onClick={() => setView((v) => ({ ...v, globe: false }))}
+                onClick={() => setCamera({ ...view, globe: false })}
               >
                 <Map size={14} />
                 Atlas
               </button>
               <button
                 aria-pressed={view.globe}
-                onClick={() => setView((v) => ({ ...v, globe: true }))}
+                onClick={() => setCamera({ ...view, globe: true })}
               >
                 <Globe2 size={14} />
                 Globe
@@ -730,7 +742,7 @@ function App() {
             )}
           </div>
         )}
-        {!modal && !mapRound && peek && (
+        {!modal && !tripOpen && !mapRound && peek && (
           <section
             className={"peek" + (!plate ? " noPlate" : "")}
             aria-label="Selected country"
@@ -743,6 +755,7 @@ function App() {
                   : undefined
               }
             >
+              {!plate&&<AtlasEmblem country={c}/>}
               <span className="plaque">
                 <Bookmark size={12} /> Field guide
               </span>
@@ -761,16 +774,16 @@ function App() {
               </div>
               <div className="countryrow">
                 <h2>{c.name}</h2>
-                <span className="folio">{c.id}</span>
+                <CountryFlag country={c}/>
               </div>
               <div className="summary">
-                {c.capital[0] || c.kind}
-                {c.languageNames[0] && "　·　" + c.languageNames[0]}
+                {markerLabel&&markerLabel!==c.name?<><MapPin size={12}/> {markerLabel}</>:<>{c.capital[0] || c.kind}{c.languageNames.length>0 && "　·　" + (c.languageNames.length===1?c.languageNames[0]:c.languageNames.length+" listed languages")}</>}
               </div>
               <div className="peekfoot">
-                <button onClick={fieldGuide}>
-                  Open field guide <ArrowRight size={16} />
+                <button aria-label="Open field guide" onClick={fieldGuide}>
+                  <span>Field guide</span> <ArrowRight size={16} />
                 </button>
+                <button className="icon quickpractice" aria-label={"Practice "+c.name} title={"Practice "+c.name} onClick={()=>open("practice")}><GraduationCap size={16}/><span>Practice</span></button>
                 <div>
                   <button
                     className="icon"
@@ -791,11 +804,12 @@ function App() {
             </div>
           </section>
         )}
-        {!modal && !mapRound && !peek && (
+        {!modal && !tripOpen && !mapRound && !peek && (
           <button className="reopen" onClick={() => showPeek(true)}>
             <BookOpen size={15} /> {c.name} field guide
           </button>
         )}
+        {tripOpen&&<section className="tripdesk" aria-label="Field trips"><button className="close icon" aria-label="Return to atlas" onClick={()=>{close();showPeek(true)}}><X size={18}/></button><Suspense fallback={<p>Opening field trips…</p>}><FieldTrips countries={countries} onFocus={focusTrip} onAnswer={grade} onFinish={finish} onOpenGuide={x=>open('country',{id:x.id})}/></Suspense></section>}
         {mapRound && (
           <section className="mapquiz">
             <button
@@ -842,6 +856,8 @@ function App() {
             aria-label={
               {
                 country: "Country field guide",
+                trips:"Guided field trips",
+                practice:"Country field exercise",
                 languages: "Language studio",
                 geography: "Geography challenges",
                 history: "History atlas",
@@ -852,7 +868,7 @@ function App() {
                 atlas: "World atlas",
               }[screen]
             }
-            className="sheet"
+            className={"sheet sheet-"+screen}
           >
             <button
               className="close icon"
@@ -861,136 +877,17 @@ function App() {
             >
               <X size={18} />
             </button>
-            {screen === "country" && (
-              <>
-                {plate && (
-                  <div
-                    className="guideplate"
-                    style={{
-                      backgroundImage: "url(./plates/" + c.iso2 + ".webp)",
-                    }}
-                  />
-                )}
-                <div className="eyebrow">
-                  <MapPin size={14} />
-                  Country field guide · {c.id}
-                </div>
-                <h2>{c.name}</h2>
-                <p className="lede">
-                  {c.officialName} · {c.subregion || c.region}
-                </p>
-                <div className="facts">
-                  {[
-                    ["Capital", c.capital.join(" / ")],
-                    ["Languages", c.languageNames.join(", ")],
-                    ["Currency", c.currencies.join(", ")],
-                    ["Total area", c.areaKm2?.toLocaleString() + " km²"],
-                    [
-                      "Population" +
-                        (c.population ? " · " + c.population.year : ""),
-                      c.population?.value.toLocaleString(),
-                    ],
-                    ["Mapped as", c.kind],
-                  ]
-                    .filter(([, v]) => v && !String(v).startsWith("undefined"))
-                    .map(([k, v]) => (
-                      <div key={k}>
-                        <small>{k}</small>
-                        <b>{v}</b>
-                      </div>
-                    ))}
-                </div>
-                {c.note && <p className="note">{c.note}</p>}
-                {field && (
-                  <article className="reading">
-                    <div className="eyebrow">From the field notes</div>
-                    <h3>{field.title}</h3>
-                    <p>{field.text}</p>
-                    {sourceLink(field.source, "Read the source")}
-                  </article>
-                )}
-                <div className="actionrow">
-                  {c.languages
-                    .filter((l) => languageNames[l])
-                    .map((l) => (
-                      <button
-                        key={l}
-                        className="secondary"
-                        onClick={() => {
-                          startLang(l);
-                          open("languages");
-                        }}
-                      >
-                        <Languages size={15} />
-                        {languageNames[l]} phrases
-                      </button>
-                    ))}
-                  {csEvents.length > 0 && (
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        historyCountry(c.iso2);
-                        open("history");
-                      }}
-                    >
-                      <History size={15} />
-                      Explore timeline
-                    </button>
-                  )}
-                  <button
-                    className="secondary"
-                    onClick={() => {
-                      visit(c, true);
-                      showPeek(false);
-                    }}
-                  >
-                    <Crosshair size={15} />
-                    Locate on map
-                  </button>
-                </div>
-                <details>
-                  <summary>Places, sources and map notes</summary>
-                  <p>
-                    Major places in this atlas:{" "}
-                    {c.cities.map((x) => x.name).join(", ") || "No city record"}
-                    .
-                  </p>
-                  <p>
-                    Neighbors:{" "}
-                    {c.neighbors
-                      .map(
-                        (id) => countries.find((x) => x.id === id)?.name || id,
-                      )
-                      .join(", ") || "None listed"}
-                    .
-                  </p>
-                  <p>
-                    Source-reported · Revised {db.revision}. Natural Earth uses
-                    generalized, de facto boundaries. Mapped units include
-                    territories and disputed areas.
-                  </p>
-                  {c.sources.map(
-                    (id) =>
-                      db.sources[id] && (
-                        <p key={id}>
-                          {sourceLink(db.sources[id].url, db.sources[id].title)}{" "}
-                          · {db.sources[id].license}
-                        </p>
-                      ),
-                  )}
-                  {plate && (
-                    <p>
-                      {sourceLink(plate.source, plate.title)} · {plate.artist} ·{" "}
-                      {plate.license}
-                    </p>
-                  )}
-                </details>
-              </>
-            )}
+            {backTo&&<button className="context-back" onClick={()=>history.back()}><ChevronLeft size={15}/>{backTo}</button>}
+            {screen==="country"&&<Suspense fallback={<p>Opening {c.name}…</p>}><CountryGuide key={c.id} country={c} countries={countries} sources={db.sources} revision={db.revision}
+              onPractice={x=>open("practice",{id:x.id})} onLanguage={code=>open("languages",{lang:code,context:c.name})}
+              onHistory={iso=>open("history",{historyCountry:iso})}
+              onLocate={(x,point)=>{visit(x,true,point,x.cities.find(city=>city.center===point || (city.center[0]===point?.[0]&&city.center[1]===point?.[1]))?.name);showPeek(true)}}/></Suspense>}
+            {screen==="practice"&&<Suspense fallback={<p>Preparing field check…</p>}><FieldExercise key={c.id} country={c} countries={countries} onAnswer={grade} onComplete={finish} onReturn={()=>open('country')}/></Suspense>}
             {screen === "languages" && (
               <Suspense fallback={<p>Opening phrasebook…</p>}>
                 <Lingua
                   initial={lang}
+                  contextName={langContext||undefined}
                   profile={profile}
                   grade={grade}
                   finish={finish}
@@ -1008,6 +905,7 @@ function App() {
                   qbody
                 ) : (
                   <>
+                    <button className="local-study" onClick={()=>open("practice")}><CountryFlag country={c}/><span><small>Selected on your atlas</small><b>Learn {c.name}</b></span><ArrowRight size={18}/></button>
                     <p className="lede">
                       Choose an exercise with up to five questions. Missed facts
                       return for review.
@@ -1081,71 +979,7 @@ function App() {
                 )}
               </>
             )}
-            {screen === "history" && (
-              <>
-                <div className="eyebrow">
-                  <History size={14} />
-                  Chronos · Historical atlas
-                </div>
-                <h2>Through time</h2>
-                {quiz.length ? (
-                  qbody
-                ) : (
-                  <>
-                    <div className="selectrow">
-                      <label>
-                        Country timeline
-                        <select
-                          value={hist}
-                          onChange={(e) => historyCountry(e.target.value)}
-                        >
-                          {eligibleHistory.map((c) => (
-                            <option key={c.id} value={c.iso2}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                    <div className="timeline">
-                      {events
-                        .filter((e) => e.country === hist)
-                        .map((e) => (
-                          <article key={e.id}>
-                            <small>{e.date}</small>
-                            <h3>{e.title}</h3>
-                            <p>{e.summary}</p>
-                            <div className="actionrow">
-                              <button
-                                className="textbtn"
-                                onClick={() => {
-                                  const x = countries.find(
-                                    (c) => c.iso2 === e.country,
-                                  );
-                                  if (x) {
-                                    visit(x, true, [e.lon, e.lat]);
-                                    showPeek(false);
-                                  }
-                                }}
-                              >
-                                <MapPin size={13} />
-                                {e.place}
-                              </button>
-                              {sourceLink(e.source, e.attribution)}
-                            </div>
-                          </article>
-                        ))}
-                    </div>
-                    <button
-                      className="primary"
-                      onClick={() => startQuiz("chronology")}
-                    >
-                      Play chronology challenge
-                    </button>
-                  </>
-                )}
-              </>
-            )}
+            {screen==="history"&&(quiz.length?<><div className="eyebrow"><History size={14}/>Chronos</div><h2>Through time</h2>{qbody}</>:<Suspense fallback={<p>Opening the historical atlas…</p>}><HistoryReader countries={countries} iso={hist} onChange={historyCountry} onQuiz={()=>startQuiz("chronology")} onGuide={x=>open("country",{id:x.id})} onLocate={e=>{const x=countries.find(c=>c.iso2===e.country);if(x){visit(x,true,[e.lon,e.lat],e.place);showPeek(false)}}}/></Suspense>)}
             {screen === "journal" && (
               <>
                 <div className="eyebrow">
@@ -1159,6 +993,8 @@ function App() {
                 <div className="meter">
                   <i style={{ width: (profile.xp % 100) + "%" }} />
                 </div>
+                {dueItem&&(dueCountry||languageNames[dueItem[1]])&&<button className="local-study" onClick={()=>dueCountry?open("practice",{id:dueCountry.id}):open("languages",{lang:dueItem[1]})}><BookOpenText size={20}/><span><small>Due for review</small><b>Revisit {dueCountry?.name||languageNames[dueItem[1]]}</b></span><ChevronRight size={16}/></button>}
+                {profile.visits.length>0&&<div className="recent-places"><h3>Return to a place</h3>{[...profile.visits].reverse().slice(0,4).map(id=>{const x=countries.find(c=>c.id===id);return x&&<button key={id} onClick={()=>{setView(v=>({...v,lon:x.center[0],lat:x.center[1],zoom:1.8}));setMarker(undefined);setMarkerLabel("");open("country",{id})}}><CountryFlag country={x}/>{x.name}<ChevronRight size={14}/></button>})}</div>}
                 <div className="facts">
                   {[
                     ["Countries explored", profile.visits.length],
@@ -1229,38 +1065,16 @@ function App() {
                 </button>
               </>
             )}
-            {screen === "challenges" && (
-              <>
-                <div className="eyebrow">
-                  <Flag size={14} />
-                  Field assignment
-                </div>
-                <h2>Daily challenge</h2>
-                <p className="lede">
-                  Identify five capital cities. Everyone receives the same set
-                  for {new Date().toISOString().slice(0, 10)} UTC.
-                </p>
-                <button
-                  className="primary"
-                  onClick={() => startQuiz("capital", true)}
-                >
-                  Begin daily challenge
-                </button>
-                <button className="listbtn" onClick={() => open("campaigns")}>
-                  <span>
-                    <b>World systems lab</b>
-                    <small>
-                      Play a strategy match or an energy transition scenario.
-                    </small>
-                  </span>
-                  <ArrowRight size={16} />
-                </button>
-              </>
-            )}
+            {screen==="challenges"&&<><div className="eyebrow"><Gamepad2 size={15}/>Play</div><h2>The games room</h2>
+              <section className="daygame"><Flag size={26}/><small>{new Date().toISOString().slice(0,10)} · UTC</small><h3>Daily capital challenge</h3><p>Five cities. One shared round for every player today.</p><button className="primary" onClick={()=>startQuiz("capital",true)}>Begin daily challenge <ArrowRight size={15}/></button></section>
+              <button className="listbtn" onClick={()=>open("campaigns",{campaign:"Strategy"})}><Landmark/><span><b>Dominion</b><small>Build a European trade network in twelve turns against a rival.</small></span><ChevronRight size={16}/></button>
+              <button className="listbtn" onClick={()=>open("campaigns",{campaign:"Renewable adoption"})}><Leaf/><span><b>Energy transition</b><small>Decide which countries get grants before the 24-month deadline.</small></span><ChevronRight size={16}/></button>
+              <button className="listbtn" onClick={()=>open("trips")}><Route/><span><b>Field trips</b><small>Follow a guided journey across three historical sites.</small></span><ChevronRight size={16}/></button></>}
             {screen === "campaigns" && (
               <Suspense fallback={<p>Opening scenarios…</p>}>
                 <Campaigns
                   countries={countries}
+                  initialMode={campaign}
                   finish={(mode, win) => {
                     if (win)
                       setProfile((p) =>
@@ -1315,7 +1129,7 @@ function App() {
                 </button>
                 <details>
                   <summary>Atlas credits and licensing</summary>
-                  <p>Jalapeño Seed Productions · First field edition</p>
+                  <p>Jalapeño Seed Productions · Country guides edition</p>
                   {Object.values(db.sources).map((s) => (
                     <p key={s.title}>
                       {sourceLink(s.url, s.title)} · {s.license}

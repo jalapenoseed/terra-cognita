@@ -33,6 +33,7 @@ URLS = {
 SOURCES = {
     "ne": {"title":"Natural Earth • administrative units and populated places","url":"https://www.naturalearthdata.com/","license":"Public domain","revision":NE},
     "countries": {"title":"Countries, by mledoze and contributors","url":"https://github.com/mledoze/countries","license":"ODbL 1.0","revision":META},
+    "aut": {"title": "Austrian Business Service Portal • Official language", "url": "https://www.usp.gv.at/en/services/suchen-und-finden/lexikon/amtssprache.html", "revision": "2026-03-31"},
     "esp": {"title":"Government of Spain • Constitution and regional language status","url":"https://www.lamoncloa.gob.es/lang/en/espana/Paginas/constitution.aspx","revision":REVISION},
     "ukr": {"title":"UN General Assembly • Resolution 68/262","url":"https://mandates.un.org/mandate/A/RES/68/262","revision":"2014-03-27"},
     "jerusalem": {"title":"UN General Assembly • Status of Jerusalem","url":"https://mandates.un.org/mandate/A/RES/ES-10/19","revision":"2017-12-21"},
@@ -58,6 +59,7 @@ NOTES = {
     "ZAF":"South Africa divides capital functions among three cities.",
     "UKR":"Natural Earth depicts some boundaries by control on the ground. The UN General Assembly affirms Ukraine’s territorial integrity within its internationally recognized borders, including Crimea.",
     "RUS":"Natural Earth depicts some boundaries by control on the ground. The UN General Assembly recognizes Crimea as Ukrainian territory.",
+    "AUT":"German is Austria’s nationwide official language. Croatian, Slovenian and Hungarian also have official status in parts of the country.",
     "ESP":"Spanish is official nationwide. Other languages hold co-official status in particular autonomous communities.",
     "CHE":"Bern is the federal city and seat of government.",
     "NLD":"Amsterdam is the capital. The Hague is the seat of government.",
@@ -162,6 +164,7 @@ def generate(cache):
             primary=max(inside,key=lambda g:g.GetArea())
             interior=primary.PointOnSurface()
             center=[interior.GetX(), interior.GetY()]
+        if code=="AUT":languages={"deu":"German",**languages,"hrv":"Croatian","slv":"Slovenian","hun":"Hungarian"}
         if code=="ESP":languages.update({"cat":"Catalan / Valencian","eus":"Basque","glg":"Galician","oc-aranes":"Aranese"})
         if code=="ZAF":languages["sfs"]="South African Sign Language"
         if code=="CHE":languages["deu"]="German"
@@ -179,14 +182,14 @@ def generate(cache):
            "languages":[iso_lang.get(k,k) for k in languages],"languageNames":list(languages.values()),
            "currencies":list(meta.get("currencies",{})),"neighbors":[n for n in meta.get("borders",[]) if n in pieces],
            "areaKm2":meta.get("area"),"population":population,"flag":meta.get("flag",""),"kind":kind,
-           "note":NOTES.get(code,p.get("NOTE_BRK") or ""),"sources":sources,"verification":"source-reported","revision":REVISION,
+           "note":NOTES.get(code,p.get("NOTE_BRK") or ""),"sources":sources,"verification":"source-reported","revision":"2026-11-30" if code=="AUT" else REVISION,
            "geometry":geometry}
         records.append(rec)
     actual = {r["id"] for r in records}
     assert actual >= set(raw_meta), set(raw_meta) - actual
     assert all(r["geometry"]["type"]=="MultiPolygon" for r in records)
     records.sort(key=lambda r:r["name"])
-    dump(ROOT/"content/world.json",{"version":1,"revision":REVISION,"license":"ODbL-1.0","licenseUrl":DATA_LICENSE,"sources":SOURCES,"countries":records})
+    dump(ROOT/"content/world.json",{"version":1,"revision":max(r["revision"] for r in records),"license":"ODbL-1.0","licenseUrl":DATA_LICENSE,"sources":SOURCES,"countries":records})
     hydro=[]
     for file,kind in [("rivers","river"),("lakes","lake")]:
         for i,f in enumerate(read(cache/(file+".json"))["features"]):

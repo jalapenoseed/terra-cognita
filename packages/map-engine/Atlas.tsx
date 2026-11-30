@@ -17,10 +17,12 @@ type Props = {
   view: View;
   setView: (v: View) => void;
   onSelect: (id: string) => void;
+  onCity?:(country:Country,city:Country["cities"][number])=>void;
   mastered: Set<string>;
   hiddenLabels: boolean;
   colorblind: boolean;
   marker?: Pair;
+  markerLabel?:string;
   onReady?: () => void;
 };
 const rad = Math.PI / 180,
@@ -245,6 +247,7 @@ export function Atlas(props: Props) {
   const ref = useRef<HTMLCanvasElement>(null),
     live = useRef(props);
   live.current = props;
+  const cityTargets=useRef<{country:Country;city:Country["cities"][number];x:number;y:number}[]>([]);
   const scene = useRef<ReturnType<typeof build> | null>(null),
     draw = useRef(() => {}),
     raf = useRef(0);
@@ -323,7 +326,7 @@ export function Atlas(props: Props) {
   ]);
   useEffect(() => {
     schedule();
-  }, [props.view, props.selected, props.hiddenLabels, props.marker]);
+  }, [props.view, props.selected, props.hiddenLabels, props.marker, props.markerLabel]);
   draw.current = () => {
     const canvas = ref.current,
       sc = scene.current;
@@ -425,6 +428,7 @@ export function Atlas(props: Props) {
       ctx.fillText(str, q[0], q[1]);
       ctx.restore();
     }
+    cityTargets.current=[];
     if (!p.hiddenLabels) {
       const tiny = w < 700;
       for (const [n, x, y] of oceans)
@@ -480,6 +484,19 @@ export function Atlas(props: Props) {
       }
       const selected = p.countries.find((c) => c.id === p.selected);
       const point = p.marker || selected?.center;
+      if(selected&&v.zoom>=2.5&&p.onCity){
+        ctx.save();ctx.font='12px Georgia';ctx.textBaseline='middle';
+        const pin=point?proj.place(point):null;
+        for(const city of selected.cities){const xy=proj.place(city.center);if(!xy)continue;const [x,y]=xy;
+          if(x<16||x>w-20||y<18||y>h-30||(pin&&Math.hypot(pin[0]-x,pin[1]-y)<20))continue;
+          const width=ctx.measureText(city.name).width;
+          if(cityTargets.current.some(t=>Math.abs(t.x-x)<width+18&&Math.abs(t.y-y)<21))continue;
+          cityTargets.current.push({country:selected,city,x,y});ctx.strokeStyle='#f5eed6';ctx.lineWidth=2.8;ctx.fillStyle='#23464b';
+          ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+          let tx=x+7;if(tx+width>w-14)tx=x-7-width;
+          ctx.strokeText(city.name,tx,y);ctx.fillText(city.name,tx,y);
+        }ctx.restore()
+      }
       if (selected && point) {
         const q = proj.place(point);
         if (q) {
@@ -497,14 +514,16 @@ export function Atlas(props: Props) {
           ctx.fill();
           ctx.stroke();
           ctx.font = "600 13px Georgia";
-          const length = ctx.measureText(selected.name).width + 17;
+          const name = p.markerLabel||selected.name;
+          const length = ctx.measureText(name).width + 17;
+          const labelX=Math.max(5,Math.min(w-length-5,x+length+60>w?x-9-length:x+9));
           ctx.fillStyle = "#183638";
-          ctx.fillRect(x + 9, y - 12, length, 23);
+          ctx.fillRect(labelX, y - 12, length, 23);
           ctx.strokeStyle = "#b9a277";
           ctx.lineWidth = 0.8;
-          ctx.strokeRect(x + 9, y - 12, length, 23);
+          ctx.strokeRect(labelX, y - 12, length, 23);
           ctx.fillStyle = "#f2deb3";
-          ctx.fillText(selected.name, x + 17, y + 4);
+          ctx.fillText(name, labelX + 8, y + 4);
           ctx.restore();
         }
       }
@@ -577,6 +596,8 @@ export function Atlas(props: Props) {
         return;
       }
       if (moved || e.type === "pointercancel") return;
+      const city = cityTargets.current.find(t=>Math.hypot(t.x-pt[0],t.y-pt[1])<12);
+      if(city&&live.current.onCity){live.current.onCity(city.country,city.city);return}
       const pos = projection(
           canvas.clientWidth,
           canvas.clientHeight,
@@ -624,6 +645,8 @@ export function Atlas(props: Props) {
     <canvas
       ref={ref}
       className="mapcanvas"
+      tabIndex={0}
+      onKeyDown={e=>{const steps:Record<string,Pair>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};const delta=steps[e.key];if(delta){e.preventDefault();const d=12/props.view.zoom;props.setView({...props.view,lon:wrap(props.view.lon+delta[0]*d),lat:Math.max(-78,Math.min(78,props.view.lat+delta[1]*d))})}else if(e.key==='+'||e.key==='-'||e.key==='='){e.preventDefault();props.setView({...props.view,zoom:Math.max(.78,Math.min(8,props.view.zoom*(e.key==='-'?1/1.35:1.35)))})}}}
       aria-label="Interactive world map. Search for a country or city for keyboard selection."
       role="img"
     />

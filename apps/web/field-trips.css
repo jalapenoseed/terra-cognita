@@ -1,0 +1,312 @@
+.trip-panel {
+  --trip-paper: #f4efe1;
+  --trip-ink: #193931;
+  --trip-rule: #c7bfa6;
+  --trip-muted: #596454;
+  color: var(--trip-ink);
+  background: var(--trip-paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(71dvh, 680px);
+  scrollbar-color: #b9b097 transparent;
+  padding: 21px 22px 19px;
+}
+.trip-panel h2 {
+  margin: 0 28px 6px 0;
+  font: 600 2.2rem/0.99 var(--serif, Georgia, serif);
+  letter-spacing: -0.035em;
+}
+.trip-panel :focus-visible {
+  outline: 3px solid #9f651f;
+  outline-offset: 2px;
+}
+.trip-panel h2:focus {
+  outline: none;
+}
+.trip-panel p {
+  color: var(--trip-ink);
+}
+.trip-panel .trip-intro {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 9px 12px 14px 0;
+  color: var(--trip-muted);
+}
+.trip-routes {
+  border-top: 1px solid var(--trip-rule);
+}
+.trip-panel .trip-route {
+  display: grid;
+  width: 100%;
+  padding: 12px 0;
+  gap: 13px;
+  grid-template-columns: minmax(86px, 31%) 1fr;
+  align-items: center;
+  text-align: left;
+  border-bottom: 1px solid var(--trip-rule);
+}
+.trip-panel .trip-route:last-child {
+  border-bottom: none;
+}
+.trip-thumb {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #918d74;
+  background: #294848;
+}
+.trip-map-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.68;
+}
+.trip-route-copy {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+}
+.trip-route-copy strong {
+  font: 600 1.52rem/1.05 var(--serif, Georgia, serif);
+  color: var(--trip-ink);
+}
+.trip-route-copy small {
+  font-size: 0.73rem;
+  color: var(--trip-muted);
+}
+.trip-route-copy > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #426345;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.trip-route:hover .trip-route-copy strong,
+.trip-back:hover,
+.trip-secondary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trip-panel .trip-back {
+  color: var(--trip-muted);
+  padding: 5px 0;
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  line-height: 1.1;
+  min-height: 32px;
+  margin: -5px 0 6px;
+}
+.trip-rubric {
+  font-size: 0.67rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #74623e;
+  margin-bottom: 7px;
+  padding-right: 10px;
+}
+.trip-rubric span,
+.trip-site span {
+  margin: 0 3px;
+}
+.trip-site {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--trip-muted);
+}
+.trip-story-title {
+  font: 600 1.19rem/1.2 var(--serif, Georgia, serif);
+  margin: 14px 0 4px;
+}
+.trip-panel .trip-summary,
+.trip-feedback p {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 6px 0 12px;
+}
+.trip-panel .trip-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.trip-panel .trip-primary {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 13px;
+  min-height: 42px;
+  border-radius: 2px;
+  border: 1px solid var(--trip-ink);
+  background: var(--trip-ink);
+  color: #fff5da;
+  font: 600 0.82rem var(--sans, system-ui, sans-serif);
+  justify-content: center;
+  align-items: center;
+}
+.trip-panel .trip-primary:hover {
+  background: #31584b;
+}
+.trip-panel .trip-secondary {
+  min-height: 38px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--trip-ink);
+  padding: 5px 0;
+}
+.trip-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--trip-muted);
+  font-size: 0.69rem;
+  line-height: 1.3;
+  margin-top: 10px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.trip-panel .trip-question {
+  font-size: 1.78rem;
+  line-height: 1.08;
+  margin: 0 3px 12px 0;
+}
+.trip-choices {
+  display: grid;
+  gap: 6px;
+}
+.trip-panel .trip-choices button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 41px;
+  padding: 8px 11px;
+  background: #fffaf0;
+  border: 1px solid var(--trip-rule);
+  border-radius: 2px;
+  text-align: left;
+  color: var(--trip-ink);
+  font-size: 0.83rem;
+}
+.trip-panel .trip-choices button:hover:not(:disabled) {
+  border-color: #576844;
+}
+.trip-panel .trip-choices .trip-right {
+  background: #d9e6ce;
+  border-color: #739568;
+}
+.trip-panel .trip-choices .trip-missed {
+  background: #f1dace;
+  border-color: #aa7965;
+}
+.trip-feedback {
+  padding-top: 3px;
+}
+.trip-feedback p {
+  margin: 8px 0;
+}
+.trip-recap {
+  list-style: none;
+  margin: 13px 0;
+  padding: 0;
+}
+.trip-recap li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-top: 1px solid var(--trip-rule);
+  padding: 9px 0;
+}
+.trip-recap li > span {
+  padding-top: 2px;
+  color: #52724c;
+}
+.trip-recap strong,
+.trip-recap small {
+  display: block;
+}
+.trip-recap strong {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.12rem;
+}
+.trip-recap small {
+  color: var(--trip-muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  margin-top: 3px;
+}
+.large .trip-panel {
+  font-size: larger;
+}
+.large .trip-panel :is(button, p, small, a, .trip-rubric, .trip-site) {
+  font-size: 1rem;
+}
+.contrast .trip-panel {
+  --trip-paper: #fffbed;
+  --trip-ink: #102822;
+  --trip-rule: #756c52;
+  --trip-muted: #33493e;
+}
+@media (max-width: 660px) {
+  .trip-panel {
+    padding: 16px;
+  }
+  .trip-panel.trip-list {
+    max-height: min(66dvh, 450px);
+  }
+  .trip-panel.trip-reader {
+    max-height: min(53dvh, 445px);
+  }
+  .trip-panel h2 {
+    font-size: 1.85rem;
+  }
+  .trip-panel .trip-route {
+    padding: 9px 0;
+  }
+  .trip-route-copy strong {
+    font-size: 1.36rem;
+  }
+  .trip-panel .trip-question {
+    font-size: 1.48rem;
+  }
+  .trip-panel .trip-back {
+    margin-bottom: 3px;
+  }
+  .trip-panel .trip-summary {
+    font-size: 0.85rem;
+  }
+  .trip-panel .trip-primary,
+  .trip-panel .trip-choices button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .trip-panel {
+    max-height: 70dvh;
+    padding: 14px 16px;
+  }
+  .trip-panel h2 {
+    font-size: 1.62rem;
+  }
+}
+.trip-route-copy em {
+  font: 400 0.76rem/1.29 var(--sans, system-ui, sans-serif);
+  color: var(--trip-ink);
+  margin: 1px 0 2px;
+}
+
+.tripdesk > .close {
+  background: #f6f0df;
+  border-color: #9b967e;
+  color: #27453b;
+}
+
+@media (max-width: 660px) {
+  .mapstage:has(.tripdesk) > .maptools {
+    top: 13px;
+  }
+}

@@ -1,15 +1,15 @@
 {
   "name": "terra-cognita",
-  "version": "0.1.0",
-  "description": "",
+  "version": "0.2.0",
+  "description": "An interactive atlas with country field guides, guided journeys, and travel language practice.",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node tools/offline.mjs",
-    "playtest": "node tests/browser.mjs"
+    "playtest": "node tests/run-browsers.mjs"
   },
   "keywords": [],
-  "author": "",
+  "author": "Jalapeño Seed Productions",
   "type": "module",
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

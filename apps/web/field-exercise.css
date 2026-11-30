@@ -1,0 +1,127 @@
+.field-exercise {
+  color: var(--ink, #203534);
+}
+.fx-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px var(--sans, system-ui);
+  color: #665a3d;
+  padding-right: 32px;
+  letter-spacing: 0.035em;
+}
+.fx-world {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #788a78;
+  border-radius: 3px;
+}
+.fx-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem 0;
+}
+.fx-notes li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line, #c9c3af);
+}
+.fx-notes small,
+.fx-count {
+  color: #68603c;
+  font: 600 0.76rem var(--sans, system-ui);
+}
+.field-exercise .fx-notes p {
+  margin: 4px 0 0;
+}
+.fx-count {
+  display: block;
+  margin: 0.65rem 0;
+}
+.fx-progress {
+  display: flex;
+  gap: 4px;
+  margin: 18px 0 8px;
+}
+.fx-progress span {
+  flex: 1;
+  height: 4px;
+  background: #d7d3bc;
+}
+.fx-progress .filled {
+  background: #987a42;
+}
+.fx-answers {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.fx-answers button {
+  text-align: left;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: #233e37;
+  border: 1px solid #aba992;
+  border-radius: 3px;
+  background: #faf8eb;
+}
+.fx-answers button:hover:not(:disabled) {
+  background: #ebe6d3;
+}
+.fx-answers .right {
+  background: #d9e9d4;
+  border-color: #69856a;
+}
+.fx-answers .miss {
+  background: #f1dac8;
+  border-color: #ae7c66;
+}
+.fx-pins {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fx-pins button {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 10px 3px;
+}
+.fx-pins small {
+  font-size: 0.65rem;
+  line-height: 1.2;
+}
+.fx-pins svg {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.fx-feedback {
+  background: #e6e7d8;
+  padding: 15px;
+  border-left: 3px solid #87865d;
+  line-height: 1.55;
+}
+.fx-feedback button {
+  display: flex;
+  margin-top: 12px;
+}
+.fx-score {
+  display: block;
+  font: 600 3.6rem var(--serif, Georgia);
+  color: #245047;
+}
+.fx-score span {
+  font-size: 1.8rem;
+  color: #716b57;
+}
+.field-exercise h2:focus {
+  outline: 0;
+}
+@media (max-width: 660px) {
+  .sheet .field-exercise h2 {
+    font-size: clamp(1.95rem, 8vw, 2.7rem);
+  }
+}

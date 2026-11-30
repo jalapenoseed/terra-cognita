@@ -1,0 +1,119 @@
+[
+  {
+    "id": "arrival",
+    "name": "Meet someone new",
+    "setting": "An evening arrival",
+    "brief": "Your host greets you at the door. Introduce yourself, ask about them and leave on a friendly note.",
+    "prompts": {
+      "good-evening": "It’s evening. Greet your host.",
+      "my-name": "Introduce yourself as Alex.",
+      "your-name": "Ask your host’s name.",
+      "nice-to-meet": "Tell them you’re glad to meet.",
+      "where-from": "Find out where your host comes from.",
+      "see-you-tomorrow": "You’ll meet again in the morning. Say goodbye for now.",
+      "hello": "Greet someone you have just met.",
+      "goodbye": "Say goodbye as you leave."
+    }
+  },
+  {
+    "id": "station",
+    "name": "Catch a train",
+    "setting": "At the station",
+    "brief": "Find your way to the station, buy a ticket and make sense of the directions.",
+    "prompts": {
+      "train-station": "Ask a passerby how to find the station.",
+      "one-ticket": "Ask for a ticket at the counter.",
+      "what-time": "Check the time before boarding.",
+      "left": "Direct a traveler to turn left.",
+      "right": "Direct a traveler to turn right.",
+      "bus-airport": "Check whether the connecting bus reaches the airport.",
+      "bathroom": "Find the facilities before departure."
+    }
+  },
+  {
+    "id": "cafe",
+    "name": "Order at a café",
+    "setting": "Lunch for two",
+    "brief": "Find a table, ask about the food and settle the bill before you leave.",
+    "prompts": {
+      "table-two": "You and a friend arrive. Ask for a table.",
+      "menu": "Ask to look at the menu.",
+      "water": "Order water to drink.",
+      "no-meat": "Tell the server about your diet.",
+      "contains-milk": "Ask about an ingredient before ordering.",
+      "bill": "You’ve finished the meal. Ask to pay."
+    }
+  },
+  {
+    "id": "hotel",
+    "name": "Check into a hotel",
+    "setting": "The reception desk",
+    "brief": "You’ve arrived with your luggage. Greet the receptionist, discuss the room and confirm checkout.",
+    "prompts": {
+      "good-evening": "Greet the receptionist when you arrive in the evening.",
+      "reservation": "Explain that you have already booked.",
+      "my-name": "Give the name on your booking.",
+      "room": "Ask whether the hotel has a vacancy.",
+      "one-night": "Tell the receptionist the length of your stay.",
+      "checkout": "Ask when you need to return the key."
+    }
+  },
+  {
+    "id": "market",
+    "name": "Shop at a market",
+    "setting": "A market stall",
+    "brief": "Ask about a price, work with numbers and pay for something to take home.",
+    "prompts": {
+      "opens": "Find out when the stall opens.",
+      "one-to-five": "Count aloud from one to five.",
+      "six-to-ten": "Continue counting from six to ten.",
+      "price": "Ask what an item costs.",
+      "another-size": "The item does not fit. Ask for another size.",
+      "card": "Ask if you can use your bank card.",
+      "receipt": "Ask for proof of your purchase."
+    }
+  },
+  {
+    "id": "conversation",
+    "name": "Keep a conversation going",
+    "setting": "A local conversation",
+    "brief": "Ask someone to slow down, clarify an unfamiliar word and help you understand.",
+    "prompts": {
+      "what-is-this": "Point to something unfamiliar and ask what it is.",
+      "what-mean": "Ask for the meaning of what you just heard.",
+      "speak-english": "Find out if the other person speaks English.",
+      "speak-slowly": "Ask your conversation partner to slow down.",
+      "repeat": "Ask your conversation partner to repeat the phrase.",
+      "write-down": "Ask to see the information in writing.",
+      "help-me": "Ask someone for help."
+    }
+  },
+  {
+    "id": "courtesy",
+    "name": "Be a courteous guest",
+    "setting": "A busy guesthouse",
+    "brief": "Practice the small expressions that make everyday exchanges easier.",
+    "prompts": {
+      "excuse-me": "Get someone’s attention politely.",
+      "please": "Make a request politely.",
+      "thank-you": "Thank someone for their help.",
+      "youre-welcome": "Respond to someone’s thanks.",
+      "sorry": "Apologize for a mistake.",
+      "repeat": "Politely ask to hear something again."
+    }
+  },
+  {
+    "id": "help",
+    "name": "Ask for urgent help",
+    "setting": "Away from home",
+    "brief": "Practice explaining a problem and asking where to find assistance.",
+    "prompts": {
+      "doctor": "Tell someone you need to see a doctor.",
+      "ambulance": "Ask someone to call an ambulance.",
+      "hospital": "Ask where to find the hospital.",
+      "pharmacy": "Find out where to reach a nearby pharmacy.",
+      "lost-passport": "Report that your travel document is missing.",
+      "unsafe": "Tell someone you feel unsafe here."
+    }
+  }
+]
