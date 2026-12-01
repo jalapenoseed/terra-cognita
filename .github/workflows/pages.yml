@@ -25,13 +25,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npm run playtest
+      - run: runuser -u pwuser --preserve-environment -- npm run playtest
         env:
           FULL_QA: '1'
-      - run: npm run playtest
+      - run: runuser -u pwuser --preserve-environment -- npm run playtest
         env:
           BROWSER: firefox
-      - run: npm run playtest
+      - run: runuser -u pwuser --preserve-environment -- npm run playtest
         env:
           BROWSER: webkit
       - uses: actions/upload-pages-artifact@v3
