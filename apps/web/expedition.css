@@ -1,0 +1,1053 @@
+.expedition-app {
+  --exp-night: #0c1424;
+  --exp-panel: #182438;
+  --exp-line: #394b60;
+  --exp-cream: #fcf5db;
+  --exp-teal: #85dfd1;
+  --exp-gold: #ffcf59;
+  --exp-display: "Barlow Condensed", "Arial Narrow", var(--sans);
+  --hud-edge: clamp(16px, 3.3vw, 56px);
+  position: relative;
+  isolation: isolate;
+  color: var(--exp-cream);
+  background: #0a1322;
+}
+.expedition-app .mapstage {
+  position: absolute;
+  inset: 0;
+}
+.expedition-app .mapstage:after,
+.expedition-app .grain {
+  display: none;
+}
+.expedition-app .vignette {
+  background: linear-gradient(
+    0deg,
+    #070f20c7,
+    transparent 19%,
+    transparent 83%,
+    #070f2070
+  );
+}
+.gamehud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 15;
+  height: 76px;
+  padding: 0 var(--hud-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.gamehud > button,
+.hudactions,
+.game-menu,
+.menu-shade {
+  pointer-events: auto;
+}
+.gamebrand {
+  color: #fff9e9;
+  gap: 10px;
+  padding: 0;
+  filter: drop-shadow(0 2px 7px #020913);
+}
+.gamebrand img {
+  width: 36px;
+  height: 36px;
+}
+.gamebrand span {
+  font: 600 27px/0.98 var(--exp-display);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.gamebrand b {
+  color: var(--exp-gold);
+  font-weight: 700;
+}
+.hudactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.passport-key,
+.menu-key,
+.view-key,
+.trip-shortcut,
+.reopen {
+  min-height: 44px;
+  background: #142137ed;
+  color: #f5f4e6;
+  border: 1px solid #465769;
+  box-shadow: 0 4px 18px #040a173d;
+  border-radius: 12px;
+}
+.passport-key {
+  font-size: 0.84rem;
+  padding: 0 11px;
+  gap: 8px;
+  font-weight: 600;
+}
+.passport-key svg {
+  color: #ffce61;
+}
+.passport-key b {
+  font-size: 0.74rem;
+  color: #fce2a5;
+  background: #33404b;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.menu-key,
+.view-key {
+  width: 44px;
+  padding: 0;
+}
+.menu-key[aria-expanded="true"],
+.view-key[aria-expanded="true"] {
+  border-color: var(--exp-teal);
+  color: var(--exp-teal);
+}
+.menu-shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #02091752;
+  cursor: default;
+}
+.game-menu,
+.control-drawer,
+.expedition-app .results {
+  background: #142037;
+  color: #f6f2e5;
+  border: 1px solid #43556c;
+  border-radius: 12px;
+  box-shadow: 0 18px 45px #050b18a6;
+}
+.game-menu {
+  position: absolute;
+  top: calc(100% - 5px);
+  right: var(--hud-edge);
+  width: 217px;
+  padding: 6px;
+}
+.game-menu button,
+.layers-key,
+.surface-options button {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 11px;
+  justify-content: flex-start;
+  font-weight: 600;
+  gap: 10px;
+  border-radius: 7px;
+}
+.game-menu button svg:first-child,
+.layers-key svg:first-child {
+  color: #8adcce;
+}
+.game-menu button svg:last-child,
+.layers-key svg:last-child,
+.surface-options button svg {
+  margin-left: auto;
+}
+.game-menu button:hover,
+.control-drawer button:hover,
+.expedition-app .results button:hover,
+.expedition-app .results .search-active {
+  background: #283b54;
+  color: #fff;
+}
+.map-whisper {
+  position: absolute;
+  top: clamp(98px, 15vh, 162px);
+  left: var(--hud-edge);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #d0e4e5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: 0 1px 9px #030b13;
+  border-left: 2px solid #83ddc8;
+  padding-left: 12px;
+}
+.map-whisper svg {
+  color: #9ce8d6;
+}
+.expedition-app .searchbox {
+  z-index: 9;
+  right: calc(var(--hud-edge) + 205px);
+  top: 16px;
+  width: 230px;
+}
+.expedition-app .searchinput {
+  height: 44px;
+  color: #d9e7e8;
+  background: #142137ed;
+  border: 1px solid #465769;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.expedition-app .searchinput input {
+  color: #fff9e4;
+  font-size: 0.84rem;
+}
+.expedition-app .searchinput input::placeholder {
+  color: #d1dce2;
+  opacity: 1;
+}
+.expedition-app .searchinput kbd {
+  color: #afc5d0;
+  border: 1px solid #435569;
+}
+.expedition-app .results {
+  margin-top: 7px;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(380px, 89vw);
+  right: 0;
+}
+.expedition-app .results > small,
+.expedition-app .results button small {
+  color: #a4c2c6;
+}
+.expedition-app .results button {
+  color: #f9f6e7;
+  border-radius: 7px;
+}
+.atlas-tools {
+  position: absolute;
+  right: var(--hud-edge);
+  bottom: 68px;
+  z-index: 7;
+}
+.control-drawer {
+  position: absolute;
+  bottom: 55px;
+  right: 0;
+  width: 190px;
+  padding: 9px;
+}
+.camera-keys,
+.view-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #0b1728;
+  border-radius: 9px;
+  margin-bottom: 5px;
+}
+.camera-keys button,
+.view-modes button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  gap: 5px;
+}
+.view-modes [aria-pressed="true"] {
+  color: #0d242b;
+  background: #9bddce;
+}
+.surface-options button {
+  font-size: 0.82rem;
+  min-height: 40px;
+}
+.surface-options [aria-pressed="true"] {
+  color: var(--exp-teal);
+}
+.expedition-app .departure.peek {
+  position: absolute;
+  inset: auto auto 70px var(--hud-edge);
+  z-index: 4;
+  display: block;
+  width: clamp(310px, 31vw, 425px);
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  color: var(--exp-cream);
+  background: linear-gradient(110deg, #19283b, #101d30);
+  border: 1px solid #516477;
+  border-radius: 15px;
+  box-shadow: 0 18px 50px #030a184d;
+  text-align: left;
+}
+.dest-art {
+  position: relative;
+  height: clamp(155px, 22vh, 235px);
+  overflow: hidden;
+  background: #1b3946;
+  isolation: isolate;
+}
+.dest-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+.dest-art .atlasEmblem {
+  width: 100%;
+  height: 100%;
+}
+.dest-art:after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #03142436,
+    transparent 30%,
+    #09162520 42%,
+    #0e1b30ec 100%
+  );
+}
+.dest-loc,
+.dest-min,
+.dest-name {
+  position: absolute;
+  z-index: 1;
+}
+.dest-loc {
+  top: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  color: #fdf8e7;
+  background: #0a1a2cda;
+  border-radius: 5px;
+  font: 600 0.68rem/1.3 var(--sans);
+}
+.dest-loc svg {
+  color: #8de7d8;
+}
+.dest-min {
+  top: 6px;
+  right: 6px;
+  height: 36px;
+  width: 36px;
+  color: #fbf7e5;
+  background: #0b1928ae;
+  border-radius: 50%;
+}
+.expedition-app .dest-name {
+  left: 16px;
+  right: 14px;
+  bottom: 8px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  align-items: center;
+  color: #fff9e9;
+}
+.expedition-app .dest-name h2 {
+  color: inherit;
+  max-width: 100%;
+  font: 700 clamp(2.6rem, 4.1vw, 4rem)/1.02 var(--exp-display);
+  letter-spacing: -0.015em;
+  white-space: normal;
+  margin: 0;
+  text-wrap: balance;
+  text-shadow: 0 2px 9px #0a1526a8;
+}
+.expedition-app .dest-name .countryFlag {
+  align-self: center;
+  flex: none;
+  width: 32px;
+  height: 24px;
+  border-radius: 2px;
+}
+.dest-name > svg {
+  color: var(--exp-gold);
+  flex: none;
+}
+.departure-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  padding: 10px;
+}
+.departure-actions button,
+.passport-play {
+  min-height: 47px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.depart-play,
+.passport-play {
+  flex: 1;
+  color: #211f19;
+  background: var(--exp-gold);
+  border: 1px solid #ffe3a1;
+  box-shadow: inset 0 -2px #d9a743;
+  padding: 0 14px;
+}
+.depart-play svg {
+  margin-left: auto;
+}
+.depart-dossier,
+.depart-next {
+  background: #223349;
+  color: #e0eeec;
+  border: 1px solid #42516a;
+  padding: 0 10px;
+}
+.depart-dossier {
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.depart-next {
+  width: 42px;
+  padding: 0;
+}
+.depart-play:hover,
+.passport-play:hover {
+  background: #ffdd83;
+}
+.depart-dossier:hover,
+.depart-next:hover,
+.menu-key:hover,
+.passport-key:hover,
+.view-key:hover {
+  background: #2a4058;
+}
+.game-mapfoot {
+  position: absolute;
+  bottom: 20px;
+  left: var(--hud-edge);
+  right: var(--hud-edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 0.65rem/1.3 var(--sans);
+  color: #a5bcca;
+  letter-spacing: 0.045em;
+  pointer-events: none;
+}
+.trip-shortcut {
+  position: absolute;
+  right: calc(var(--hud-edge) + 52px);
+  bottom: 68px;
+  min-height: 44px;
+  font: 600 0.83rem var(--sans);
+  gap: 7px;
+  padding: 0 12px;
+}
+.trip-shortcut svg {
+  color: var(--exp-teal);
+}
+.expedition-app .reopen {
+  bottom: 70px;
+  left: var(--hud-edge);
+  padding: 0 14px;
+}
+.run-dock,
+.tripdesk {
+  position: absolute;
+  z-index: 5;
+  left: var(--hud-edge);
+  bottom: 56px;
+  width: min(404px, 40vw);
+  max-height: calc(100% - 145px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.run-loading {
+  color: #fdedc0;
+  padding: 20px;
+  background: #17243b;
+  border-radius: 10px;
+}
+.expedition-app .tripdesk {
+  top: auto;
+  width: min(415px, 43vw);
+  bottom: 60px;
+}
+.expedition-app .scrim {
+  top: 72px;
+  bottom: 0;
+  background: #030a145c;
+}
+.expedition-app .sheet {
+  border-color: #34475c;
+  border-radius: 13px 13px 0 0;
+}
+.expedition-app .sheet h2 {
+  letter-spacing: -0.025em;
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  ) {
+  color: #eaf2ed;
+  background: linear-gradient(150deg, #19283d, #101c2e);
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  )
+  :is(h2, h3, .lede, small, .eyebrow, .muted, summary) {
+  color: inherit;
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  )
+  :is(
+    .listbtn,
+    .toggle,
+    .facts > div,
+    .options button,
+    .recent-places button,
+    .local-study,
+    .feedback,
+    .daygame,
+    .secondary
+  ) {
+  color: #edf6ed;
+  background: #22344a;
+  border-color: #4a5d6d;
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  )
+  .options
+  button.correct {
+  background: #275849;
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  )
+  .options
+  button.wrong {
+  background: #6a3b46;
+}
+.expedition-app
+  .sheet:not(.sheet-country):not(.sheet-languages):not(.sheet-practice):not(
+    .sheet-history
+  )
+  :is(.primary, .daygame .primary) {
+  color: #14212e;
+  background: #ffcf59;
+  border-color: #ffdc8d;
+}
+.expedition-app .sheet > .close,
+.expedition-app .sheet > .context-back {
+  z-index: 3;
+  color: #eef5ed;
+  background: #1b2c41;
+  border-color: #526477;
+}
+.passport-cover > svg {
+  color: var(--exp-gold);
+}
+.passport-cover h2,
+.stamp-collection h3 {
+  color: #fff6d9;
+}
+.passport-cover p,
+.stamp-collection p {
+  color: #c7dbdf;
+}
+.stamp-collection {
+  margin: 18px 0;
+  padding: 18px 15px;
+  border: 1px dashed #617b88;
+  border-radius: 10px;
+  background: #1b2c40;
+}
+.stamp-collection h3 {
+  font: 600 1.35rem var(--sans);
+  margin: 0 0 9px;
+}
+.stamp-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stamp-grid button {
+  flex-direction: column;
+  min-width: 65px;
+  border: 1px dashed #e8bc6b;
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 0.78rem;
+}
+.stamp-grid .countryFlag {
+  width: 27px;
+  height: 20px;
+}
+.passport-play {
+  margin-top: 9px;
+}
+.expedition-app :is(.depart-play, .passport-play):active {
+  transform: translateY(1px);
+}
+@media (max-width: 720px) {
+  .expedition-app {
+    --hud-edge: 14px;
+  }
+  .gamehud {
+    height: 59px;
+    padding-top: env(safe-area-inset-top);
+    box-sizing: content-box;
+  }
+  .gamebrand {
+    gap: 6px;
+  }
+  .gamebrand img {
+    width: 29px;
+    height: 29px;
+  }
+  .gamebrand span {
+    font-size: 21px;
+  }
+  .hudactions {
+    gap: 5px;
+  }
+  .passport-key,
+  .menu-key,
+  .view-key {
+    min-height: 42px;
+  }
+  .passport-key {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .passport-key span {
+    display: none;
+  }
+  .menu-key,
+  .view-key {
+    width: 42px;
+  }
+  .expedition-app .searchbox {
+    top: calc(9px + env(safe-area-inset-top));
+    right: calc(var(--hud-edge) + 108px);
+    width: 42px;
+  }
+  .expedition-app .searchinput {
+    height: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+  .expedition-app .searchinput > svg {
+    position: absolute;
+    pointer-events: none;
+  }
+  .expedition-app .searchinput input {
+    height: 40px;
+    width: 100%;
+    text-indent: 100%;
+    cursor: pointer;
+  }
+  .expedition-app .searchinput kbd {
+    display: none;
+  }
+  .expedition-app .searchbox:focus-within,
+  .expedition-app .searchbox:has(.results) {
+    top: calc(62px + env(safe-area-inset-top));
+    left: var(--hud-edge);
+    right: var(--hud-edge);
+    width: auto;
+  }
+  .expedition-app .searchbox:focus-within .searchinput,
+  .expedition-app .searchbox:has(.results) .searchinput {
+    padding: 0 6px 0 12px;
+  }
+  .expedition-app .searchbox:focus-within .searchinput > svg,
+  .expedition-app .searchbox:has(.results) .searchinput > svg {
+    position: static;
+  }
+  .expedition-app .searchbox:focus-within input,
+  .expedition-app .searchbox:has(.results) input {
+    text-indent: 0;
+    font-size: 16px;
+    cursor: text;
+  }
+  .expedition-app .results {
+    width: 100%;
+    max-height: 47dvh;
+  }
+  .map-whisper {
+    top: calc(82px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    border: 0;
+    background: #17283ddb;
+    padding: 7px 12px;
+    border-radius: 15px;
+    font-size: 0.77rem;
+  }
+  .expedition-app .departure.peek {
+    left: var(--hud-edge);
+    right: var(--hud-edge);
+    bottom: calc(57px + env(safe-area-inset-bottom));
+    width: auto;
+    border-radius: 12px;
+  }
+  .dest-art {
+    height: clamp(95px, 15dvh, 130px);
+  }
+  .dest-loc {
+    top: 8px;
+    left: 11px;
+  }
+  .expedition-app .dest-name {
+    left: 12px;
+    bottom: 4px;
+  }
+  .expedition-app .dest-name h2 {
+    font-size: clamp(2.65rem, 9vw, 3.1rem);
+  }
+  .expedition-app .dest-name .countryFlag {
+    width: 26px;
+    height: 19.5px;
+  }
+  .departure-actions {
+    gap: 6px;
+    padding: 7px;
+  }
+  .departure-actions button {
+    min-height: 42px;
+  }
+  .atlas-tools,
+  .trip-shortcut {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .trip-shortcut {
+    left: var(--hud-edge);
+    right: auto;
+    min-height: 40px;
+    border-color: transparent;
+    background: #101c2dcc;
+  }
+  .view-key {
+    min-height: 40px;
+    width: 44px;
+  }
+  .game-mapfoot {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: 0.58rem;
+  }
+  .game-mapfoot > span:last-child {
+    display: none;
+  }
+  .run-dock,
+  .expedition-app .tripdesk {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: calc(
+      100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+  .expedition-app .tripdesk {
+    max-height: min(56dvh, calc(100dvh - 94px));
+  }
+  .screen-expedition .game-mapfoot {
+    display: none;
+  }
+  .expedition-app .scrim {
+    top: calc(60px + env(safe-area-inset-top));
+    bottom: 0;
+  }
+  .expedition-app .sheet {
+    max-height: 100%;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 355px) {
+  .gamebrand span {
+    font-size: 17px;
+  }
+  .gamebrand img {
+    width: 25px;
+    height: 25px;
+  }
+  .expedition-app .departure-actions {
+    gap: 4px;
+  }
+  .depart-dossier {
+    padding: 0 7px;
+  }
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  .gamehud {
+    height: 51px;
+  }
+  .gamebrand img {
+    width: 28px;
+    height: 28px;
+  }
+  .gamebrand span {
+    font-size: 20px;
+  }
+  .expedition-app .searchbox {
+    top: 5px;
+  }
+  .map-whisper {
+    display: none;
+  }
+  .expedition-app .departure.peek {
+    bottom: 22px;
+    width: 270px;
+  }
+  .dest-art {
+    height: 91px;
+  }
+  .expedition-app .dest-name h2 {
+    font-size: 2.1rem;
+  }
+  .departure-actions button {
+    min-height: 36px;
+  }
+  .expedition-app .scrim {
+    top: 52px;
+  }
+  .run-dock,
+  .expedition-app .tripdesk {
+    bottom: 6px;
+    max-height: calc(100dvh - 62px);
+    width: min(420px, 52vw);
+  }
+  .atlas-tools,
+  .trip-shortcut {
+    bottom: 24px;
+  }
+  .game-mapfoot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expedition-app:not(.reduced) .dest-art {
+    animation: destination-reveal 0.25s ease-out both;
+  }
+  @keyframes destination-reveal {
+    from {
+      opacity: 0.6;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+.art-credit {
+  position: absolute;
+  z-index: 1;
+  right: 42px;
+  top: 7px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #f5f9eb;
+  background: #091629a8;
+  border-radius: 50%;
+  text-decoration: none;
+  font: 600 16px var(--sans);
+}
+
+/* Keep side activities in the same nighttime palette as the map. */
+.expedition-app .sheet:is(.sheet-history, .sheet-practice),
+.expedition-app .mapquiz {
+  --ink: #f0f6ef;
+  --line: #40536a;
+  color: #f0f6ef;
+  background: linear-gradient(145deg, #1b2b40, #101c30);
+  border-color: #435870;
+}
+.expedition-app .sheet:is(.sheet-history, .sheet-practice) :is(h2, h3, h4),
+.expedition-app .mapquiz h3,
+.expedition-app
+  .sheet:is(
+    .sheet-journal,
+    .sheet-geography,
+    .sheet-campaigns,
+    .sheet-challenges,
+    .sheet-settings
+  )
+  :is(h2, h3, .listbtn b) {
+  font-family: var(--exp-display);
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.expedition-app
+  .sheet:is(.sheet-history, .sheet-practice)
+  :is(
+    .eyebrow,
+    .hr-controls label,
+    .hr-place small,
+    .hr-archive-credit,
+    .fx-top,
+    .fx-count,
+    .fx-notes small,
+    .fx-pins small
+  ),
+.expedition-app .sheet .selectrow label {
+  color: #afcbd2;
+}
+.expedition-app
+  .history-reader
+  :is(.textbtn, .hr-link, .hr-continued summary, .hr-guide),
+.expedition-app .history-reader .hr-main-reading > p:first-child::first-letter {
+  color: #9ce5d4;
+}
+.expedition-app .sheet:not(.sheet-country):not(.sheet-languages) select {
+  color: #edf4f0;
+  background: #152338;
+  border-color: #536980;
+  border-radius: 7px;
+  color-scheme: dark;
+}
+.expedition-app .sheet-practice .fx-score,
+.expedition-app .sheet-practice .fx-score span {
+  color: #ffda80;
+}
+.expedition-app .sheet-practice :is(.fx-answers button, .fx-feedback),
+.expedition-app .sheet-history .options button,
+.expedition-app .mapquiz .feedback {
+  color: #edf7f3;
+  background: #263951;
+  border-color: #526981;
+  border-radius: 7px;
+}
+.expedition-app .fx-answers button:hover:not(:disabled),
+.expedition-app .sheet-history .options button:hover:not(:disabled) {
+  color: #fff;
+  background: #304a63;
+}
+.expedition-app .sheet-practice .fx-answers .right,
+.expedition-app .sheet-history .options button.correct {
+  background: #204f48;
+  border-color: #73ceac;
+}
+.expedition-app .sheet-practice .fx-answers .miss,
+.expedition-app .sheet-history .options button.wrong {
+  background: #583c46;
+  border-color: #df9f81;
+}
+.expedition-app .sheet:is(.sheet-practice, .sheet-history) .primary,
+.expedition-app .mapquiz .primary {
+  color: #182333;
+  background: #fbd16f;
+  border-color: #ffe1a1;
+}
+.expedition-app .sheet:is(.sheet-practice, .sheet-history) .secondary {
+  background: #22364c;
+  color: #d9e9e8;
+  border-color: #516779;
+}
+.expedition-app .tripdesk .trip-panel {
+  --trip-paper: #16253b;
+  --trip-ink: #f3f4e9;
+  --trip-rule: #42576d;
+  --trip-muted: #bed3da;
+  border: 1px solid #465e72;
+  border-radius: 12px;
+}
+.expedition-app .trip-panel :is(h2, h3, .trip-route b) {
+  font-family: var(--exp-display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.expedition-app .trip-panel .trip-primary {
+  color: #1a2531;
+  background: #ffcf59;
+  border-color: #ffe4a6;
+  border-radius: 7px;
+}
+.expedition-app .trip-panel .trip-choices button,
+.expedition-app .trip-panel .trip-feedback {
+  color: #edf4ed;
+  background: #24394e;
+  border-color: #506981;
+}
+.expedition-app .trip-panel .trip-choices .right {
+  background: #275449;
+  color: #e3fff1;
+}
+.expedition-app .trip-panel .trip-choices .wrong {
+  background: #65414c;
+  color: #fff1dc;
+}
+.expedition-app .tripdesk > .close {
+  background: #1b2c41;
+  color: #fff;
+  border-color: #526477;
+}
+.expedition-app.contrast {
+  --exp-panel: #0a111c;
+  --exp-line: #c4dde5;
+  --exp-teal: #a4ffe6;
+  --exp-gold: #ffe68b;
+}
+.expedition-app.contrast
+  :is(
+    .game-menu,
+    .view-key,
+    .menu-key,
+    .passport-key,
+    .searchinput,
+    .departure.peek,
+    .country-run,
+    .trip-panel,
+    .sheet,
+    .cr-option
+  ) {
+  border-color: #d2e4e3;
+}
+.expedition-app.large
+  :is(
+    .departure-actions button,
+    .cr-option b,
+    .cr-feedback p,
+    .passport-key,
+    .game-menu button
+  ) {
+  font-size: 1.02rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expedition-app:not(.reduced) .passport-key .new-count {
+    animation: passport-earned 0.55s ease-out;
+  }
+  @keyframes passport-earned {
+    0% {
+      transform: scale(0.83);
+    }
+    45% {
+      color: #17202b;
+      background: #ffda76;
+      transform: scale(1.32);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+.expedition-app .dest-name.extended-name h2 {
+  font-size: clamp(1.5rem, 2.1vw, 2.3rem);
+  line-height: 1.01;
+}
+@media (max-width: 720px) {
+  .expedition-app .dest-name.extended-name h2 {
+    font-size: clamp(1.2rem, 5.5vw, 1.55rem);
+  }
+}

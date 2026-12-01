@@ -1,7 +1,7 @@
 .lingua {
-  --lingua-teal: #244f48;
-  --lingua-sub: #536359;
-  --lingua-brass: #785f33;
+  --lingua-teal: #aacac7;
+  --lingua-sub: #bdc5de;
+  --lingua-brass: #f4ce88;
 }
 .lingua > .eyebrow {
   padding-right: 28px;
@@ -35,30 +35,22 @@
 .lingua-scene,
 .lingua-flashcard {
   position: relative;
-  border: 1px solid #b5ac89;
+  border: 1px solid #62698e;
   padding: 1.1rem 1.15rem;
-  background: #e9e7d5;
+  background: #2b304f;
   overflow: hidden;
 }
 .lingua-scene {
-  border-left: 4px solid var(--lingua-teal);
-  background: linear-gradient(110deg, #eeebd9, #e0e4d3);
-}
-.lingua-stamp {
-  width: 43px;
-  height: 43px;
-  color: #60766a;
-  position: absolute;
-  top: 1.15rem;
-  right: 1.15rem;
+  border-left: 3px solid #ddbb78;
+  background: linear-gradient(110deg, #26344c, #30314f);
 }
 .lingua-scene h3,
 .lingua-scene .lingua-label {
-  margin-right: 2.8rem;
+  margin-right: 5.2rem;
 }
 .lingua-scene p {
   max-width: 37ch;
-  color: #435349;
+  color: #e4e7f5;
   margin: 0.5rem 0 0.9rem;
 }
 .lingua-scene-meta {
@@ -66,7 +58,7 @@
   gap: 0.5rem;
   align-items: center;
   font-size: 0.78rem;
-  color: #536154;
+  color: #c8cde1;
 }
 .lingua-scene-meta span + span:before {
   content: "·";
@@ -103,8 +95,8 @@
   padding: 0.75rem 0.85rem;
   text-align: left;
   margin-top: 0.35rem;
-  background: #e3e9da;
-  border: 1px solid #aab7a1;
+  background: #293d4b;
+  border: 1px solid #637d86;
 }
 .lingua-resume small,
 .lingua-resume b,
@@ -113,16 +105,16 @@
 }
 .lingua-resume small {
   margin-top: 0.2rem;
-  color: #486052;
+  color: #c5d5dc;
 }
 .lingua-resume strong {
-  color: #2e5947;
+  color: #f6d99f;
   font-size: 0.84rem;
 }
 .lingua .lingua-notice,
 .lingua .lingua-note {
   font-size: 0.87rem;
-  border-left: 2px solid #a38d56;
+  border-left: 2px solid #c9a96b;
   padding: 0.2rem 0.8rem;
   color: var(--lingua-sub);
 }
@@ -133,7 +125,7 @@
 }
 .lingua-dialogue div {
   padding: 0.5rem 0 0.5rem 1rem;
-  border-left: 1px solid #b4a57a;
+  border-left: 1px solid #9d8c72;
   margin-top: 0.5rem;
 }
 .lingua-dialogue small,
@@ -170,13 +162,13 @@
 .lingua-markers i {
   flex: 1;
   height: 5px;
-  background: #d9d3bd;
+  background: #464a6c;
 }
 .lingua-markers .past {
-  background: #43806b;
+  background: #96c4b4;
 }
 .lingua-markers .now {
-  background: #a4864d;
+  background: #e6c685;
 }
 .lingua .lingua-prompt {
   margin: 0.5rem 0 1rem;
@@ -186,7 +178,7 @@
   outline: none;
 }
 .lingua-flashcard {
-  background: #f5f0df;
+  background: #292c49;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -196,7 +188,7 @@
 .lingua-feedback strong {
   display: block;
   width: 100%;
-  font: 600 clamp(1.75rem, 5vw, 2.35rem)/1.08 var(--serif);
+  font: 500 clamp(2.25rem, 6vw, 3.45rem)/1.06 var(--serif);
   margin: 0.4rem 0 0.15rem;
   overflow-wrap: anywhere;
 }
@@ -233,12 +225,12 @@
 }
 .lingua-feedback {
   padding: 1rem;
-  background: #e3e9da;
-  border-left: 3px solid #6e9677;
+  background: #293d4b;
+  border-left: 3px solid #8fb8a9;
 }
 .lingua-feedback.miss {
-  background: #f0e4d1;
-  border-color: #a8804e;
+  background: #453740;
+  border-color: #d4a97d;
 }
 .lingua-feedback p {
   margin: 0.55rem 0;
@@ -266,7 +258,7 @@
 }
 .lingua-complete li > span:last-child {
   font-size: 0.75rem;
-  color: #5a674f;
+  color: #d2d8df;
 }
 .lingua-book article button {
   min-width: 44px;
@@ -278,10 +270,6 @@
 @media (max-width: 380px) {
   .lingua-select {
     grid-template-columns: 1fr;
-  }
-  .lingua-stamp {
-    width: 33px;
-    height: 33px;
   }
 }
 @font-face {
@@ -299,9 +287,174 @@
   display: block;
   width: 100%;
   font: 500 0.9rem/1.45 var(--sans);
-  color: #40574e;
+  color: #c6cde5;
 }
 .lingua .lingua-latin-hint {
   padding: 0.5rem 0;
   margin: 0.4rem 0;
+}
+
+/* The travel studio is an independently themed room inside the atlas drawer. */
+.sheet:has(> .lingua) {
+  --ink: #f4efe7;
+  --line: #535a7a;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at top right, #313858 0%, transparent 53%),
+    linear-gradient(145deg, #20253e, #181e33 76%);
+  border-color: #7a7892;
+  color-scheme: dark;
+}
+.sheet:has(> .lingua) :is(.context-back, .close) {
+  color: #e2e2eb;
+  background: #252c43;
+  border-color: #666f8f;
+}
+.lingua :is(.eyebrow, .textbtn) {
+  color: #e8c98a;
+}
+.lingua h2,
+.lingua h3 {
+  color: #fff4df;
+}
+.lingua .selectrow label,
+.lingua form label,
+.lingua .muted,
+.lingua .booklist small {
+  color: var(--lingua-sub);
+}
+.lingua select,
+.lingua form input {
+  background-color: #242a42;
+  color: #f5f1ec;
+  border-color: #6c7391;
+  min-height: 44px;
+}
+.lingua .primary {
+  color: #21263b;
+  background: #eed4a1;
+  border-color: #eed4a1;
+  font-weight: 700;
+}
+.lingua .primary:hover:not(:disabled) {
+  background: #fff1ce;
+  border-color: #fff1ce;
+}
+.lingua .secondary,
+.lingua .booklist button {
+  color: #e5e8ee;
+  background: #30364e;
+  border-color: #66718b;
+}
+.lingua .secondary:hover:not(:disabled),
+.lingua .booklist button:hover:not(:disabled) {
+  background: #3a425f;
+}
+.lingua .lingua-options button {
+  background: #272f48;
+  color: #f3efe6;
+  border-color: #596782;
+}
+.lingua .lingua-options button:hover:not(:disabled) {
+  background: #36435e;
+  border-color: #e5c88f;
+}
+.lingua :is(input, button, select, summary):focus-visible {
+  outline: 2px solid #f7cf88;
+  outline-offset: 2px;
+}
+.lingua .lingua-encounter-heading {
+  overflow: hidden;
+  position: relative;
+  margin: 0.2rem 0 0.5rem;
+  padding: 0.35rem 0;
+}
+.lingua .lingua-encounter-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: #c0c9e2;
+}
+.lingua-art {
+  width: clamp(80px, 27%, 118px);
+  height: auto;
+  color: #e0bf84;
+  position: absolute;
+  right: 0.6rem;
+  top: 0.55rem;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.lingua-encounter-heading .lingua-art {
+  inset: auto 0 0.1rem auto;
+  width: clamp(70px, 22%, 105px);
+}
+.lingua .lingua-encounter-heading h2 {
+  margin: 0.3rem 23% 0 0;
+}
+.lingua .lingua-markers {
+  margin: 0.75rem 0 0.9rem;
+}
+.lingua .lingua-flashcard {
+  padding: clamp(1.1rem, 4vw, 1.65rem);
+  min-height: 160px;
+  align-content: center;
+  gap: 0.4rem;
+  border-color: #777799;
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse at top right, #484669, transparent 72%),
+    linear-gradient(120deg, #343752, #262d48);
+  box-shadow: inset 0 2px 0 #bfaa81;
+}
+.lingua-flashcard > svg {
+  color: #efd298;
+}
+.lingua-flashcard strong {
+  color: #fff7e4;
+  letter-spacing: -0.025em;
+}
+.lingua .lingua-prompt {
+  font-size: clamp(1.45rem, 4vw, 1.9rem);
+  line-height: 1.17;
+}
+.lingua .lingua-flashcard .lingua-reading {
+  color: #e1d6ab;
+}
+.lingua-complete li b {
+  color: #f7ecdb;
+}
+.contrast .sheet:has(> .lingua) {
+  --lingua-sub: #edf1ff;
+  --ink: #fff;
+  --line: #acb5c8;
+  background: #101425;
+}
+.contrast
+  .lingua
+  :is(.lingua-options button, .secondary, .lingua-flashcard, select, input) {
+  border-color: #d5dced;
+}
+@font-face {
+  font-family: "Terra Korean Study";
+  src: url("../../assets/korean-study.woff") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.lingua [lang="ko-KR"] {
+  font-family:
+    "Apple SD Gothic Neo", "Malgun Gothic", "Terra Korean Study", serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .lingua .lingua-flashcard {
+    min-height: 0;
+    padding: 0.8rem 1rem;
+  }
+}
+.lingua .lingua-dialogue {
+  margin-top: 0.35rem;
 }

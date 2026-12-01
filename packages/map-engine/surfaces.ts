@@ -86,23 +86,23 @@ export function renderSurface(
 ) {
   const ctx = createSurface();
   const { all: paths, land } = geometry.full();
-  const ocean = ctx.createLinearGradient(0, 0, W, H);
-  ocean.addColorStop(0, "#30565b");
-  ocean.addColorStop(0.45, "#254e55");
-  ocean.addColorStop(1, "#173e47");
+  const ocean = ctx.createLinearGradient(0, 0, 0, H);
+  ocean.addColorStop(0, "#234b65");
+  ocean.addColorStop(0.45, "#174457");
+  ocean.addColorStop(1, "#102d46");
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, W, H);
   if (relief) {
-    ctx.globalAlpha = 0.23;
+    ctx.globalAlpha = 0.18;
     ctx.drawImage(relief, 0, 0, W, H);
     ctx.globalAlpha = 1;
   }
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const [lineWidth, alpha] of [
-    [23, 0.07],
-    [14, 0.12],
-    [7, 0.18],
+    [13, 0.045],
+    [7, 0.085],
+    [3, 0.15],
   ]) {
     ctx.strokeStyle = "rgba(161,192,180," + alpha + ")";
     ctx.lineWidth = lineWidth;

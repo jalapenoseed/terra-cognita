@@ -1,6 +1,17 @@
-import { atlasGeometry, createSurface, renderSurface, renderPicking, W, H, type Layer, type Hydro } from "./surfaces";
+import {
+  atlasGeometry,
+  createSurface,
+  renderSurface,
+  renderPicking,
+  W,
+  H,
+  type Layer,
+  type Hydro,
+} from "./surfaces";
 import physicalURL from "../../assets/atlas-physical.webp?url";
 import pickingURL from "../../assets/atlas-picking.webp?url";
+import { globeCenter, globeRenderer, atmosphere, nightSky, rim } from "./globe";
+import { destination, waypoint } from "./waypoints";
 export type { Layer } from "./surfaces";
 import reliefURL from "../../assets/world-relief.webp?url";
 import hydroURL from "../../content/hydrography.json?url";
@@ -16,12 +27,15 @@ type Props = {
   view: View;
   setView: (v: View) => void;
   onSelect: (id: string) => void;
-  onCity?:(country:Country,city:Country["cities"][number])=>void;
+  onCity?: (country: Country, city: Country["cities"][number]) => void;
   mastered: Set<string>;
   hiddenLabels: boolean;
   colorblind: boolean;
+  stamped?: ReadonlySet<string>;
+  destinations?: ReadonlySet<string>;
+  reducedMotion?: boolean;
   marker?: Pair;
-  markerLabel?:string;
+  markerLabel?: string;
   onReady?: () => void;
 };
 const rad = Math.PI / 180,
@@ -49,8 +63,7 @@ export function projection(w: number, h: number, v: View): Projection {
     };
   }
   const r = Math.min(w * 0.47, h * 0.455) * v.zoom,
-    cx = w / 2,
-    cy = h / 2,
+    [cx, cy] = globeCenter(w, h),
     tilt = v.lat * rad,
     s = Math.sin(tilt),
     c = Math.cos(tilt);
@@ -150,6 +163,7 @@ export function Atlas(props: Props) {
   const ref = useRef<HTMLCanvasElement>(null),
     live = useRef(props);
   live.current = props;
+  const waypointTargets = useRef<{ id: string; xy: Pair }[]>([]);
   const cityTargets = useRef<
     {
       country: Country;
@@ -162,9 +176,15 @@ export function Atlas(props: Props) {
     () => atlasGeometry(props.countries),
     [props.countries],
   );
+  const sky = useRef<HTMLCanvasElement | null>(null);
+  const gpu = useRef<ReturnType<typeof globeRenderer> | undefined>(undefined);
+  const moving = useRef(false);
+  const pulse = useRef<HTMLSpanElement>(null);
+  const pulseKey = useRef("");
   const scene = useRef<{
     base: HTMLImageElement | HTMLCanvasElement;
     pixels?: Uint8ClampedArray;
+    globe?: { key: string; tex: HTMLCanvasElement };
   } | null>(null);
   const picker = useRef<CanvasRenderingContext2D | null>(null);
   const draw = useRef(() => {}),
@@ -239,6 +259,9 @@ export function Atlas(props: Props) {
     props.hiddenLabels,
     props.marker,
     props.markerLabel,
+    props.stamped,
+    props.destinations,
+    props.reducedMotion,
   ]);
   draw.current = () => {
     const canvas = ref.current,
@@ -259,8 +282,14 @@ export function Atlas(props: Props) {
     }
     const ctx = canvas.getContext("2d")!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#254b51";
-    ctx.fillRect(0, 0, w, h);
+    if (v.globe) {
+      if (!sky.current || sky.current.width !== w || sky.current.height !== h)
+        sky.current = nightSky(w, h);
+      ctx.drawImage(sky.current, 0, 0);
+    } else {
+      ctx.fillStyle = "#193747";
+      ctx.fillRect(0, 0, w, h);
+    }
     const proj = projection(w, h, v),
       s = proj.scale;
     if (!v.globe) {
@@ -285,49 +314,67 @@ export function Atlas(props: Props) {
         }
       }
     } else {
-      if (!sc.pixels) {
-        const ctx =
-          sc.base instanceof HTMLCanvasElement
-            ? sc.base.getContext("2d")!
-            : createSurface();
-        if (sc.base !== ctx.canvas) ctx.drawImage(sc.base, 0, 0);
-        sc.pixels = ctx.getImageData(0, 0, W, H).data;
-      }
       const r = s / rad,
-        res = Math.min(660, Math.ceil(2 * r));
-      const tex = document.createElement("canvas");
-      tex.width = tex.height = res;
-      const tc = tex.getContext("2d")!,
-        buf = tc.createImageData(res, res);
-      const tilt = v.lat * rad,
-        sn = Math.sin(tilt),
-        cs = Math.cos(tilt);
-      for (let yy = 0; yy < res; yy++) {
-        const Y = 1 - (2 * (yy + 0.5)) / res;
-        for (let xx = 0; xx < res; xx++) {
-          const X = (2 * (xx + 0.5)) / res - 1,
-            z = 1 - X * X - Y * Y;
-          if (z < 0) continue;
-          const Z = Math.sqrt(z),
-            lon = wrap(v.lon + Math.atan2(X, Z * cs - Y * sn) / rad),
-            lat = Math.asin(Y * cs + Z * sn) / rad,
-            ix =
-              4 *
-              (Math.min(H - 1, Math.floor(((90 - lat) * W) / 360)) * W +
-                Math.min(W - 1, Math.floor(((lon + 180) * W) / 360))),
-            ii = 4 * (yy * res + xx),
-            shade = 0.68 + 0.32 * Z;
-          for (let k = 0; k < 3; k++)
-            buf.data[ii + k] = sc.pixels[ix + k] * shade;
-          buf.data[ii + 3] = 255;
+        [cx, cy] = globeCenter(w, h);
+      atmosphere(ctx, cx, cy, r);
+      if (gpu.current === undefined) gpu.current = globeRenderer();
+      const size = Math.max(2, Math.min(1400, Math.ceil(2 * r * dpr)));
+      let tex = gpu.current?.draw(sc.base, v.lon, v.lat, size);
+      if (!tex) {
+        const res = Math.max(
+          2,
+          Math.min(moving.current ? 160 : 660, Math.ceil(2 * r)),
+        );
+        const key = [res, v.lon, v.lat].join("/");
+        if (sc.globe?.key === key) tex = sc.globe.tex;
+        else {
+          if (!sc.pixels) {
+            const ctx =
+              sc.base instanceof HTMLCanvasElement
+                ? sc.base.getContext("2d")!
+                : createSurface();
+            if (sc.base !== ctx.canvas) ctx.drawImage(sc.base, 0, 0);
+            sc.pixels = ctx.getImageData(0, 0, W, H).data;
+          }
+          tex = document.createElement("canvas");
+          tex.width = tex.height = res;
+          const tc = tex.getContext("2d")!,
+            buf = tc.createImageData(res, res);
+          const tilt = v.lat * rad,
+            sn = Math.sin(tilt),
+            cs = Math.cos(tilt);
+          for (let yy = 0; yy < res; yy++) {
+            const Y = 1 - (2 * (yy + 0.5)) / res;
+            for (let xx = 0; xx < res; xx++) {
+              const X = (2 * (xx + 0.5)) / res - 1,
+                z = 1 - X * X - Y * Y;
+              if (z < 0) continue;
+              const Z = Math.sqrt(z),
+                lon = wrap(v.lon + Math.atan2(X, Z * cs - Y * sn) / rad),
+                lat = Math.asin(Y * cs + Z * sn) / rad,
+                ix =
+                  4 *
+                  (Math.min(H - 1, Math.floor(((90 - lat) * W) / 360)) * W +
+                    Math.min(W - 1, Math.floor(((lon + 180) * W) / 360))),
+                ii = 4 * (yy * res + xx),
+                shade = Math.max(
+                  0.52,
+                  Math.min(
+                    1.04,
+                    0.68 + 0.42 * (-0.47 * X + 0.57 * Y + 0.67 * Z),
+                  ),
+                );
+              for (let k = 0; k < 3; k++)
+                buf.data[ii + k] = sc.pixels[ix + k] * shade;
+              buf.data[ii + 3] = 255;
+            }
+          }
+          tc.putImageData(buf, 0, 0);
+          sc.globe = { key, tex };
         }
       }
-      tc.putImageData(buf, 0, 0);
-      ctx.save();
-      ctx.shadowColor = "#122e32";
-      ctx.shadowBlur = 26;
-      ctx.drawImage(tex, w / 2 - r, h / 2 - r, 2 * r, 2 * r);
-      ctx.restore();
+      ctx.drawImage(tex, cx - r, cy - r, 2 * r, 2 * r);
+      rim(ctx, cx, cy, r);
     }
     function label(
       str: string,
@@ -337,23 +384,90 @@ export function Atlas(props: Props) {
       color: string,
       style = "",
       tracking = 0,
+      halo?: string,
     ) {
       const q = proj.place([lo, la]);
-      if (!q) return;
+      if (!q || q[0] < -40 || q[1] < -16 || q[0] > w + 40 || q[1] > h + 16)
+        return;
+      if (v.globe) {
+        const [cx, cy] = globeCenter(w, h);
+        const halfWidth = str.length * (size * 0.28 + tracking / 2);
+        // World labels wrap along the far limb; hide any that would float into space.
+        if (
+          Math.hypot(
+            Math.abs(q[0] - cx) + halfWidth,
+            Math.abs(q[1] - cy) + size * 0.55,
+          ) >
+          s / rad - 4
+        )
+          return;
+      }
       ctx.save();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = style + " " + size + "px Georgia,serif";
       if ("letterSpacing" in ctx) ctx.letterSpacing = tracking + "px";
+      if (halo) {
+        ctx.strokeStyle = halo;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = "round";
+        ctx.strokeText(str, q[0], q[1]);
+      }
       ctx.fillStyle = color;
       ctx.fillText(str, q[0], q[1]);
       ctx.restore();
     }
     cityTargets.current = [];
+    waypointTargets.current = [];
     if (!p.hiddenLabels) {
       const tiny = w < 700;
+      const selected = p.countries.find((c) => c.id === p.selected);
+      const point = p.marker || selected?.center;
+      const pin = point ? proj.place(point) : null;
+      const onScreen = (xy: Pair | null): xy is Pair =>
+        !!xy && xy[0] >= 0 && xy[0] <= w && xy[1] >= 0 && xy[1] <= h;
+      const occupied: Pair[] = [];
+      if (onScreen(pin)) occupied.push(pin);
+      if (p.destinations?.size || p.stamped?.size) {
+        // Prioritize seals, then recommend visible destinations closest to the
+        // current one. Keep the number and spacing workable on small screens.
+        const places = p.countries
+          .filter(
+            (c) =>
+              c.id !== p.selected &&
+              (p.stamped?.has(c.id) || p.destinations?.has(c.id)),
+          )
+          .map((c) => ({
+            id: c.id,
+            stamped: !!p.stamped?.has(c.id),
+            xy: proj.place(c.center),
+          }))
+          .filter((item): item is { id: string; stamped: boolean; xy: Pair } =>
+            onScreen(item.xy),
+          );
+        const near = ([x, y]: Pair) =>
+          Math.hypot(x - (pin?.[0] ?? w / 2), y - (pin?.[1] ?? h / 2));
+        places.sort(
+          (a, b) =>
+            Number(b.stamped) - Number(a.stamped) || near(a.xy) - near(b.xy),
+        );
+        const pins: Pair[] = [];
+        for (const { id, stamped, xy } of places) {
+          if (pins.length >= (tiny ? 5 : 9)) break;
+          if (
+            occupied.some(
+              ([x, y]) => Math.abs(x - xy[0]) < 54 && Math.abs(y - xy[1]) < 26,
+            )
+          )
+            continue;
+          waypoint(ctx, xy, stamped);
+          waypointTargets.current.push({ id, xy });
+          occupied.push(xy);
+          pins.push(xy);
+        }
+      }
       for (const [n, x, y] of oceans)
-        label(n, x, y, tiny ? 13 : 17, "#c0d1c6", "italic", 1.3);
+        label(n, x, y, tiny ? 13 : 17, "#c0dadd", "italic", 1.3, "#173b50b5");
       if (v.zoom < 2.3)
         for (const [n, x, y] of continents)
           label(
@@ -364,9 +478,10 @@ export function Atlas(props: Props) {
             "#304a41",
             "",
             tiny ? 2 : 3.8,
+            "#e9e3c190",
           );
-      const occupied: Pair[] = [];
       for (const c of p.countries) {
+        if (v.globe && moving.current) break;
         if (
           c.id === p.selected ||
           (!overviewIds.has(c.id) && v.zoom < 1.8) ||
@@ -401,10 +516,9 @@ export function Atlas(props: Props) {
           "#344c42",
           "italic",
           0.3,
+          "#e3dec0b0",
         );
       }
-      const selected = p.countries.find((c) => c.id === p.selected);
-      const point = p.marker || selected?.center;
       if (selected && v.zoom >= 2.5 && p.onCity) {
         ctx.save();
         ctx.font = "12px Georgia";
@@ -444,43 +558,35 @@ export function Atlas(props: Props) {
         }
         ctx.restore();
       }
-      if (selected && point) {
-        const q = proj.place(point);
-        if (q) {
-          const [x, y] = q;
-          ctx.save();
-          ctx.fillStyle = "rgba(231,193,112,.24)";
-          ctx.beginPath();
-          ctx.arc(x, y, 13, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.fillStyle = "#e9c37b";
-          ctx.strokeStyle = "#453e29";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(x, y, 5, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.stroke();
-          ctx.font = "600 13px Georgia";
-          const name = p.markerLabel || selected.name;
-          const length = ctx.measureText(name).width + 17;
-          const labelX = Math.max(
-            5,
-            Math.min(
-              w - length - 5,
-              x + length + 60 > w ? x - 9 - length : x + 9,
-            ),
+      if (selected && onScreen(pin)) {
+        destination(ctx, pin, p.markerLabel || selected.name, w);
+        waypointTargets.current.push({ id: selected.id, xy: pin });
+        const fx = pulse.current;
+        if (fx) {
+          fx.style.left = pin[0] + "px";
+          fx.style.top = pin[1] + "px";
+          fx.hidden = false;
+          const key = [selected.id, p.markerLabel, point?.[0], point?.[1]].join(
+            "/",
           );
-          ctx.fillStyle = "#183638";
-          ctx.fillRect(labelX, y - 12, length, 23);
-          ctx.strokeStyle = "#b9a277";
-          ctx.lineWidth = 0.8;
-          ctx.strokeRect(labelX, y - 12, length, 23);
-          ctx.fillStyle = "#f2deb3";
-          ctx.fillText(name, labelX + 8, y + 4);
-          ctx.restore();
+          const quiet =
+            p.reducedMotion ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (quiet) fx.getAnimations?.().forEach((a) => a.cancel());
+          if (!quiet && key !== pulseKey.current) {
+            fx.getAnimations?.().forEach((a) => a.cancel());
+            fx.animate?.(
+              [
+                { transform: "scale(.55)", opacity: 0.95 },
+                { transform: "scale(2.0)", opacity: 0 },
+              ],
+              { duration: 900, easing: "ease-out" },
+            );
+          }
+          pulseKey.current = key;
         }
-      }
-    }
+      } else if (pulse.current) pulse.current.hidden = true;
+    } else if (pulse.current) pulse.current.hidden = true;
     p.onReady?.();
   };
   useEffect(() => {
@@ -497,6 +603,7 @@ export function Atlas(props: Props) {
       return [e.clientX - r.left, e.clientY - r.top];
     };
     const moveView = (v: View) => {
+      if (pointers.size > 0) moving.current = true;
       live.current = { ...live.current, view: v };
       live.current.setView(v);
     };
@@ -548,12 +655,23 @@ export function Atlas(props: Props) {
         previous = [...pointers.values()][0];
         return;
       }
+      if (moving.current) {
+        moving.current = false;
+        schedule();
+      }
       if (moved || e.type === "pointercancel") return;
       const city = cityTargets.current.find(
         (t) => Math.hypot(t.x - pt[0], t.y - pt[1]) < 12,
       );
       if (city && live.current.onCity) {
         live.current.onCity(city.country, city.city);
+        return;
+      }
+      const waypoint = waypointTargets.current.find(
+        ({ xy }) => Math.hypot(xy[0] - pt[0], xy[1] - pt[1]) <= 11,
+      );
+      if (waypoint) {
+        live.current.onSelect(waypoint.id);
         return;
       }
       const pos = projection(
@@ -594,7 +712,12 @@ export function Atlas(props: Props) {
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
     canvas.addEventListener("wheel", wheel, { passive: false });
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    preference.addEventListener("change", schedule);
     return () => {
+      preference.removeEventListener("change", schedule);
+      gpu.current?.dispose();
+      gpu.current = undefined;
       observer.disconnect();
       cancelAnimationFrame(raf.current);
       canvas.removeEventListener("pointerdown", down);
@@ -605,39 +728,59 @@ export function Atlas(props: Props) {
     };
   }, [geometry]);
   return (
-    <canvas
-      ref={ref}
-      className="mapcanvas"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        const steps: Record<string, Pair> = {
-          ArrowLeft: [-1, 0],
-          ArrowRight: [1, 0],
-          ArrowUp: [0, 1],
-          ArrowDown: [0, -1],
-        };
-        const delta = steps[e.key];
-        if (delta) {
-          e.preventDefault();
-          const d = 12 / props.view.zoom;
-          props.setView({
-            ...props.view,
-            lon: wrap(props.view.lon + delta[0] * d),
-            lat: Math.max(-78, Math.min(78, props.view.lat + delta[1] * d)),
-          });
-        } else if (e.key === "+" || e.key === "-" || e.key === "=") {
-          e.preventDefault();
-          props.setView({
-            ...props.view,
-            zoom: Math.max(
-              0.78,
-              Math.min(8, props.view.zoom * (e.key === "-" ? 1 / 1.35 : 1.35)),
-            ),
-          });
-        }
-      }}
-      aria-label="Interactive world map. Search for a country or city for keyboard selection."
-      role="img"
-    />
+    <>
+      <canvas
+        ref={ref}
+        className="mapcanvas"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          const steps: Record<string, Pair> = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, 1],
+            ArrowDown: [0, -1],
+          };
+          const delta = steps[e.key];
+          if (delta) {
+            e.preventDefault();
+            const d = 12 / props.view.zoom;
+            props.setView({
+              ...props.view,
+              lon: wrap(props.view.lon + delta[0] * d),
+              lat: Math.max(-78, Math.min(78, props.view.lat + delta[1] * d)),
+            });
+          } else if (e.key === "+" || e.key === "-" || e.key === "=") {
+            e.preventDefault();
+            props.setView({
+              ...props.view,
+              zoom: Math.max(
+                0.78,
+                Math.min(
+                  8,
+                  props.view.zoom * (e.key === "-" ? 1 / 1.35 : 1.35),
+                ),
+              ),
+            });
+          }
+        }}
+        aria-label="Interactive world map. Search for a country or city for keyboard selection."
+        role="img"
+      />
+      <span
+        ref={pulse}
+        aria-hidden="true"
+        hidden
+        style={{
+          position: "absolute",
+          pointerEvents: "none",
+          width: 34,
+          height: 34,
+          margin: "-17px 0 0 -17px",
+          borderRadius: "50%",
+          border: "1.5px solid #ffe2a0",
+          opacity: 0,
+        }}
+      />
+    </>
   );
 }

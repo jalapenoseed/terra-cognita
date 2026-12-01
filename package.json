@@ -1,6 +1,6 @@
 {
   "name": "terra-cognita",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "An interactive atlas with country field guides, guided journeys, and travel language practice.",
   "scripts": {
     "test": "vitest run",
@@ -12,6 +12,7 @@
   "author": "Jalapeño Seed Productions",
   "type": "module",
   "dependencies": {
+    "@fontsource/barlow-condensed": "5.2.8",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/dm-sans": "^5.3.0",
     "d3-geo": "^3.1.2",

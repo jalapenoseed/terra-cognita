@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
 
-const suites = ['browser'];
+const suites = ['browser', 'country-run-browser'];
 if ((process.env.BROWSER || 'chromium') === 'chromium') {
-  suites.push('journeys', 'lingua-browser', 'lingua-japanese-browser', 'field-trips-browser');
+  suites.push('journeys', 'lingua-browser', 'lingua-japanese-browser', 'lingua-sw-ko-browser', 'field-trips-browser', 'audio-browser', 'discoveries-browser');
 }
 for (const suite of suites) {
   const run = spawnSync(process.execPath, ['tests/' + suite + '.mjs'], { stdio: 'inherit' });

@@ -33,8 +33,11 @@ try {
   await p.locator(".peek").waitFor();
   await p.locator(".ident").waitFor({ state: "detached" });
   await p.evaluate(() => document.fonts.ready);
-  const nav = async (label) =>
-    p.locator("nav").getByRole("button", { name: label, exact: true }).click();
+  const nav = async (label) => {
+    await p.getByRole("button", {name:"Open game menu"}).click();
+    await p.getByRole("navigation", {name:"Game menu"}).getByRole("button", { name: label, exact: true }).click();
+  };
+  const cameraTools = async () => p.getByRole("button", {name:"Map controls",exact:true}).click();
   const close = async () =>
     p.getByRole("button", { name: "Return to atlas" }).click();
   const openCountry = async (name) => {
@@ -64,6 +67,7 @@ try {
   await p.getByText("Phrase practice complete").waitFor();
   await close();
   check("five-phrase session and result");
+  await cameraTools();
   await p.getByRole("button", { name: "Reset map view" }).click();
   const box = await p.locator("canvas").boundingBox();
   const scale = Math.max(box.width / 369, box.height / 174);
@@ -72,11 +76,14 @@ try {
     box.y + box.height / 2 - (lat - 14) * scale,
   ];
   await p.mouse.click(...toScreen(20, 22));
-  assert.equal(await p.locator(".countryrow h2").innerText(), "Libya");
+  await p.getByRole("region", {name:"Libya expedition",exact:true}).waitFor();
+  await p.getByRole("button", {name:"Terra Cognita home"}).click();
   check("real canvas hit selects Libya");
+  await cameraTools();
   await p.getByRole("button", { name: "Globe", exact: true }).click();
   await p.getByRole("button", { name: "Zoom in" }).click();
   await p.getByRole("button", { name: "Reset map view" }).click();
+  await cameraTools();
   await p.getByRole("button", { name: "Layers", exact: true }).click();
   await p.getByRole("button", { name: "Rivers & lakes" }).click();
   await p.getByRole("button", { name: "Political", exact: true }).click();
@@ -94,7 +101,7 @@ try {
   await p.locator(".timeline .textbtn").first().click();
   await p.locator(".reopen").waitFor();
   check("historical timeline maps its site");
-  await p.getByRole("button", { name: "Daily challenge", exact: true }).click();
+  await nav("Daily challenge");
   await p.getByRole("button", { name: "Begin daily challenge" }).click();
   for (let i = 0; i < 5; i++) {
     const question = await p.locator(".prompt").innerText();
@@ -233,6 +240,7 @@ try {
         touchPoints: [],
       });
       await page.waitForTimeout(120);
+      await page.getByRole("button", { name: "Map controls" }).tap();
       await page.getByRole("button", { name: "Reset map view" }).tap();
       const prev = await page.locator(".coords").innerText();
       await cdp.send("Input.dispatchTouchEvent", {

@@ -45,10 +45,12 @@ export type Pack = {
   variety: string;
   phrases: Record<string, string>;
   romanization?: Record<string, string>;
+  sharedForms?: string[][];
   review: string;
   notes: Record<string, string>;
   variants: Record<string, string[]>;
   dialogues: {
+    situation?: string;
     title: string;
     lines: { role: string; text: string; english: string; romanization?: string }[];
   }[];
@@ -60,6 +62,8 @@ export const languageNames: Record<string, string> = {
   it: "Italian",
   pt: "Portuguese",
   ja: "Japanese",
+  sw: "Swahili",
+  ko: "Korean",
 };
 export const flag = (iso: string) =>
   /^[A-Z]{2}$/.test(iso)

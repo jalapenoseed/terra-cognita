@@ -10,6 +10,7 @@ export type Journal = {
   energyWins: number;
   xp: number;
   visits: string[];
+  stamps: string[];
   recall: Record<string, Recall>;
   sessions: number;
   best: number;
@@ -30,6 +31,7 @@ export function fresh(): Journal {
     energyWins: 0,
     xp: 0,
     visits: [],
+    stamps: [],
     recall: {},
     sessions: 0,
     best: 0,
@@ -58,6 +60,7 @@ export function read(raw: string | null): Journal {
       return {
         ...fresh(),
         ...p,
+        stamps: Array.isArray(p.stamps) ? [...new Set<string>(p.stamps.filter((id: unknown) => typeof id === "string"))] : [],
         settings: { ...fresh().settings, ...p.settings },
       };
   } catch {}

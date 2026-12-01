@@ -43,6 +43,7 @@ export function createLesson(
   mode: Mode,
   journal: Journal,
   reviewIds?: string[],
+  translations?: Record<string, string>,
 ): Lesson {
   const ordered = Object.keys(scene.prompts);
   const chosen =
@@ -51,10 +52,15 @@ export function createLesson(
   const cards = ordered
     .filter((id) => chosen.includes(id))
     .map((id) => {
-      const others = shuffled(ordered.filter((other) => other !== id)).slice(
-        0,
-        3,
-      );
+      const forms = new Set([translations?.[id] ?? id]);
+      const others = shuffled(ordered.filter((other) => other !== id))
+        .filter((other) => {
+          const form = translations?.[other] ?? other;
+          if (forms.has(form)) return false;
+          forms.add(form);
+          return true;
+        })
+        .slice(0, 3);
       return { id, choices: shuffled([id, ...others]) };
     });
   return {
@@ -87,7 +93,12 @@ export function accepts(pack: Pack, id: string, value: string) {
   )
     return true;
   const romanization = pack.romanization?.[id];
-  if (pack.code !== "ja" || !romanization) return false;
+  if (!romanization) return false;
+  if (pack.code === "ko")
+    return (
+      normalize(romanization).replace(/\s/g, "") === input.replace(/\s/g, "")
+    );
+  if (pack.code !== "ja") return false;
   // Accept common keyboard spellings of the taught long vowels, including
   // an unmarked vowel, without discarding unrelated letters in the answer.
   const latin = (text: string) =>

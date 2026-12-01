@@ -1,0 +1,554 @@
+[
+  {
+    "id": "discovery.jp.fuji-woodblocks",
+    "iso2": "JP",
+    "title": "One mountain, thirty-six views",
+    "location": "Mount Fuji, Honshu",
+    "center": [
+      138.73,
+      35.36
+    ],
+    "category": "Art & landscape",
+    "hook": "Hokusai kept Mount Fuji in view while changing the world around it. He made the mountain the recurring subject of a woodblock print series. Pilgrims knew the same peak through its shrines and climbing routes.",
+    "prompt": "Which medium did Hokusai use for his series of Mount Fuji views?",
+    "choices": [
+      "Painted silk scrolls",
+      "Woodblock prints",
+      "Carved stone reliefs"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/decisions/5157/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ke.amboseli-groundwater",
+    "iso2": "KE",
+    "title": "From Kilimanjaro to the marsh",
+    "location": "Amboseli basin, Kajiado County",
+    "center": [
+      37.25,
+      -2.64
+    ],
+    "category": "Water & wildlife",
+    "hook": "Look across Amboseli’s dry plains and you can find a marsh. Much of its water travels underground from the slopes of Kilimanjaro before reaching the wetlands on the Kenyan side.",
+    "prompt": "What carries much of the water from Kilimanjaro to Amboseli’s wetlands?",
+    "choices": [
+      "Tidal channels",
+      "Seasonal sea spray",
+      "Groundwater"
+    ],
+    "answer": 2,
+    "source": "https://ke.chm-cbd.net/sites/ke/files/2024-01/Kenya_Wetlands%20atlas.pdf#page=48",
+    "publisher": "Kenya Wetlands Atlas",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.kr.jeju-haenyeo",
+    "iso2": "KR",
+    "title": "A harvest on one breath",
+    "location": "Jeju Island, South Korea",
+    "center": [
+      126.54,
+      33.5
+    ],
+    "category": "Living heritage",
+    "hook": "Jeju’s haenyeo dive along the island’s coast to gather seafood such as abalone. These women hold their breath underwater. At the surface, their distinctive breathing sound carries across the water.",
+    "prompt": "How do the haenyeo traditionally gather abalone underwater?",
+    "choices": [
+      "By diving on one breath",
+      "By breathing through a surface hose",
+      "By working inside a diving bell"
+    ],
+    "answer": 0,
+    "source": "https://ich.unesco.org/en/Decisions/11.COM/10.b.24",
+    "publisher": "UNESCO Intangible Cultural Heritage",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.it.venice-foundations",
+    "iso2": "IT",
+    "title": "What holds up Venice?",
+    "location": "Venetian Lagoon, Veneto",
+    "center": [
+      12.34,
+      45.44
+    ],
+    "category": "Building & water",
+    "hook": "Look below the stonework along a Venetian canal. Builders drove poles into the lagoon’s soft sediment and laid stone above them. The foundation of a palace can tell you as much about Venice as its façade.",
+    "prompt": "What did Venetian builders drive into lagoon sediment beneath stone foundations?",
+    "choices": [
+      "Clay roof tiles",
+      "Timber poles",
+      "Marble columns"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/documents/6436",
+    "publisher": "UNESCO World Heritage Centre / NHK",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.eg.giza-bedrock",
+    "iso2": "EG",
+    "title": "A lion already in the rock",
+    "location": "Giza Plateau",
+    "center": [
+      31.14,
+      29.98
+    ],
+    "category": "Stonework",
+    "hook": "At Giza, sculptors shaped the Great Sphinx directly from the plateau’s bedrock. Its lion’s body carries a royal human head. The carving links the figure to the ground beneath its paws.",
+    "prompt": "Where did the sculptors carve the main body of the Great Sphinx?",
+    "choices": [
+      "From the plateau’s bedrock",
+      "From timber covered in plaster",
+      "From granite blocks shipped downriver"
+    ],
+    "answer": 0,
+    "source": "https://egymonuments.gov.eg/en/monuments/the-great-sphinx/",
+    "publisher": "Egyptian Ministry of Tourism and Antiquities",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.fr.etretat-manneporte",
+    "iso2": "FR",
+    "title": "One arch, changing light",
+    "location": "Étretat, Normandy",
+    "center": [
+      0.19,
+      49.7
+    ],
+    "category": "Art & coast",
+    "hook": "Claude Monet returned to the Manneporte, a sea arch at Étretat, and painted it as the light changed. An eyewitness described him switching canvases when the sky and shadows shifted.",
+    "prompt": "Why did Monet switch between canvases at Étretat?",
+    "choices": [
+      "To trace the cliff’s tides on a chart",
+      "To record boats entering harbour",
+      "To follow changes in light and shadow"
+    ],
+    "answer": 2,
+    "source": "https://www.metmuseum.org/art/collection/search/437119",
+    "publisher": "Metropolitan Museum of Art",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.na.namib-fog",
+    "iso2": "NA",
+    "title": "A desert that drinks fog",
+    "location": "Namib Sand Sea",
+    "center": [
+      15.41,
+      -24.89
+    ],
+    "category": "Desert ecology",
+    "hook": "Stand among the dunes of the Namib Sand Sea and the Atlantic seems far away. Yet fog supplies much of the water that sustains life here. Rivers, ocean currents and wind have also helped move the sand into place.",
+    "prompt": "Which source supplies most of the water in the Namib Sand Sea?",
+    "choices": [
+      "Coastal fog",
+      "Snowmelt",
+      "Daily monsoon rains"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/1430/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.gh.cape-coast-museum",
+    "iso2": "GH",
+    "title": "Reading a map of forced journeys",
+    "location": "Cape Coast Castle Museum",
+    "center": [
+      -1.24,
+      5.1
+    ],
+    "category": "Memory & place",
+    "hook": "Maps inside Cape Coast Castle Museum trace routes of the slave trade. The museum places that history beside the Central Region’s earlier history and present-day culture.",
+    "prompt": "Which journeys do the museum’s trade-route maps help visitors trace?",
+    "choices": [
+      "Antarctic research expeditions",
+      "The forced movement of enslaved people",
+      "Pacific island migrations"
+    ],
+    "answer": 1,
+    "source": "https://gmmb.gov.gh/the-cape-coast-castle-museum-1974/",
+    "publisher": "Ghana Museums and Monuments Board",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.pe.machu-picchu",
+    "iso2": "PE",
+    "title": "A city above the forest",
+    "location": "Machu Picchu, Cusco",
+    "center": [
+      -72.55,
+      -13.16
+    ],
+    "category": "Landscape & settlement",
+    "hook": "At Machu Picchu, Inca builders fitted stone walls, ramps and terraces into a steep ridge. Tropical mountain forest grows here on the eastern side of the Andes, above the upper Amazon basin.",
+    "prompt": "Which setting surrounds Machu Picchu?",
+    "choices": [
+      "A Pacific coastal dune field",
+      "An open salt flat",
+      "Tropical mountain forest"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/274/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ma.ait-benhaddou",
+    "iso2": "MA",
+    "title": "Houses behind a wall of earth",
+    "location": "Aït Benhaddou, Ounila Valley",
+    "center": [
+      -7.13,
+      31.05
+    ],
+    "category": "Architecture",
+    "hook": "In the foothills of the High Atlas, Aït Benhaddou’s houses cluster inside walls with corner towers. Builders used earth for the fortified settlement, or ksar, and worked clay brick into decorative patterns.",
+    "prompt": "Which material gives Aït Benhaddou its characteristic buildings?",
+    "choices": [
+      "Earth and clay brick",
+      "Blocks of white marble",
+      "Sheets of hammered copper"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/444/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.id.borobudur",
+    "iso2": "ID",
+    "title": "Where squares become circles",
+    "location": "Borobudur, Central Java",
+    "center": [
+      110.2,
+      -7.61
+    ],
+    "category": "Sacred architecture",
+    "hook": "Climb Borobudur and the shape of the route changes. Lower down, square terraces turn corners. Above them, three circular platforms surround the central Buddhist stupa.",
+    "prompt": "What shape do Borobudur’s upper platforms take?",
+    "choices": [
+      "Triangular",
+      "Circular",
+      "Rectangular"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/592/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.np.swayambhu",
+    "iso2": "NP",
+    "title": "Two stupas in one valley",
+    "location": "Swayambhu, Kathmandu Valley",
+    "center": [
+      85.29,
+      27.72
+    ],
+    "category": "Sacred architecture",
+    "hook": "Swayambhu and Bauddhanath are two Buddhist stupas in the Kathmandu Valley. The same valley also holds the royal squares of three cities and Hindu temple complexes.",
+    "prompt": "What kind of monument gives Swayambhu its place in the Kathmandu Valley historic site?",
+    "choices": [
+      "A Roman amphitheatre",
+      "A stone aqueduct",
+      "A Buddhist stupa"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/121/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.bt.taktsang",
+    "iso2": "BT",
+    "title": "Why a tiger’s nest?",
+    "location": "Taktsang, Paro Valley",
+    "center": [
+      89.36,
+      27.49
+    ],
+    "category": "Oral tradition",
+    "hook": "In a Bhutanese tradition, Guru Rinpoche reached Taktsang riding a tigress. The story gives the monastery its familiar name, Tiger’s Nest.",
+    "prompt": "Which animal carries Guru Rinpoche in the Taktsang tradition?",
+    "choices": [
+      "A tigress",
+      "A snow leopard",
+      "A crane"
+    ],
+    "answer": 0,
+    "source": "https://www.tourism.gov.bt/uploads/attachment_files/tcb_HEJ5_II%20Edition%20%28VHS%20Booklet_March%2012%2C%202021.pdf#page=67",
+    "publisher": "Tourism Council of Bhutan",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.fj.masi",
+    "iso2": "FJ",
+    "title": "Cloth from a tree",
+    "location": "Fiji archipelago",
+    "center": [
+      178.0,
+      -17.8
+    ],
+    "category": "Material culture",
+    "hook": "For masi, Fijian makers typically use inner bark from the paper mulberry tree. One piece in Te Papa’s collection bears stars and triangles across its pale surface.",
+    "prompt": "Which plant material commonly goes into Fijian masi?",
+    "choices": [
+      "Coconut husk",
+      "Paper mulberry inner bark",
+      "Sugarcane leaves"
+    ],
+    "answer": 1,
+    "source": "https://collections.tepapa.govt.nz/object/155245",
+    "publisher": "Museum of New Zealand Te Papa Tongarewa",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.mx.xochimilco",
+    "iso2": "MX",
+    "title": "Food between the canals",
+    "location": "Xochimilco, Mexico City",
+    "center": [
+      -99.1,
+      19.27
+    ],
+    "category": "Food & water",
+    "hook": "At Xochimilco, growers formed planting beds called chinampas with material from the lakebed. Canals bring water right to the edges of the fields.",
+    "prompt": "What is a chinampa at Xochimilco?",
+    "choices": [
+      "A fishing canoe",
+      "A carved water gauge",
+      "A planting bed built up in wet ground"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/document/165562#page=179",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ph.ifugao",
+    "iso2": "PH",
+    "title": "Where the rice water begins",
+    "location": "Ifugao, Cordillera Mountains",
+    "center": [
+      121.14,
+      16.93
+    ],
+    "category": "Food & water",
+    "hook": "Ifugao farmers shaped steep hillsides into steps that hold water for rice. Their irrigation channels bring water down from forests in the mountains above the terraces.",
+    "prompt": "Where does water for these Ifugao rice terraces come from?",
+    "choices": [
+      "Forested mountain watersheds",
+      "An underground sea",
+      "Coastal tidal inlets"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/decisions/1534",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.us.mesa-verde",
+    "iso2": "US",
+    "title": "Rooms beneath an overhang",
+    "location": "Cliff Palace, Mesa Verde",
+    "center": [
+      -108.47,
+      37.17
+    ],
+    "category": "Stone & settlement",
+    "hook": "At Cliff Palace in Colorado, Ancestral Pueblo people built rooms inside a natural rock alcove. Water seeping into porous sandstone helped loosen pieces of the cliff, opening the recess.",
+    "prompt": "What natural feature shelters Cliff Palace?",
+    "choices": [
+      "A glacial ice cave",
+      "A sandstone alcove",
+      "A limestone sinkhole"
+    ],
+    "answer": 1,
+    "source": "https://www.nps.gov/meve/learn/historyculture/cp_cliff_palace_alcoves.htm",
+    "publisher": "US National Park Service",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.et.lalibela",
+    "iso2": "ET",
+    "title": "Carving a church from the ground",
+    "location": "Lalibela, Ethiopian Highlands",
+    "center": [
+      39.04,
+      12.03
+    ],
+    "category": "Sacred architecture",
+    "hook": "At Lalibela, medieval builders cut churches into rock. Worshippers and pilgrims still use this highland site, where the walls of churches rise from the rock around them.",
+    "prompt": "How did builders form the famous medieval churches at Lalibela?",
+    "choices": [
+      "They stacked compacted earth blocks",
+      "They assembled cedar frames",
+      "They carved into solid rock"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/18/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.br.sugarloaf-bay",
+    "iso2": "BR",
+    "title": "A harbour between peaks",
+    "location": "Sugarloaf Mountain, Rio de Janeiro",
+    "center": [
+      -43.16,
+      -22.95
+    ],
+    "category": "Land & sea",
+    "hook": "Find Sugarloaf Mountain on a map of Rio and follow the water beside it. The peak marks the entrance to Guanabara Bay, where the city’s mountain landscape meets the Atlantic.",
+    "prompt": "Which body of water opens beside Sugarloaf Mountain in Rio?",
+    "choices": [
+      "Guanabara Bay",
+      "Lake Titicaca",
+      "The Río de la Plata"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/document/136037#page=97",
+    "publisher": "Rio de Janeiro site management plan / UNESCO",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.au.uluru-handback",
+    "iso2": "AU",
+    "title": "Returning the title to Country",
+    "location": "Uluṟu, Northern Territory",
+    "center": [
+      131.04,
+      -25.34
+    ],
+    "category": "Land & people",
+    "hook": "In 1985, the title to Uluṟu–Kata Tjuṯa returned to its Aṉangu Traditional Owners. The handback also began joint management, with Aṉangu holding a majority of seats on the park board.",
+    "prompt": "Who received the land title in the Uluṟu–Kata Tjuṯa handback?",
+    "choices": [
+      "The municipal council in Darwin",
+      "The Aṉangu Traditional Owners",
+      "A national historical society"
+    ],
+    "answer": 1,
+    "source": "https://parksaustralia.gov.au/news/statement-uluru-kata-tjuta-national-park-board-management/",
+    "publisher": "Uluṟu–Kata Tjuṯa National Park Board of Management",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.cn.great-wall",
+    "iso2": "CN",
+    "title": "Beyond the wall itself",
+    "location": "Badaling, Beijing municipality",
+    "center": [
+      116.02,
+      40.35
+    ],
+    "category": "Architecture",
+    "hook": "Across northern China, successive dynasties linked and extended fortifications. The Great Wall includes horse tracks, passes and watchtowers as well as the walls between them.",
+    "prompt": "Which features formed part of the Great Wall system?",
+    "choices": [
+      "Tide gates and harbour wharves",
+      "Terraced rice paddies and mills",
+      "Watchtowers and mountain passes"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/pg.cfm?cid=31&id_site=438",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.in.agra-yamuna",
+    "iso2": "IN",
+    "title": "A tomb beside the Yamuna",
+    "location": "Taj Mahal, Agra",
+    "center": [
+      78.04,
+      27.18
+    ],
+    "category": "Art & water",
+    "hook": "The Yamuna flows past the garden of the Taj Mahal at Agra. Shah Jahan commissioned the marble mausoleum for Mumtaz Mahal, drawing on the work of stonecutters, calligraphers and inlay specialists.",
+    "prompt": "Which river runs beside the Taj Mahal’s garden?",
+    "choices": [
+      "Yamuna",
+      "Narmada",
+      "Godavari"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/252/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.za.fynbos",
+    "iso2": "ZA",
+    "title": "A mountain of fine bush",
+    "location": "Table Mountain, Cape Town",
+    "center": [
+      18.41,
+      -33.96
+    ],
+    "category": "Botanical geography",
+    "hook": "On Table Mountain, proteas, heath-like ericas and reed-like restios grow in vegetation called fynbos. Some Cape plant species occupy such small areas that a few kilometres can change what grows around you.",
+    "prompt": "What do South Africans call this characteristic Cape vegetation?",
+    "choices": [
+      "Taiga",
+      "Fynbos",
+      "Páramo"
+    ],
+    "answer": 1,
+    "source": "https://www.sanparks.org/parks/table-mountain/explore/fauna-flora/vegetation",
+    "publisher": "South African National Parks",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.kh.angkor-baray",
+    "iso2": "KH",
+    "title": "A reservoir on the temple map",
+    "location": "West Baray, Angkor",
+    "center": [
+      103.8,
+      13.44
+    ],
+    "category": "Water & cities",
+    "hook": "Look beyond Angkor’s temples to its canals, dikes and reservoirs. Khmer engineers built large reservoirs known as barays as part of a water system that supported the surrounding settlements.",
+    "prompt": "What is a baray at Angkor?",
+    "choices": [
+      "A temple gateway",
+      "A carved walkway",
+      "A reservoir"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/document/135363#page=16",
+    "publisher": "APSARA National Authority / UNESCO",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  }
+]

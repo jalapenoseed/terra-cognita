@@ -1,0 +1,83 @@
+[
+  {
+    "id": "gyeongbokgung",
+    "countryId": "KOR",
+    "iso2": "KR",
+    "title": "Gyeongbokgung Palace",
+    "lat": 37.579884,
+    "lon": 126.9768,
+    "source": "https://en.wikipedia.org/wiki/Gyeongbokgung"
+  },
+  {
+    "id": "grand-canyon",
+    "countryId": "USA",
+    "iso2": "US",
+    "title": "Grand Canyon",
+    "lat": 36.3,
+    "lon": -112.75,
+    "source": "https://en.wikipedia.org/wiki/Grand_Canyon"
+  },
+  {
+    "id": "chichen-itza",
+    "countryId": "MEX",
+    "iso2": "MX",
+    "title": "Chichén Itzá",
+    "lat": 20.68305556,
+    "lon": -88.56861111,
+    "source": "https://en.wikipedia.org/wiki/Chichen_Itza"
+  },
+  {
+    "id": "sugarloaf-mountain",
+    "countryId": "BRA",
+    "iso2": "BR",
+    "title": "Sugarloaf Mountain",
+    "lat": -22.9494,
+    "lon": -43.1567,
+    "source": "https://en.wikipedia.org/wiki/Sugarloaf_Mountain"
+  },
+  {
+    "id": "uluru",
+    "countryId": "AUS",
+    "iso2": "AU",
+    "title": "Uluṟu",
+    "lat": -25.345,
+    "lon": 131.03611111,
+    "source": "https://en.wikipedia.org/wiki/Uluru"
+  },
+  {
+    "id": "badaling",
+    "countryId": "CHN",
+    "iso2": "CN",
+    "title": "Badaling Great Wall",
+    "lat": 40.35416667,
+    "lon": 116.00694444,
+    "source": "https://en.wikipedia.org/wiki/Badaling"
+  },
+  {
+    "id": "taj-mahal",
+    "countryId": "IND",
+    "iso2": "IN",
+    "title": "Taj Mahal",
+    "lat": 27.175,
+    "lon": 78.0419,
+    "source": "https://en.wikipedia.org/wiki/Taj_Mahal"
+  },
+  {
+    "id": "table-mountain",
+    "countryId": "ZAF",
+    "iso2": "ZA",
+    "title": "Table Mountain",
+    "lat": -33.96218,
+    "lon": 18.409883,
+    "source": "https://en.wikipedia.org/wiki/Table_Mountain"
+  },
+  {
+    "id": "angkor-wat",
+    "countryId": "KHM",
+    "iso2": "KH",
+    "title": "Angkor Wat",
+    "lat": 13.4125,
+    "lon": 103.86666667,
+    "source": "https://en.wikipedia.org/wiki/Angkor_Wat"
+  }
+]

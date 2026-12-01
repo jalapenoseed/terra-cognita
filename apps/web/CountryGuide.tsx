@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
+  BookmarkCheck,
+  RotateCcw,
+  ScanLine,
   ChevronRight,
   Compass,
   Crosshair,
@@ -16,6 +19,7 @@ import {
   loadCountryGuide,
   type CountryGuide as ArchiveGuide,
 } from "../../packages/country-guide";
+import { discoveryFor } from "../../packages/discoveries";
 import fieldnotes from "../../content/fieldnotes.json";
 import historyEvents from "../../content/history.json";
 import artPlates from "../../content/plates.json";
@@ -29,14 +33,23 @@ type Props = {
   sources: Record<string, { title: string; url: string; license?: string }>;
   revision: string;
   onPractice: (country: Country) => void;
+  onPlay?: () => void;
   onLanguage: (code: string) => void;
   onHistory: (iso2: string) => void;
-  onLocate: (country: Country, point?: Pair) => void;
+  onLocate: (country: Country, point?: Pair, label?: string) => void;
+  onDiscoveryRecall?: (id: string, correct: boolean) => void;
 };
 
 type Chapter = "overview" | "land" | "people" | "government";
 type Entry = { label: string; text: string };
-type Plate = { title: string; artist: string; source: string; license: string; licenseUrl?: string; adaptation: string };
+type Plate = {
+  title: string;
+  artist: string;
+  source: string;
+  license: string;
+  licenseUrl?: string;
+  adaptation: string;
+};
 type Note = { title: string; text: string; source: string };
 
 const plates = artPlates as Record<string, Plate>;
@@ -115,10 +128,19 @@ function GuideDocument({
   sources,
   revision,
   onPractice,
+  onPlay,
   onLanguage,
   onHistory,
   onLocate,
+  onDiscoveryRecall,
 }: Props) {
+  const discovery = discoveryFor(c.iso2);
+  const [recalling, setRecalling] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (recalling) questionHeading.current?.focus({ preventScroll: true });
+  }, [recalling]);
   const [tab, setTab] = useState<Chapter>("overview");
   const [archive, setArchive] = useState<ArchiveGuide | null>(null);
   const [fetchStatus, setFetchStatus] = useState<
@@ -314,47 +336,89 @@ function GuideDocument({
   return (
     <article className="country-guide" aria-label={shortName + " field guide"}>
       <header>
-        <figure className={"cg-cover " + (plate ? "cg-plate" : "cg-locator")}>
-          {plate ? (
-            <img
-              src={"./plates/" + c.iso2 + ".webp"}
-              alt={plate.title + " by " + plate.artist}
-            />
-          ) : (
-            <AtlasEmblem country={c} />
-          )}
-          {plate && (
-            <figcaption>
-              {plate.title}
-              <span> · {plate.artist}</span>
-            </figcaption>
-          )}
-        </figure>
-        <div className="cg-head">
-          <div className="cg-kicker">
-            {reference} field guide <span>·</span> {c.id}
+        <div className={"cg-hero" + (plate ? "" : " cg-outline-hero")}>
+          <figure className={"cg-cover " + (plate ? "cg-plate" : "cg-locator")}>
+            {plate ? (
+              <img
+                src={"./plates/" + c.iso2 + ".webp"}
+                alt={plate.title + " by " + plate.artist}
+              />
+            ) : (
+              <AtlasEmblem country={c} />
+            )}
+          </figure>
+          {plate && <span className="cg-plate-name">{plate.title}</span>}
+          <div className="cg-head">
+            <div className="cg-kicker">
+              {reference} field guide <span>·</span> {c.id}
+            </div>
+            <div className="cg-title">
+              <h2>{shortName}</h2>
+              <span className="cg-flag">
+                <CountryFlag country={c} />
+              </span>
+            </div>
+            <div className="cg-subtitle">
+              {c.officialName !== shortName && <span>{c.officialName}</span>}
+              <span>{region}</span>
+            </div>
           </div>
-          <div className="cg-title">
-            <h2>{shortName}</h2>
-            <span className="cg-flag">
-              <CountryFlag country={c} />
+        </div>
+        {plate && (
+          <div className="cg-photo-credit">
+            <a href={plate.source} target="_blank" rel="noreferrer">
+              Image source
+            </a>
+            <span>
+              {c.iso2 === "BR" ? (
+                <a
+                  href="https://arne-mueseler.com"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {plate.artist}
+                </a>
+              ) : (
+                plate.artist
+              )}
+            </span>
+            <span>
+              {plate.licenseUrl ? (
+                <a href={plate.licenseUrl} target="_blank" rel="noreferrer">
+                  {plate.license}
+                </a>
+              ) : (
+                plate.license
+              )}
             </span>
           </div>
-          <div className="cg-subtitle">
-            {c.officialName !== shortName && <span>{c.officialName}</span>}
-            <span>{region}</span>
-          </div>
+        )}
+        <div className="cg-header-controls">
           {c.kind === "disputed" && c.note && (
             <p className="cg-status">{c.note}</p>
           )}
           <div className="cg-actionbar">
-            <button className="cg-practice" onClick={() => onPractice(c)}>
+            {onPlay && (
+              <button className="cg-practice" onClick={onPlay}>
+                <Compass size={17} aria-hidden="true" />
+                Play {shortName}
+              </button>
+            )}
+            <button
+              className={onPlay ? "cg-field-check" : "cg-practice"}
+              onClick={() => onPractice(c)}
+            >
               <Compass size={17} aria-hidden="true" />
               Practice this place
             </button>
-            <button onClick={() => onLocate(c)}>
+            <button
+              onClick={() => onLocate(c)}
+              aria-label="Locate on map"
+              title="Locate on map"
+              className={onPlay ? "cg-map-shortcut" : ""}
+            >
               <Crosshair size={16} aria-hidden="true" />
-              Locate on map
+              <span>Locate on map</span>
             </button>
           </div>
         </div>
@@ -373,7 +437,91 @@ function GuideDocument({
       <div className="cg-body">
         {tab === "overview" && (
           <>
-            {field ||
+            {discovery ? (
+              <section className="cg-discovery" aria-label="Discovery card">
+                <div className="cg-card-label">
+                  <BookmarkCheck size={16} aria-hidden="true" />
+                  <span>Discovery card</span>
+                  <i aria-hidden="true" />
+                  {discovery.category}
+                </div>
+                {recalling ? (
+                  <>
+                    <h3 tabIndex={-1} ref={questionHeading}>
+                      {discovery.prompt}
+                    </h3>
+                    <div className="cg-card-choices">
+                      {discovery.choices.map((choice, index) => (
+                        <button
+                          key={choice}
+                          disabled={selectedChoice !== null}
+                          className={
+                            selectedChoice !== null &&
+                            index === discovery.answer
+                              ? "cg-right"
+                              : selectedChoice === index
+                                ? "cg-wrong"
+                                : ""
+                          }
+                          onClick={() => {
+                            if (selectedChoice !== null) return;
+                            setSelectedChoice(index);
+                            onDiscoveryRecall?.(
+                              discovery.id,
+                              index === discovery.answer,
+                            );
+                          }}
+                        >
+                          {choice}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedChoice !== null && (
+                      <p role="status" className="cg-card-result">
+                        {selectedChoice === discovery.answer
+                          ? "You remembered."
+                          : "The answer is " +
+                            discovery.choices[discovery.answer] +
+                            "."}
+                      </p>
+                    )}
+                    <button
+                      className="cg-card-flip"
+                      onClick={() => setRecalling(false)}
+                    >
+                      <RotateCcw size={15} />
+                      Read the card
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h3>{discovery.title}</h3>
+                    <p>{discovery.hook}</p>
+                    <div className="cg-card-actions">
+                      <button
+                        className="cg-card-flip"
+                        onClick={() => setRecalling(true)}
+                      >
+                        <ScanLine size={15} />
+                        {selectedChoice === null
+                          ? "Test your recall"
+                          : "View your answer"}
+                      </button>
+                      <button
+                        className="cg-site-link"
+                        onClick={() =>
+                          onLocate(c, discovery.center, discovery.location)
+                        }
+                      >
+                        <MapPin size={14} />
+                        {discovery.location}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </section>
+            ) : (
+              field ||
               (overviewLead && (
                 <section className="cg-note">
                   <div className="cg-kicker">
@@ -389,7 +537,8 @@ function GuideDocument({
                     </SourceLink>
                   )}
                 </section>
-              ))}
+              ))
+            )}
             {stats.length > 0 && (
               <dl className="cg-facts">
                 {stats.map(([name, val]) => (
@@ -531,6 +680,15 @@ function GuideDocument({
                 </li>
               ))}
           </ul>
+          {discovery && (
+            <p>
+              Discovery card ·{" "}
+              <SourceLink href={discovery.source}>
+                {discovery.publisher}
+              </SourceLink>{" "}
+              · {discovery.revision}. {discovery.status}.
+            </p>
+          )}
           {archive && (
             <p>
               <SourceLink href={archive.source.url}>
@@ -552,7 +710,13 @@ function GuideDocument({
           {plate && (
             <p>
               <SourceLink href={plate.source}>{plate.title}</SourceLink> ·{" "}
-              {plate.artist} · {plate.licenseUrl ? <SourceLink href={plate.licenseUrl}>{plate.license}</SourceLink> : plate.license}. {plate.adaptation}
+              {plate.artist} ·{" "}
+              {plate.licenseUrl ? (
+                <SourceLink href={plate.licenseUrl}>{plate.license}</SourceLink>
+              ) : (
+                plate.license
+              )}
+              . {plate.adaptation}
             </p>
           )}
           <p>

@@ -11,3 +11,7 @@ After geometry, draw order, rendering style, or source relief changes, run `node
 A fresh Chromium browser context at 390 × 844 and 4× CDP CPU throttling loaded the static production build over localhost. Each run started at navigation and waited for the selected-country card, the studio ident to disappear, and the first map-surface draw. Three runs of the former renderer took 11.25, 8.80, and 9.60 seconds. The release renderer took 1.62, 2.02, and 1.63 seconds. Median first map paint was 4.47 seconds before and 1.00 second after. These are CPU-throttled desktop measurements; network latency and physical iPhone hardware were not simulated.
 
 The added color and hit surfaces total 618,656 bytes. The quality-93 color WebP measured 42.69 dB PSNR against the lossless rendering. The picking surface is independently lossless.
+
+## Passport globe
+
+The 0.3 edition adds a shaded orbital view with a WebGL globe and a Canvas fallback. Both share the same coordinates, destination labels and picking surface. The dusk color plate is 490,078 bytes. On three fresh 390 × 844 Chromium contexts with 4× CPU throttling, the median time to a labeled globe was 1.33 seconds and to a playable departure card was 1.64 seconds. These runs used a local production build.

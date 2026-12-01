@@ -114,3 +114,76 @@ describe("Japanese course", () => {
     expect(accepts(pack, "right", pack.romanization!.left)).toBe(false);
   });
 });
+
+import korean from "../content/lingua/ko.json";
+import swahili from "../content/lingua/sw.json";
+import { languageNames } from "../apps/web/types";
+describe("East African and Korean travel packs", () => {
+  it.each([swahili, korean])(
+    "links $name to fifty concepts, eight scenes and a real dialogue",
+    (pack) => {
+      expect(languageNames[pack.code]).toBe(pack.name);
+      expect(new Set(pack.dialogues.map((d) => d.situation))).toEqual(
+        new Set(scenes.map((s) => s.id)),
+      );
+      for (const d of pack.dialogues) expect(d.lines).toHaveLength(3);
+      expect(pack.reviewStatus).toBe("draft");
+      expect(
+        pack.referenceNotes.every((s) => s.url.startsWith("https://")),
+      ).toBe(true);
+      expect(new Set(Object.keys(pack.phrases))).toEqual(
+        new Set(conceptMap.keys()),
+      );
+      expect(pack.dialogues[0].lines.map((l) => l.role)).toEqual([
+        "Traveler",
+        "Receptionist",
+        "Traveler",
+      ]);
+      for (const scene of scenes) {
+        const run = createLesson(
+          pack.code,
+          scene,
+          "Recognition",
+          fresh(),
+          undefined,
+          pack.phrases,
+        );
+        expect(
+          readSessions(JSON.stringify({ [pack.code]: run }))[pack.code],
+        ).toEqual(run);
+        for (const c of run.cards)
+          expect(c.choices.every((k) => k in pack.phrases)).toBe(true);
+      }
+    },
+  );
+  it("keeps the shared Korean daytime and evening greeting out of competing answers", () => {
+    expect(korean.phrases.hello).toBe(korean.phrases["good-evening"]);
+    const pack: Pack = korean;
+    for (let n = 0; n < 120; n++) {
+      const lesson = createLesson(
+        "ko",
+        scenes[0],
+        "Listening",
+        fresh(),
+        undefined,
+        pack.phrases,
+      );
+      for (const question of lesson.cards) {
+        expect(
+          new Set(question.choices.map((id) => pack.phrases[id])).size,
+        ).toBe(4);
+      }
+    }
+  });
+  it("accepts all fifty taught Korean readings and rejects unrelated utterances", () => {
+    const pack: Pack = korean;
+    for (const id of conceptMap.keys()) {
+      expect(pack.phrases[id]).toMatch(/[가-힣]/u);
+      expect(accepts(pack, id, pack.phrases[id])).toBe(true);
+      expect(accepts(pack, id, pack.romanization![id])).toBe(true);
+    }
+    expect(accepts(pack, "thank-you", "GAMSAHAMNIDA")).toBe(true);
+    expect(accepts(pack, "thank-you", "gamsa")).toBe(false);
+    expect(accepts(swahili, "my-name", "Jina langu ni Alex.")).toBe(true);
+  });
+});

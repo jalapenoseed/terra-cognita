@@ -1,0 +1,397 @@
+{
+  "code": "ko",
+  "name": "Korean",
+  "locale": "ko-KR",
+  "variety": "South Korea",
+  "review": "Draft · native-speaker review pending",
+  "reviewStatus": "draft",
+  "source": "Original Terra Cognita curriculum, editorial translations and usage notes",
+  "revision": "2026-12-01",
+  "phrases": {
+    "hello": "안녕하세요.",
+    "good-evening": "안녕하세요.",
+    "goodbye": "안녕히 계세요.",
+    "see-you-tomorrow": "내일 봬요.",
+    "my-name": "제 이름은 알렉스예요.",
+    "your-name": "성함이 어떻게 되세요?",
+    "nice-to-meet": "만나서 반가워요.",
+    "where-from": "어디에서 오셨어요?",
+    "please": "부탁드려요.",
+    "thank-you": "감사합니다.",
+    "youre-welcome": "별말씀을요.",
+    "excuse-me": "실례합니다.",
+    "sorry": "죄송합니다.",
+    "repeat": "다시 한번 말씀해 주시겠어요?",
+    "what-is-this": "이게 뭐예요?",
+    "what-mean": "그게 무슨 뜻이에요?",
+    "speak-english": "영어 하세요?",
+    "help-me": "좀 도와주시겠어요?",
+    "write-down": "적어 주시겠어요?",
+    "speak-slowly": "조금 더 천천히 말씀해 주시겠어요?",
+    "train-station": "기차역이 어디예요?",
+    "bathroom": "화장실이 어디예요?",
+    "bus-airport": "이 버스는 공항에 가요?",
+    "one-ticket": "표 한 장 주세요.",
+    "left": "왼쪽으로 도세요.",
+    "right": "오른쪽으로 도세요.",
+    "menu": "메뉴판을 볼 수 있을까요?",
+    "water": "물 한 잔 주세요.",
+    "no-meat": "고기는 안 먹어요.",
+    "contains-milk": "여기에 우유가 들어 있나요?",
+    "table-two": "두 명 자리 부탁드려요.",
+    "bill": "계산서 주세요.",
+    "one-to-five": "하나, 둘, 셋, 넷, 다섯.",
+    "six-to-ten": "여섯, 일곱, 여덟, 아홉, 열.",
+    "what-time": "지금 몇 시예요?",
+    "opens": "몇 시에 문을 열어요?",
+    "price": "이거 얼마예요?",
+    "card": "카드로 결제할 수 있어요?",
+    "reservation": "예약했어요.",
+    "room": "빈방이 있나요?",
+    "one-night": "하룻밤이요.",
+    "checkout": "체크아웃은 몇 시까지예요?",
+    "another-size": "이거 다른 사이즈도 있나요?",
+    "receipt": "영수증을 받을 수 있을까요?",
+    "doctor": "의사가 필요해요.",
+    "ambulance": "구급차를 불러 주세요.",
+    "pharmacy": "가장 가까운 약국이 어디예요?",
+    "lost-passport": "여권을 잃어버렸어요.",
+    "unsafe": "여기는 안전하지 않은 것 같아요.",
+    "hospital": "병원이 어디예요?"
+  },
+  "accessed": "2026-12-01",
+  "romanization": {
+    "hello": "Annyeonghaseyo.",
+    "good-evening": "Annyeonghaseyo.",
+    "goodbye": "Annyeonghi gyeseyo.",
+    "see-you-tomorrow": "Naeil bwaeyo.",
+    "my-name": "Je ireumeun Allekseuyeyo.",
+    "your-name": "Seonghami eotteoke doeseyo?",
+    "nice-to-meet": "Mannaseo bangawoyo.",
+    "where-from": "Eodieseo osyeosseoyo?",
+    "please": "Butakdeuryeoyo.",
+    "thank-you": "Gamsahamnida.",
+    "youre-welcome": "Byeolmalsseumeullyo.",
+    "excuse-me": "Sillyehamnida.",
+    "sorry": "Joesonghamnida.",
+    "repeat": "Dasi hanbeon malsseumhae jusigesseoyo?",
+    "what-is-this": "Ige mwoyeyo?",
+    "what-mean": "Geuge museun tteusieyo?",
+    "speak-english": "Yeongeo haseyo?",
+    "help-me": "Jom dowajusigesseoyo?",
+    "write-down": "Jeogeo jusigesseoyo?",
+    "speak-slowly": "Jogeum deo cheoncheonhi malsseumhae jusigesseoyo?",
+    "train-station": "Gichayeogi eodiyeyo?",
+    "bathroom": "Hwajangsiri eodiyeyo?",
+    "bus-airport": "I beoseuneun gonghange gayo?",
+    "one-ticket": "Pyo han jang juseyo.",
+    "left": "Oenjjogeuro doseyo.",
+    "right": "Oreunjjogeuro doseyo.",
+    "menu": "Menyupaneul bol su isseulkkayo?",
+    "water": "Mul han jan juseyo.",
+    "no-meat": "Gogineun an meogeoyo.",
+    "contains-milk": "Yeogie uyuga deureo innayo?",
+    "table-two": "Du myeong jari butakdeuryeoyo.",
+    "bill": "Gyesanseo juseyo.",
+    "one-to-five": "Hana, dul, set, net, daseot.",
+    "six-to-ten": "Yeoseot, ilgop, yeodeol, ahop, yeol.",
+    "what-time": "Jigeum myeot siyeyo?",
+    "opens": "Myeot sie muneul yeoreoyo?",
+    "price": "Igeo eolmayeyo?",
+    "card": "Kadeuro gyeoljehal su isseoyo?",
+    "reservation": "Yeyakaesseoyo.",
+    "room": "Binbangi innayo?",
+    "one-night": "Harutbamiyo.",
+    "checkout": "Chekeuauteun myeot sikkajiyeyo?",
+    "another-size": "Igeo dareun saijeudo innayo?",
+    "receipt": "Yeongsujeungeul badeul su isseulkkayo?",
+    "doctor": "Uisaga piryohaeyo.",
+    "ambulance": "Gugeupchareul bulleo juseyo.",
+    "pharmacy": "Gajang gakkaun yakgugi eodiyeyo?",
+    "lost-passport": "Yeogwoneul ireobeoryeosseoyo.",
+    "unsafe": "Yeogineun anjeonhaji aneun geot gatayo.",
+    "hospital": "Byeongwoni eodiyeyo?"
+  },
+  "sharedForms": [
+    [
+      "hello",
+      "good-evening"
+    ]
+  ],
+  "notes": {
+    "good-evening": "Annyeonghaseyo is a polite greeting in the evening as well as during the day.",
+    "goodbye": "Say annyeonghi gyeseyo when you leave and the listener stays. When the listener is leaving, say annyeonghi gaseyo.",
+    "please": "Butakdeuryeoyo means “I ask this of you.” To request an item, use its name with juseyo.",
+    "one-to-five": "These are native Korean counting words. Another set, based on Chinese numerals, is used for prices and minutes.",
+    "your-name": "Seongham is the respectful word for the other person’s name.",
+    "one-ticket": "Jang is a counter used with tickets and flat sheets.",
+    "youre-welcome": "Byeolmalsseumeullyo politely downplays the favor. Anieyo is also a common modest reply to thanks.",
+    "room": "Binbang means a vacant room.",
+    "left": "Oenjjok is the left side. The ending -euro marks a direction.",
+    "where-from": "The honorific ending is appropriate when politely asking a new acquaintance."
+  },
+  "variants": {
+    "thank-you": [
+      "고맙습니다."
+    ],
+    "youre-welcome": [
+      "아니에요."
+    ],
+    "my-name": [
+      "저는 알렉스예요."
+    ],
+    "goodbye": [
+      "안녕히 가세요."
+    ],
+    "nice-to-meet": [
+      "만나서 반갑습니다."
+    ]
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "안녕하세요. 예약했어요.",
+          "romanization": "Annyeonghaseyo. Yeyakaesseoyo.",
+          "english": "Hello. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "성함이 어떻게 되세요?",
+          "romanization": "Seonghami eotteoke doeseyo?",
+          "english": "What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "제 이름은 알렉스예요.",
+          "romanization": "Je ireumeun Allekseuyeyo.",
+          "english": "My name is Alex."
+        }
+      ],
+      "situation": "hotel"
+    },
+    {
+      "situation": "arrival",
+      "title": "Meeting a host",
+      "concepts": [
+        "hello",
+        "my-name",
+        "nice-to-meet"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "안녕하세요. 저는 알렉스예요.",
+          "english": "Hello. My name is Alex.",
+          "romanization": "Annyeonghaseyo. Jeoneun Allekseuyeyo."
+        },
+        {
+          "role": "Host",
+          "text": "반가워요, 알렉스 씨. 저는 지수예요.",
+          "english": "Nice to meet you, Alex. I’m Jisu.",
+          "romanization": "Bangawoyo, Allekseu ssi. Jeoneun Jisuyeyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "만나서 반가워요.",
+          "english": "Nice to meet you.",
+          "romanization": "Mannaseo bangawoyo."
+        }
+      ]
+    },
+    {
+      "situation": "station",
+      "title": "Finding the station",
+      "concepts": [
+        "train-station",
+        "left",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "실례합니다. 기차역이 어디예요?",
+          "english": "Excuse me, where is the train station?",
+          "romanization": "Sillyehamnida. Gichayeogi eodiyeyo?"
+        },
+        {
+          "role": "Passerby",
+          "text": "여기서 왼쪽으로 도세요.",
+          "english": "Turn left here.",
+          "romanization": "Yeogiseo oenjjogeuro doseyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "감사합니다.",
+          "english": "Thank you.",
+          "romanization": "Gamsahamnida."
+        }
+      ]
+    },
+    {
+      "situation": "cafe",
+      "title": "Ordering water",
+      "concepts": [
+        "table-two",
+        "water",
+        "please"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "두 명 자리 부탁드려요.",
+          "english": "A table for two, please.",
+          "romanization": "Du myeong jari butakdeuryeoyo."
+        },
+        {
+          "role": "Server",
+          "text": "뭐 마실래요?",
+          "english": "What would you like to drink?",
+          "romanization": "Mwo masillaeyo?"
+        },
+        {
+          "role": "Traveler",
+          "text": "물 한 잔 주세요.",
+          "english": "A glass of water, please.",
+          "romanization": "Mul han jan juseyo."
+        }
+      ]
+    },
+    {
+      "situation": "market",
+      "title": "Paying at the market",
+      "concepts": [
+        "price",
+        "card",
+        "receipt"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "이거 얼마예요?",
+          "english": "How much does this cost?",
+          "romanization": "Igeo eolmayeyo?"
+        },
+        {
+          "role": "Seller",
+          "text": "오천 원이에요.",
+          "english": "It is five thousand won.",
+          "romanization": "Ocheon wonieyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "카드로 결제할 수 있어요?",
+          "english": "Can I pay by card?",
+          "romanization": "Kadeuro gyeoljehal su isseoyo."
+        }
+      ]
+    },
+    {
+      "situation": "conversation",
+      "title": "Asking for repetition",
+      "concepts": [
+        "repeat",
+        "speak-slowly",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "다시 한번 말씀해 주시겠어요?",
+          "english": "Could you repeat that, please?",
+          "romanization": "Dasi hanbeon malsseumhae jusigesseoyo?"
+        },
+        {
+          "role": "Local speaker",
+          "text": "네. 천천히 말할게요.",
+          "english": "Yes. I’ll speak slowly.",
+          "romanization": "Ne. Cheoncheonhi malhalgeyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "정말 감사합니다.",
+          "english": "Thank you very much.",
+          "romanization": "Jeongmal gamsahamnida."
+        }
+      ]
+    },
+    {
+      "situation": "courtesy",
+      "title": "Passing through a doorway",
+      "concepts": [
+        "excuse-me",
+        "please",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "실례합니다. 지나가도 될까요?",
+          "english": "Excuse me, may I pass?",
+          "romanization": "Sillyehamnida. Jinagado doelkkayo?"
+        },
+        {
+          "role": "Guest",
+          "text": "네, 지나가세요.",
+          "english": "Yes, go ahead.",
+          "romanization": "Ne, jinagaseyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "감사합니다.",
+          "english": "Thank you.",
+          "romanization": "Gamsahamnida."
+        }
+      ]
+    },
+    {
+      "situation": "help",
+      "title": "Locating a pharmacy",
+      "concepts": [
+        "pharmacy",
+        "right",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "가장 가까운 약국이 어디예요?",
+          "english": "Where is the nearest pharmacy?",
+          "romanization": "Gajang gakkaun yakgugi eodiyeyo?"
+        },
+        {
+          "role": "Passerby",
+          "text": "여기서 오른쪽으로 도세요.",
+          "english": "Turn right here.",
+          "romanization": "Yeogiseo oreunjjogeuro doseyo."
+        },
+        {
+          "role": "Traveler",
+          "text": "정말 감사합니다.",
+          "english": "Thank you very much.",
+          "romanization": "Jeongmal gamsahamnida."
+        }
+      ]
+    }
+  ],
+  "referenceNotes": [
+    {
+      "title": "National Institute of Korean Language · Romanization of Korean",
+      "url": "https://www.korean.go.kr/front_eng/roman/roman_01.do",
+      "scope": "Reference for romanization conventions. The course supplies learner-facing readings."
+    },
+    {
+      "title": "National Institute of Korean Language · Practical Korean Expressions for Foreigners",
+      "url": "https://www.korean.go.kr/attachFile/edu/forein03.pdf",
+      "scope": "Reference for beginner communication contexts. This does not certify the original translations or readings."
+    }
+  ]
+}

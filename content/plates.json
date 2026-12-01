@@ -97,5 +97,77 @@
     "license": "CC BY-SA 3.0",
     "adaptation": "Landscape crop, resized and encoded as WebP.",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "KR": {
+    "title": "Gyeongbokgung Palace, Seoul",
+    "artist": "Seoul Tourism Archive (서울관광 아카이브)",
+    "source": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg",
+    "license": "KOGL Type 1",
+    "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "US": {
+    "title": "Grand Canyon, Arizona",
+    "artist": "Lennart Sikkema",
+    "source": "https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_%28165872763%29.jpeg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "MX": {
+    "title": "El Castillo, Chichén Itzá",
+    "artist": "Daniel Schwen",
+    "source": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "BR": {
+    "title": "Sugarloaf Mountain, Rio de Janeiro",
+    "artist": "Photo: Arne Müseler / arne-mueseler.com",
+    "source": "https://commons.wikimedia.org/wiki/File:P%C3%A3o_de_A%C3%A7ucar_-_Sugarloaf_Mountain_-_Zuckerhut_-_2022.jpg",
+    "license": "CC BY-SA 3.0 Germany",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.de",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "AU": {
+    "title": "Uluṟu, Northern Territory",
+    "artist": "Ek2030372672",
+    "source": "https://commons.wikimedia.org/wiki/File:ULURU.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "CN": {
+    "title": "The Great Wall at Badaling",
+    "artist": "Ermell",
+    "source": "https://commons.wikimedia.org/wiki/File:Peking_Grosse_Mauer-20071019-RM-115708.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "IN": {
+    "title": "Taj Mahal, Agra",
+    "artist": "Yann, edited by Jim Carter",
+    "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "ZA": {
+    "title": "Table Mountain, Cape Town",
+    "artist": "Danie van der Merwe from Cape Town, South Africa",
+    "source": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
+  },
+  "KH": {
+    "title": "Angkor Wat, Siem Reap",
+    "artist": "Bjørn Christian Tørrissen",
+    "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "adaptation": "Landscape crop, resized and encoded as WebP."
   }
 }

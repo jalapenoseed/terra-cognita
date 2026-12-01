@@ -31,6 +31,7 @@ import {
   type Mode,
   type Saved,
 } from "../../packages/lingua";
+import { EncounterArt } from "./LinguaArt";
 import "./lingua.css";
 
 const loaders = import.meta.glob("../../content/lingua/[a-z][a-z].json", {
@@ -128,6 +129,9 @@ export default function Lingua({
   const scene =
     scenes.find((s) => s.id === (lesson?.scene ?? sceneId)) ?? scenes[0];
   const Badge = badges[scene.id as keyof typeof badges];
+  const dialogue = pack?.dialogues.find(
+    (item) => (item.situation ?? "hotel") === scene.id,
+  );
   const card = lesson?.cards[lesson.index];
   const concept = card && conceptMap.get(card.id);
   const current = card && pack?.phrases[card.id];
@@ -194,6 +198,7 @@ export default function Lingua({
       mode === "Listening" && !voice ? "Recognition" : mode,
       profile,
       reviewIds,
+      pack?.phrases,
     );
     store(next);
     resume(next);
@@ -264,7 +269,7 @@ export default function Lingua({
     setShowBook(false);
   };
   return (
-    <section className="lingua">
+    <section className={"lingua" + (lesson ? " lingua-in-session" : "")}>
       <div className="eyebrow">
         <BookOpen size={14} /> Lingua · Travel phrasebooks
       </div>
@@ -352,11 +357,7 @@ export default function Lingua({
           {pack?.code === code && (
             <>
               <div className="lingua-scene">
-                <Badge
-                  className="lingua-stamp"
-                  aria-hidden="true"
-                  strokeWidth={1.35}
-                />
+                <EncounterArt scene={scene.id} />
                 <span className="lingua-label">
                   <MapPin size={13} /> {pack.name} · {pack.variety}
                 </span>
@@ -367,10 +368,14 @@ export default function Lingua({
                   <span>Guided practice</span>
                 </div>
               </div>
-              {scene.id === "hotel" && (
+              {dialogue && (
                 <details className="lingua-dialogue">
-                  <summary>Read the reception dialogue</summary>
-                  {pack.dialogues[0].lines.map((l, i) => (
+                  <summary>
+                    {scene.id === "hotel"
+                      ? "Read the reception dialogue"
+                      : dialogue.title + " · Read dialogue"}
+                  </summary>
+                  {dialogue.lines.map((l, i) => (
                     <div key={i}>
                       <small>{l.role}</small>
                       <b lang={pack.locale}>{l.text}</b>
@@ -498,7 +503,13 @@ export default function Lingua({
               {pack.name} · {pack.variety}
             </span>
           </div>
-          <h2 className="lingua-scene-title">{scene.name}</h2>
+          <div className="lingua-encounter-heading">
+            <span className="lingua-encounter-icon">
+              <Badge size={18} aria-hidden="true" /> {scene.setting}
+            </span>
+            <h2 className="lingua-scene-title">{scene.name}</h2>
+            <EncounterArt scene={scene.id} />
+          </div>
           <div
             className="lingua-markers"
             aria-label={
@@ -564,9 +575,11 @@ export default function Lingua({
                         {listening
                           ? "Play the phrase and choose its meaning."
                           : lesson.mode === "Written answer"
-                            ? pack.romanization
-                              ? "Write in Japanese script or romaji. Long-vowel marks are optional."
-                              : "Write the phrase you would say."
+                            ? pack.code === "ko"
+                              ? "Write in Hangul or use the romanized spelling shown during study."
+                              : pack.code === "ja"
+                                ? "Write in Japanese script or romaji. Long-vowel marks are optional."
+                                : "Write the phrase you would say."
                             : "Choose the phrase you would say."}
                       </p>
                       {listening && audio(current)}

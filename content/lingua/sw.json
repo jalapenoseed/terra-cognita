@@ -1,0 +1,316 @@
+{
+  "code": "sw",
+  "name": "Swahili",
+  "locale": "sw-TZ",
+  "variety": "Tanzania",
+  "review": "Draft · native-speaker review pending",
+  "reviewStatus": "draft",
+  "source": "Original Terra Cognita curriculum, editorial translations and usage notes",
+  "revision": "2026-12-01",
+  "phrases": {
+    "hello": "Habari?",
+    "good-evening": "Habari za jioni?",
+    "goodbye": "Kwaheri.",
+    "see-you-tomorrow": "Tutaonana kesho.",
+    "my-name": "Ninaitwa Alex.",
+    "your-name": "Unaitwa nani?",
+    "nice-to-meet": "Nimefurahi kukutana nawe.",
+    "where-from": "Unatoka wapi?",
+    "please": "Tafadhali.",
+    "thank-you": "Asante.",
+    "youre-welcome": "Karibu.",
+    "excuse-me": "Samahani.",
+    "sorry": "Naomba msamaha.",
+    "repeat": "Tafadhali, unaweza kurudia?",
+    "what-is-this": "Hiki ni nini?",
+    "what-mean": "Hiyo ina maana gani?",
+    "speak-english": "Unazungumza Kiingereza?",
+    "help-me": "Unaweza kunisaidia?",
+    "write-down": "Unaweza kuniandikia hayo?",
+    "speak-slowly": "Unaweza kuzungumza polepole zaidi?",
+    "train-station": "Kituo cha treni kiko wapi?",
+    "bathroom": "Choo kiko wapi?",
+    "bus-airport": "Basi hili linaenda uwanja wa ndege?",
+    "one-ticket": "Naomba tiketi moja.",
+    "left": "Geuka kushoto.",
+    "right": "Geuka kulia.",
+    "menu": "Naweza kuona menyu?",
+    "water": "Naomba glasi ya maji.",
+    "no-meat": "Sili nyama.",
+    "contains-milk": "Je, hiki kina maziwa?",
+    "table-two": "Naomba meza ya watu wawili.",
+    "bill": "Naomba bili.",
+    "one-to-five": "Moja, mbili, tatu, nne, tano.",
+    "six-to-ten": "Sita, saba, nane, tisa, kumi.",
+    "what-time": "Ni saa ngapi?",
+    "opens": "Mnafungua saa ngapi?",
+    "price": "Hii ni bei gani?",
+    "card": "Naweza kulipa kwa kadi?",
+    "reservation": "Nimeweka nafasi.",
+    "room": "Mna chumba kilicho wazi?",
+    "one-night": "Naomba kukaa usiku mmoja.",
+    "checkout": "Ninapaswa kuondoka chumbani saa ngapi?",
+    "another-size": "Mna hii ya saizi nyingine?",
+    "receipt": "Naweza kupata risiti?",
+    "doctor": "Ninahitaji daktari.",
+    "ambulance": "Tafadhali, iteni ambulansi.",
+    "pharmacy": "Duka la dawa lililo karibu zaidi liko wapi?",
+    "lost-passport": "Nimepoteza pasipoti yangu.",
+    "unsafe": "Sijisikii salama hapa.",
+    "hospital": "Hospitali iko wapi?"
+  },
+  "accessed": "2026-12-01",
+  "notes": {
+    "hello": "Habari? asks how things are going. Nzuri is a common reply.",
+    "good-evening": "Habari za jioni? literally asks for the news of the evening.",
+    "goodbye": "Kwaheri addresses one person. Use kwaherini when speaking to several people.",
+    "please": "Tafadhali makes a request polite. Naomba, literally “I request,” is also common when ordering.",
+    "youre-welcome": "Karibu is also used to welcome someone or invite them in.",
+    "excuse-me": "Samahani can get someone’s attention or express an apology.",
+    "one-to-five": "These are counting forms. Some numbers change to agree with the noun they count.",
+    "one-ticket": "Tiketi moja means one ticket.",
+    "ambulance": "Iteni addresses more than one person. With one person, use ita.",
+    "room": "Mna asks whether “you” (plural) have something, as when asking staff about their hotel."
+  },
+  "variants": {
+    "my-name": [
+      "Jina langu ni Alex."
+    ],
+    "where-from": [
+      "Wewe unatoka wapi?"
+    ],
+    "thank-you": [
+      "Asante sana."
+    ],
+    "youre-welcome": [
+      "Karibu sana."
+    ],
+    "sorry": [
+      "Nisamehe."
+    ],
+    "ambulance": [
+      "Tafadhali, ita ambulansi."
+    ],
+    "help-me": [
+      "Unaweza kunisaidia, tafadhali?"
+    ]
+  },
+  "dialogues": [
+    {
+      "title": "Checking into a hotel",
+      "concepts": [
+        "good-evening",
+        "reservation",
+        "your-name",
+        "my-name"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Habari za jioni? Nimeweka nafasi.",
+          "english": "Good evening. I have a reservation."
+        },
+        {
+          "role": "Receptionist",
+          "text": "Nzuri. Unaitwa nani?",
+          "english": "Good. What is your name?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Ninaitwa Alex.",
+          "english": "My name is Alex."
+        }
+      ],
+      "situation": "hotel"
+    },
+    {
+      "situation": "arrival",
+      "title": "Meeting a host",
+      "concepts": [
+        "hello",
+        "my-name",
+        "nice-to-meet"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Habari? Ninaitwa Alex.",
+          "english": "Hello. My name is Alex."
+        },
+        {
+          "role": "Host",
+          "text": "Karibu, Alex. Ninaitwa Asha.",
+          "english": "Welcome, Alex. My name is Asha."
+        },
+        {
+          "role": "Traveler",
+          "text": "Nimefurahi kukutana nawe.",
+          "english": "Nice to meet you."
+        }
+      ]
+    },
+    {
+      "situation": "station",
+      "title": "Finding the station",
+      "concepts": [
+        "train-station",
+        "left",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Samahani, kituo cha treni kiko wapi?",
+          "english": "Excuse me, where is the train station?"
+        },
+        {
+          "role": "Passerby",
+          "text": "Geuka kushoto hapa.",
+          "english": "Turn left here."
+        },
+        {
+          "role": "Traveler",
+          "text": "Asante.",
+          "english": "Thank you."
+        }
+      ]
+    },
+    {
+      "situation": "cafe",
+      "title": "Ordering water",
+      "concepts": [
+        "table-two",
+        "water",
+        "please"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Naomba meza ya watu wawili.",
+          "english": "A table for two, please."
+        },
+        {
+          "role": "Server",
+          "text": "Mtakunywa nini?",
+          "english": "What would you like to drink?"
+        },
+        {
+          "role": "Traveler",
+          "text": "Naomba glasi ya maji.",
+          "english": "A glass of water, please."
+        }
+      ]
+    },
+    {
+      "situation": "market",
+      "title": "Paying at the market",
+      "concepts": [
+        "price",
+        "card",
+        "receipt"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Hii ni bei gani?",
+          "english": "How much does this cost?"
+        },
+        {
+          "role": "Seller",
+          "text": "Ni shilingi elfu tano.",
+          "english": "It is five thousand shillings."
+        },
+        {
+          "role": "Traveler",
+          "text": "Naweza kulipa kwa kadi?",
+          "english": "Can I pay by card?"
+        }
+      ]
+    },
+    {
+      "situation": "conversation",
+      "title": "Asking for repetition",
+      "concepts": [
+        "repeat",
+        "speak-slowly",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Tafadhali, unaweza kurudia?",
+          "english": "Could you repeat that, please?"
+        },
+        {
+          "role": "Local speaker",
+          "text": "Ndiyo. Nitasema polepole.",
+          "english": "Yes. I’ll speak slowly."
+        },
+        {
+          "role": "Traveler",
+          "text": "Asante sana.",
+          "english": "Thank you very much."
+        }
+      ]
+    },
+    {
+      "situation": "courtesy",
+      "title": "Passing through a doorway",
+      "concepts": [
+        "excuse-me",
+        "please",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Samahani, naweza kupita?",
+          "english": "Excuse me, may I pass?"
+        },
+        {
+          "role": "Guest",
+          "text": "Ndiyo, tafadhali.",
+          "english": "Yes, please."
+        },
+        {
+          "role": "Traveler",
+          "text": "Asante.",
+          "english": "Thank you."
+        }
+      ]
+    },
+    {
+      "situation": "help",
+      "title": "Locating a pharmacy",
+      "concepts": [
+        "pharmacy",
+        "right",
+        "thank-you"
+      ],
+      "lines": [
+        {
+          "role": "Traveler",
+          "text": "Duka la dawa lililo karibu zaidi liko wapi?",
+          "english": "Where is the nearest pharmacy?"
+        },
+        {
+          "role": "Passerby",
+          "text": "Geuka kulia hapa.",
+          "english": "Turn right here."
+        },
+        {
+          "role": "Traveler",
+          "text": "Asante sana.",
+          "english": "Thank you very much."
+        }
+      ]
+    }
+  ],
+  "referenceNotes": [
+    {
+      "title": "Peace Corps Tanzania · Kiswahili Book for Peace Corps Tanzania (ERIC ED402737)",
+      "url": "https://eric.ed.gov/?id=ED402737",
+      "scope": "Reference for greetings, shopping, directions and everyday travel situations. Original editorial translations await speaker review."
+    }
+  ]
+}
