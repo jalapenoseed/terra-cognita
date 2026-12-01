@@ -40,10 +40,7 @@ try {
       .getByRole("navigation")
       .getByRole("button", { name: "Languages", exact: true });
     if (!(await nav.isVisible())) {
-      const more = page
-        .getByRole("button", { name: /open navigation|more|menu/i })
-        .first();
-      if (await more.isVisible()) await more.click();
+      await page.getByRole("button", {name: "Open game menu", exact: true}).click();
     }
     await nav.click();
   };
