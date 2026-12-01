@@ -77,7 +77,7 @@ try {
   const p = await phone.newPage();
   entry(p);
   await p.goto(server.url);
-  await p.locator(".peek").waitFor();
+  await p.locator(".earth-intro").waitFor();
   await p.locator(".ident").waitFor({ state: "detached" });
   await selectPlace(p, "Namibia");
   const chapters = p.getByRole("group", { name: "Field guide chapters" });
@@ -147,6 +147,7 @@ try {
   console.log(
     "PASS 844×390 chapter scrolling; mobile territory reference outside the Factbook",
   );
+  await tap(button(p, "Open game menu"));
   await tap(button(p, "Field trips"));
   await tap(button(p, "Start " + trip.title));
   await capture(p, "field-trip-phone");
@@ -182,7 +183,7 @@ try {
     page = await desktop.newPage();
   entry(page);
   await page.goto(server.url);
-  await page.locator(".peek").waitFor();
+  await page.locator(".earth-intro").waitFor();
   await page.locator(".ident").waitFor({ state: "detached" });
   await page.keyboard.press("/");
   const search = page.getByRole("textbox", {

@@ -1,0 +1,861 @@
+/* Earth fills the opening screen. After landing, the desk and the map
+   each have their own space, including on a portrait phone. */
+.expedition-app {
+  --ocean: #0b202b;
+  --atlas-rule: #b5dfd625;
+  --mint: #a3e3c7;
+  --sidebar: clamp(290px, 27vw, 390px);
+}
+.atlas-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.screen-atlas .gamehud {
+  height: 70px;
+  background: linear-gradient(#071722e8, #0d233000);
+}
+.screen-atlas .gamebrand span {
+  font-family: var(--serif);
+  text-transform: none;
+  font-size: 30px;
+  letter-spacing: -0.045em;
+}
+.screen-atlas .gamebrand b {
+  color: #f5e9cc;
+  font-weight: 600;
+}
+.screen-atlas .gamebrand img {
+  width: 32px;
+  height: 32px;
+}
+.hudactions .sim-key {
+  color: #c8e1dd;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.sim-key:hover {
+  color: white;
+  background: #173443;
+  border-radius: 8px;
+}
+.expedition-app .searchbox {
+  right: calc(var(--hud-edge) + 322px);
+  top: 13px;
+}
+.screen-atlas .mapstage {
+  background: var(--ocean);
+}
+.screen-atlas .vignette {
+  background:
+    linear-gradient(90deg, #0718227a, transparent 41%),
+    linear-gradient(0deg, #071622a6, transparent 12%);
+}
+.earth-intro {
+  position: absolute;
+  z-index: 3;
+  top: 48%;
+  transform: translateY(-50%);
+  left: clamp(30px, 6vw, 120px);
+  width: min(30vw, 415px);
+  pointer-events: none;
+}
+.earth-intro > * {
+  pointer-events: none;
+}
+.earth-intro .region-picker,
+.region-picker * {
+  pointer-events: auto;
+}
+.atlas-overline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mint);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.atlas-overline > span {
+  height: 1px;
+  width: 31px;
+  background: #91cfac;
+}
+.earth-intro h1 {
+  font: 500 clamp(66px, 7.5vw, 124px) / 0.85 var(--serif);
+  letter-spacing: -0.055em;
+  color: #fff5da;
+  margin: 20px 0 22px;
+}
+.earth-intro h1 em {
+  display: block;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 0.93em;
+  color: #c1e9d1;
+  letter-spacing: -0.075em;
+}
+.earth-intro p,
+.region-instruction {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #d4e3e0;
+  margin: 0 0 23px;
+  max-width: 260px;
+}
+.region-picker {
+  position: relative;
+  width: max-content;
+}
+.atlas-cta {
+  min-height: 46px;
+  color: #102a28;
+  background: #b5eaca;
+  font-weight: 700;
+  border: 1px solid #d2f1d9;
+  border-radius: 8px;
+  padding: 0 15px;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+.atlas-cta:hover {
+  background: #d6f2d9;
+}
+.region-directory {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  bottom: calc(100% + 6px);
+  width: 235px;
+  max-height: min(42vh, 315px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 9px;
+  border: 1px solid #456569;
+  padding: 5px;
+  background: #0e2833;
+  box-shadow: 0 12px 32px #0610198a;
+}
+.region-directory button,
+.region-countries button,
+.place-list button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 10px;
+  min-height: 43px;
+  gap: 12px;
+  color: #eef4e8;
+  font-size: 0.91rem;
+  text-align: left;
+  border-radius: 5px;
+}
+.region-directory button:hover,
+.region-countries button:hover,
+.place-list button:hover,
+.place-list button.active {
+  background: #26444d;
+}
+.region-directory button svg:last-child,
+.region-countries button svg:last-child,
+.place-list button svg:last-child {
+  margin-left: auto;
+  color: #94b9b4;
+}
+.screen-atlas:is(.scope-region, .scope-country) .gamehud {
+  background: #0b202b;
+  border-bottom: 1px solid var(--atlas-rule);
+}
+.screen-atlas:is(.scope-region, .scope-country) .atlas-frame {
+  left: var(--sidebar);
+  top: 70px;
+  bottom: 0;
+}
+.screen-atlas:is(.scope-region, .scope-country) .vignette {
+  display: none;
+}
+.explore-panel {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 125px;
+  bottom: 0;
+  width: var(--sidebar);
+  padding: 23px clamp(15px, 2vw, 30px) 42px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #44615e var(--ocean);
+  background: linear-gradient(160deg, #102a35, #0b202b 72%);
+  color: #edf0df;
+}
+.explore-panel h2 {
+  font: 600 clamp(2.4rem, 3.4vw, 4rem) / 0.96 var(--serif);
+  color: #f9efd7;
+  letter-spacing: -0.045em;
+  margin: 14px 0;
+}
+.region-instruction {
+  margin: 10px 0 15px;
+  font-size: 0.94rem;
+}
+.region-countries,
+.place-list {
+  border-top: 1px solid var(--atlas-rule);
+  padding-top: 5px;
+}
+.region-countries button {
+  border-bottom: 1px solid #b5dfd612;
+  border-radius: 0;
+  min-height: 47px;
+}
+.region-countries .countryFlag {
+  width: 24px;
+  height: 17px;
+  min-width: 24px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #ffffff25;
+}
+.atlas-trail {
+  position: absolute;
+  z-index: 4;
+  top: 70px;
+  left: 0;
+  width: var(--sidebar);
+  height: 55px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 clamp(15px, 1.8vw, 28px);
+  background: #102a35;
+  color: #91adaf;
+  border-bottom: 1px solid var(--atlas-rule);
+}
+.atlas-trail button,
+.atlas-trail span {
+  color: #dfefe3;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  text-align: left;
+}
+.atlas-trail button {
+  min-height: 42px;
+  padding: 3px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #83ac9d70;
+}
+.atlas-trail button:hover {
+  color: #b8efd0;
+}
+.place-title {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 14px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.place-title h2 {
+  margin: 0;
+}
+.place-title .countryFlag {
+  width: 36px;
+  height: 26px;
+  flex: none;
+  border-radius: 2px;
+}
+.desk-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--atlas-rule);
+  margin: 0 0 15px;
+}
+.desk-tabs button {
+  color: #b6ccc9;
+  min-height: 42px;
+  padding: 0 5px;
+  font-size: 0.89rem;
+  border-bottom: 2px solid transparent;
+}
+.desk-tabs button small {
+  color: #c3d9d4;
+  font-size: 0.76rem;
+}
+.desk-tabs button[aria-pressed="true"] {
+  color: #b9f0ca;
+  border-color: #b9f0ca;
+}
+.terrain-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: #d5e4da;
+  margin: 0 0 16px;
+}
+.terrain-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: #9dcdb5;
+}
+.terrain-note::first-letter,
+.compact-terrain span::first-letter {
+  text-transform: uppercase;
+}
+.compact-terrain span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 13px;
+}
+.learning-grid button {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid #39515a;
+  background: #18333e;
+  border-radius: 7px;
+  color: #e0eee4;
+  font-size: 0.81rem;
+  font-weight: 600;
+}
+.learning-grid button:hover,
+.dossier-link:hover {
+  background: #27464f;
+}
+.learning-grid svg {
+  color: #a6d7c9;
+  width: 19px;
+  height: 19px;
+}
+.country-actions {
+  display: flex;
+  gap: 7px;
+}
+.country-actions button {
+  flex: 1;
+  padding: 0 5px;
+  font-size: 0.85rem;
+}
+.dossier-link {
+  border: 1px solid #48616a;
+  color: #eff6e9;
+  border-radius: 7px;
+  min-height: 44px;
+}
+.place-list {
+  border: 0;
+  padding: 0;
+}
+.place-list h3 {
+  color: #f5edd9;
+  font: 600 1.55rem var(--serif);
+  margin: 7px 0;
+}
+.place-list p {
+  color: #c4dad6;
+  font-size: 0.93rem;
+}
+.place-list small {
+  color: #b3cec6;
+}
+.place-list button small {
+  font-size: 0.73rem;
+}
+.screen-atlas .atlas-tools {
+  bottom: 44px;
+}
+.screen-atlas .game-mapfoot {
+  bottom: 14px;
+  color: #c5dad5;
+}
+.screen-atlas:is(.scope-region, .scope-country) .game-mapfoot {
+  left: calc(var(--sidebar) + 12px);
+  right: 12px;
+  color: #fff;
+  background: #102733cd;
+  border-radius: 4px;
+  padding: 4px 8px;
+  width: max-content;
+  gap: 16px;
+}
+.sim-record {
+  font-size: 0.87rem;
+  margin: 20px 0;
+  color: #c2dcd5;
+}
+.game-menu {
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .earth-intro {
+    left: 4.5vw;
+    width: 28vw;
+    top: 75%;
+  }
+  .earth-intro h1 {
+    font-size: 68px;
+  }
+  .screen-atlas.scope-world .earth-intro {
+    text-shadow: 0 2px 7px #071822;
+  }
+  .expedition-app .searchbox {
+    width: 150px;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .screen-atlas .gamehud {
+    height: 58px;
+  }
+  .screen-atlas .gamebrand {
+    gap: 5px;
+  }
+  .screen-atlas .gamebrand span {
+    font-size: 23px;
+  }
+  .screen-atlas .gamebrand img {
+    width: 24px;
+    height: 24px;
+  }
+  .hudactions .sim-key {
+    min-width: 38px;
+    padding: 0 5px;
+  }
+  .hudactions .sim-key span {
+    display: none;
+  }
+  .expedition-app .searchbox:not(:focus-within):not(:has(.results)) {
+    right: calc(var(--hud-edge) + 143px);
+    top: calc(8px + env(safe-area-inset-top));
+    width: 39px;
+  }
+  .earth-intro {
+    left: 7vw;
+    right: 7vw;
+    top: auto;
+    bottom: calc(8dvh + env(safe-area-inset-bottom));
+    width: auto;
+    transform: none;
+  }
+  .earth-intro h1 {
+    font-size: clamp(46px, 8dvh, 70px);
+    margin: 8px 0 8px;
+    line-height: 1;
+  }
+  .earth-intro h1 em {
+    display: inline;
+  }
+  .earth-intro p {
+    font-size: 0.94rem;
+    max-width: 90%;
+    margin: 0 0 14px;
+  }
+  .earth-intro .atlas-overline {
+    font-size: 0.7rem;
+  }
+  .region-directory {
+    max-height: 43dvh;
+  }
+  .explore-panel {
+    width: 100%;
+    top: 57%;
+    bottom: 0;
+    padding: 13px 18px max(18px, env(safe-area-inset-bottom));
+    border-top: 1px solid #5a7578;
+  }
+  .explore-panel h2 {
+    font-size: clamp(29px, 7.5vw, 41px);
+    margin: 0;
+  }
+  .regional-panel .atlas-overline {
+    display: none;
+  }
+  .region-instruction {
+    margin: 5px 0 7px;
+  }
+  .place-title {
+    margin: 0 0 2px;
+  }
+  .place-title .countryFlag {
+    width: 27px;
+    height: 19px;
+  }
+  .desk-tabs {
+    margin-bottom: 8px;
+  }
+  .desk-tabs button {
+    min-height: 36px;
+  }
+  .compact-terrain {
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+  }
+  .compact-terrain span {
+    -webkit-line-clamp: 2;
+  }
+  .learning-grid {
+    margin-bottom: 7px;
+  }
+  .learning-grid button {
+    min-height: 47px;
+    gap: 3px;
+    font-size: 0.79rem;
+  }
+  .learning-grid svg {
+    width: 16px;
+    height: 16px;
+  }
+  .country-actions button {
+    min-height: 41px;
+  }
+  .screen-atlas:is(.scope-region, .scope-country) .atlas-frame {
+    left: 0;
+    top: calc(99px + env(safe-area-inset-top));
+    bottom: 43%;
+  }
+  .atlas-trail {
+    top: calc(58px + env(safe-area-inset-top));
+    height: 41px;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .screen-atlas:is(.scope-region, .scope-country) .game-mapfoot {
+    bottom: calc(43% + 4px);
+    left: 5px;
+    font-size: 9px;
+  }
+  .screen-atlas:is(.scope-region, .scope-country) .atlas-tools {
+    bottom: calc(43% + 8px);
+    right: 8px;
+  }
+  .screen-atlas:is(.scope-region, .scope-country) .control-drawer {
+    bottom: 0;
+    right: 46px;
+    max-height: 45dvh;
+    overflow: auto;
+  }
+  .screen-atlas.scope-world .atlas-tools {
+    bottom: 22px;
+  }
+  .screen-atlas.scope-world .game-mapfoot {
+    right: 65px;
+  }
+  .game-menu {
+    max-height: calc(100dvh - 70px);
+  }
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  .screen-atlas .gamehud {
+    height: 50px;
+  }
+  .screen-atlas .gamebrand span {
+    font-size: 22px;
+  }
+  .hudactions .sim-key {
+    font-size: 0.8rem;
+  }
+  .expedition-app .searchbox {
+    top: 4px;
+  }
+  .earth-intro {
+    top: 51%;
+    left: 5vw;
+    width: 26vw;
+  }
+  .earth-intro h1 {
+    font-size: 49px;
+    margin: 7px 0 10px;
+  }
+  .earth-intro p {
+    font-size: 0.82rem;
+    margin: 0 0 9px;
+  }
+  .earth-intro .atlas-cta {
+    min-height: 37px;
+    font-size: 0.8rem;
+  }
+  .screen-atlas:is(.scope-region, .scope-country) .atlas-frame {
+    top: 50px;
+  }
+  .atlas-trail {
+    top: 50px;
+    height: 39px;
+  }
+  .explore-panel {
+    top: 89px;
+    padding-top: 10px;
+  }
+  .explore-panel h2 {
+    font-size: 30px;
+    margin: 5px 0;
+  }
+  .game-menu {
+    max-height: calc(100dvh - 55px);
+  }
+}
+@media (max-width: 370px) {
+  .screen-atlas .gamebrand span {
+    font-size: 19px;
+  }
+  .screen-atlas .gamebrand img {
+    width: 20px;
+  }
+}
+.gamehud > .searchbox {
+  pointer-events: auto;
+}
+.trail-country {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.dossier-preview {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--atlas-rule);
+  padding: 16px 0 0;
+}
+.dossier-photo {
+  height: clamp(85px, 15vh, 165px);
+  overflow: hidden;
+  position: relative;
+  border-radius: 5px;
+}
+.dossier-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dossier-photo a {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: #0c2335d9;
+  border-radius: 4px;
+  padding: 3px 7px;
+  text-decoration: none;
+  color: white;
+  font-size: 0.85rem;
+}
+.dossier-preview button {
+  width: 100%;
+  padding: 11px 0 4px;
+  color: #f4f0dc;
+  justify-content: space-between;
+  text-align: left;
+}
+.dossier-preview small {
+  display: block;
+  color: #a9d9c3;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.dossier-preview strong {
+  display: block;
+  font: 600 1.38rem/1.12 var(--serif);
+  margin-top: 3px;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .screen-atlas.scope-country {
+    --country-tray: clamp(248px, 36dvh, 330px);
+  }
+  .screen-atlas.scope-country .atlas-frame {
+    bottom: var(--country-tray);
+  }
+  .screen-atlas.scope-country .explore-panel {
+    top: auto;
+    height: var(--country-tray);
+  }
+  .screen-atlas.scope-country .atlas-tools {
+    bottom: calc(var(--country-tray) + 8px);
+  }
+  .screen-atlas.scope-country .game-mapfoot {
+    bottom: calc(var(--country-tray) + 5px);
+  }
+  .screen-atlas:is(.scope-country, .scope-region) .game-mapfoot {
+    transform: none;
+  }
+  .screen-atlas .game-mapfoot > span:last-child {
+    display: block;
+  }
+  .screen-atlas.scope-world .game-mapfoot {
+    left: 7vw;
+    right: 70px;
+    transform: none;
+    font-size: 0.6rem;
+  }
+  .dossier-preview {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .dossier-photo {
+    width: 70px;
+    height: 54px;
+    flex: none;
+  }
+  .dossier-preview button {
+    padding: 0;
+  }
+  .dossier-preview strong {
+    font-size: 1.1rem;
+  }
+}
+.atlas-trail .compact-picker {
+  margin-left: auto;
+}
+.compact-picker > .atlas-cta {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  color: var(--mint);
+  background: #183640;
+  border: 1px solid var(--atlas-rule);
+  border-radius: 6px;
+}
+.compact-picker .region-directory {
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 4px);
+  max-height: min(60dvh, 360px);
+}
+.atlas-trail .region-directory button {
+  width: 100%;
+  text-decoration: none;
+  padding: 7px 10px;
+  min-height: 42px;
+}
+.expedition-app:is(.screen-simulations, .screen-campaigns) {
+  background:
+    radial-gradient(ellipse at 76% 25%, #24434e, transparent 55%), #0b1929;
+}
+:is(.screen-simulations, .screen-campaigns) .mapstage {
+  visibility: hidden;
+}
+.expedition-app:is(.screen-simulations, .screen-campaigns) .scrim {
+  inset: 70px 0 0;
+  display: grid;
+  place-items: start center;
+  background: transparent;
+  padding: 0 16px 16px;
+  overflow: auto;
+}
+.expedition-app:is(.screen-simulations, .screen-campaigns) .sheet {
+  position: relative;
+  inset: auto;
+  width: min(100%, 720px);
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  background: transparent !important;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 28px 18px 32px;
+  color: #edf4e9;
+}
+.expedition-app:is(.screen-simulations, .screen-campaigns) .sheet > .close {
+  position: relative;
+  top: 0;
+  right: 0;
+  float: right;
+  width: auto;
+  min-height: 39px;
+  padding: 0 10px;
+  margin: -8px 0 8px 6px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+.sheet-simulations h2 {
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  margin: 0.18em 0 0.55em;
+}
+.scenario-library {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  clear: both;
+}
+.expedition-app .sheet-simulations .scenario-library button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 205px;
+  margin: 0;
+  padding: 23px;
+  border: 1px solid #b195665e;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #4c4837, #263342 85%);
+  color: #f5eed9;
+}
+.expedition-app .sheet-simulations .scenario-library button:nth-child(2) {
+  background: linear-gradient(145deg, #234b45, #172f3b 85%);
+  border-color: #6cb49d66;
+}
+.scenario-library button > svg:first-child {
+  width: 36px;
+  height: 36px;
+  color: #e4c88c;
+}
+.scenario-library button:nth-child(2) > svg:first-child {
+  color: #a3dfbf;
+}
+.scenario-library button > svg:last-child {
+  position: absolute;
+  right: 15px;
+  top: 17px;
+}
+.expedition-app .sheet-simulations .scenario-library b {
+  font-size: 2rem;
+  line-height: 1.1;
+  display: block;
+  text-align: left;
+}
+.scenario-library small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+@media (max-width: 560px) {
+  .expedition-app:is(.screen-simulations, .screen-campaigns) .scrim {
+    top: 56px;
+    padding: 0 10px 12px;
+  }
+  .expedition-app:is(.screen-simulations, .screen-campaigns) .sheet {
+    padding: 15px 6px;
+  }
+  .scenario-library {
+    grid-template-columns: 1fr;
+  }
+  .expedition-app .sheet-simulations .scenario-library button {
+    min-height: 145px;
+    padding: 15px;
+    gap: 7px;
+  }
+  .scenario-library button > svg:first-child {
+    width: 25px;
+    height: 25px;
+  }
+}

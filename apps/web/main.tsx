@@ -59,8 +59,6 @@ import {
 import worldURL from "../../content/world.json?url";
 import historyData from "../../content/history.json";
 import {
-  recallAtlas,
-  rememberAtlas,
   decodeLink,
   linkTo,
   pageLabel,
@@ -69,8 +67,17 @@ import {
   type NavEntry,
   type AtlasLocation,
 } from "./navigation";
-import { CountryFlag, AtlasEmblem } from "./AtlasEmblem";
-import plateData from "../../content/plates.json";
+import { CountryFlag } from "./AtlasEmblem";
+import ExploreDesk, { AtlasTrail } from "./ExploreDesk";
+import {
+  arrivalGlobe,
+  countryView,
+  maxZoom,
+  regionalView,
+  regionOf,
+  wholeEarth,
+  type AtlasAddress,
+} from "../../packages/map-engine/exploration";
 import {
   type Country,
   type HistoryEvent,
@@ -89,6 +96,7 @@ import "./style.css";
 import "./atlas-edition.css";
 import "./journey.css";
 import "./expedition.css";
+import "./explore.css";
 const CountryRun = lazy(() => import("./CountryRun"));
 const Lingua = lazy(() => import("./Lingua"));
 const Campaigns = lazy(() => import("./campaigns"));
@@ -96,25 +104,22 @@ const CountryGuide = lazy(() => import("./CountryGuide"));
 const FieldExercise = lazy(() => import("./FieldExercise"));
 const HistoryReader = lazy(() => import("./HistoryReader"));
 const FieldTrips = lazy(() => import("./FieldTrips"));
-const remembered = location.hash ? undefined : recallAtlas();
-const incoming = remembered
-  ? { screen: "atlas" as const, id: remembered.id }
-  : decodeLink(location.hash);
+const incoming = decodeLink(location.hash);
+const savedEntry = history.state?.terra as NavEntry | undefined;
 const initialEntry: NavEntry =
-  history.state?.terra?.destination?.screen === incoming.screen &&
-  history.state.terra.destination.id === incoming.id
-    ? history.state.terra
-    : { destination: incoming, location: remembered };
+  location.hash &&
+  savedEntry &&
+  linkTo(savedEntry.destination) === location.hash
+    ? savedEntry
+    : { destination: incoming };
+const initialAddress = initialEntry.location?.address ||
+  initialEntry.destination.address || { level: "country" as const };
 type Registry = {
   countries: Country[];
   sources: Record<string, { title: string; url: string; license: string }>;
   revision: string;
 };
-const events = historyData as HistoryEvent[],
-  plates: Record<
-    string,
-    { title: string; artist: string; source: string; license: string }
-  > = plateData;
+const events = historyData as HistoryEvent[];
 const featured = [
   "JPN",
   "KEN",
@@ -127,27 +132,19 @@ const featured = [
   "NAM",
   "FRA",
 ];
-const arrivalGlobe: View = {
-  ...homeView,
-  globe: true,
-  lon: 119,
-  lat: 25,
-  zoom: 1.04,
-};
-const waypoints = new Set(featured);
 const nav = [
   { screen: "atlas", label: "Explore", icon: Compass },
   { screen: "languages", label: "Languages", icon: Languages },
   { screen: "geography", label: "Geography", icon: Globe2 },
   { screen: "history", label: "History", icon: History },
-  { screen: "challenges", label: "Play", icon: Gamepad2 },
 ] as const;
 const pos = (n: number, positive: string, negative: string) =>
   Math.abs(n).toFixed(1) + "° " + (n < 0 ? negative : positive);
 function App() {
   const [db, setDB] = useState<Registry | null>(null),
     [loadError, fail] = useState(false),
-    [splash, splashSet] = useState(true),
+    [showIdent, replayIdent] = useState(false),
+    [address, setAddress] = useState<AtlasAddress>(initialAddress),
     [profile, setProfile] = useState<Journal>(() => {
       try {
         return read(localStorage.getItem("terra-cognita-v1"));
@@ -156,9 +153,8 @@ function App() {
       }
     }),
     [saveFail, saveError] = useState(false);
-  const [screen, setScreen] = useState<Screen>(incoming.screen),
-    [selected, select] = useState(incoming.id),
-    [peek, showPeek] = useState(true),
+  const [screen, setScreen] = useState<Screen>(initialEntry.destination.screen),
+    [selected, select] = useState(initialEntry.destination.id),
     [menuOpen, setMenuOpen] = useState(false),
     [controlsOpen, setControlsOpen] = useState(false),
     [search, query] = useState(""),
@@ -169,7 +165,7 @@ function App() {
     ),
     [layer, setLayer] = useState<Layer>("Physical"),
     [layers, layersOpen] = useState(false),
-    [water, toggleWater] = useState(false),
+    [water, toggleWater] = useState(initialAddress.level === "country"),
     [lang, startLang] = useState(initialEntry.destination.lang || "es"),
     [langContext, setLangContext] = useState(
       initialEntry.destination.context || "",
@@ -197,6 +193,8 @@ function App() {
     [clock, setClock] = useState(0),
     [region, chooseRegion] = useState("World"),
     [scrollToken, bump] = useState(0);
+  const mapFrame = useRef<HTMLDivElement>(null);
+  const registry = useRef<Registry | null>(null);
   const dialog = useRef<HTMLDivElement>(null),
     searchField = useRef<HTMLInputElement>(null),
     lastFocus = useRef<HTMLElement | null>(null);
@@ -207,24 +205,16 @@ function App() {
         return r.json();
       })
       .then((data: Registry) => {
-        const target = data.countries.find((x) => x.id === incoming.id);
-        if (!target) select("JPN");
-        else if (
-          !initialEntry.location &&
-          location.hash &&
-          incoming.screen !== "trips"
-        )
-          setView({
-            ...arrivalGlobe,
-            lon: target.center[0],
-            lat: target.center[1],
-            zoom: 1.08,
-          });
+        registry.current = data;
+        const target =
+          data.countries.find((x) => x.id === initialEntry.destination.id) ||
+          data.countries[0];
+        select(target.id);
+        if (!initialEntry.location && incoming.screen !== "trips")
+          frameAtlas(initialAddress, target, undefined, true);
         setDB(data);
       })
       .catch(() => fail(true));
-    const t = setTimeout(() => splashSet(false), 1200);
-    return () => clearTimeout(t);
   }, []);
   useEffect(() => {
     try {
@@ -242,6 +232,7 @@ function App() {
   const c = countries.find((x) => x.id === selected);
   const current = quiz[step];
   const mapRound = screen === "geography" && current?.kind === "map";
+  const simOpen = screen === "simulations" || screen === "campaigns";
   const tripOpen = screen === "trips";
   const runOpen = screen === "expedition";
   const modal = screen !== "atlas" && !mapRound && !tripOpen && !runOpen;
@@ -257,15 +248,63 @@ function App() {
     context: langContext,
     historyCountry: hist,
     campaign,
+    address,
   };
   const locationNow: AtlasLocation = {
+    address,
     id: selected,
     view,
     point: marker,
     label: markerLabel,
   };
+  const [simulationRecord, setSimulationRecord] = useState(() => {
+    let saved;
+    try {
+      saved = JSON.parse(
+        localStorage.getItem("terra-cognita.simulations.v1") || "null",
+      );
+    } catch {
+      /* Private browsing */
+    }
+    return {
+      strategyWins: Number.isSafeInteger(saved?.strategyWins)
+        ? Number(saved.strategyWins)
+        : profile.strategyWins,
+      energyWins: Number.isSafeInteger(saved?.energyWins)
+        ? Number(saved.energyWins)
+        : profile.energyWins,
+    };
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "terra-cognita.simulations.v1",
+        JSON.stringify(simulationRecord),
+      );
+    } catch {
+      /* The arcade still works for the current session. */
+    }
+  }, [simulationRecord]);
   const locationRef = useRef(locationNow);
   locationRef.current = locationNow;
+  useEffect(() => {
+    if (screen !== "atlas" || !db || !location.hash) return;
+    const timer = setTimeout(() => {
+      const loc = locationRef.current;
+      const d: Destination = {
+        screen: "atlas",
+        id: loc.id,
+        address: loc.address,
+      };
+      if (linkTo(d) === location.hash)
+        history.replaceState(
+          { terra: { destination: d, location: loc } },
+          "",
+          location.hash,
+        );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [screen, db, address, selected, markerLabel, view]);
   // Keep the destination in view while travelling across the antimeridian.
   const flight = useRef(0);
   const noMotion = useRef(false);
@@ -276,56 +315,118 @@ function App() {
     cancelAnimationFrame(flight.current);
     setView(target);
   }
-  const flyTo = React.useCallback((point: Pair, zoom: number, offset = 0) => {
-    cancelAnimationFrame(flight.current);
-    const start = locationRef.current.view;
-    const end = {
-      ...start,
-      lon: point[0],
-      lat: Math.max(-78, Math.min(78, point[1] + offset)),
-      zoom,
-    };
-    if (noMotion.current) {
-      setView(end);
-      return;
-    }
-    const delta = ((end.lon - start.lon + 540) % 360) - 180,
-      begin = performance.now();
-    let previousFrame = -Infinity;
-    const animate = (t: number) => {
-      const span = Math.min(1, (t - begin) / (start.globe ? 550 : 420)),
-        p = 1 - (1 - span) ** 3;
-      if (start.globe && t - previousFrame < 32 && span < 1) {
-        flight.current = requestAnimationFrame(animate);
+  const flyTo = React.useCallback(
+    (point: Pair, zoom: number, offset = 0, globe?: boolean) => {
+      cancelAnimationFrame(flight.current);
+      const start = locationRef.current.view;
+      const end = {
+        ...start,
+        globe: globe ?? start.globe,
+        lon: point[0],
+        lat: Math.max(-89, Math.min(89, point[1] + offset)),
+        zoom,
+      };
+      if (noMotion.current) {
+        setView(end);
         return;
       }
-      previousFrame = t;
-      setView(
-        span === 1
-          ? end
-          : {
-              ...start,
-              lon: ((start.lon + p * delta + 540) % 360) - 180,
-              lat: start.lat + (end.lat - start.lat) * p,
-              zoom: start.zoom + (end.zoom - start.zoom) * p,
-            },
-      );
-      if (span < 1) flight.current = requestAnimationFrame(animate);
-    };
-    flight.current = requestAnimationFrame(animate);
-  }, []);
+      const delta = ((end.lon - start.lon + 540) % 360) - 180;
+      const descending = start.globe && !end.globe;
+      const ascending = !start.globe && end.globe;
+      const duration = descending || ascending ? 760 : 440;
+      const begin = performance.now();
+      let previousFrame = -Infinity;
+      const ease = (n: number) => n * n * (3 - 2 * n);
+      const zoomBetween = (a: number, b: number, n: number) =>
+        a * Math.pow(b / a, n);
+      const animate = (t: number) => {
+        const span = Math.min(1, (t - begin) / duration);
+        if (span === 1) {
+          setView(end);
+          return;
+        }
+        const p = ease(span);
+        let globe = end.globe,
+          zoom = zoomBetween(start.zoom, end.zoom, p),
+          travel = p;
+        if (descending) {
+          // Rotate and approach the selected land on the sphere, then resolve the regional relief.
+          globe = span < 0.58;
+          travel = ease(Math.min(1, span / 0.68));
+          zoom = globe
+            ? zoomBetween(start.zoom, 2.35, ease(span / 0.58))
+            : zoomBetween(
+                Math.min(end.zoom, 2.5),
+                end.zoom,
+                ease((span - 0.58) / 0.42),
+              );
+        } else if (ascending) {
+          globe = span >= 0.35;
+          travel = ease(Math.max(0, (span - 0.25) / 0.75));
+          zoom = globe
+            ? zoomBetween(2.35, end.zoom, ease((span - 0.35) / 0.65))
+            : zoomBetween(
+                start.zoom,
+                Math.min(start.zoom, 2.5),
+                ease(span / 0.35),
+              );
+        }
+        if (!globe || t - previousFrame >= 32) {
+          previousFrame = t;
+          setView({
+            globe,
+            zoom,
+            lon: ((start.lon + travel * delta + 540) % 360) - 180,
+            lat: start.lat + (end.lat - start.lat) * travel,
+          });
+        }
+        flight.current = requestAnimationFrame(animate);
+      };
+      flight.current = requestAnimationFrame(animate);
+    },
+    [],
+  );
   useEffect(() => () => cancelAnimationFrame(flight.current), []);
   useEffect(() => {
-    if (!db || (!profile.visits.length && !remembered) || mapRound) return;
-    const timer = setTimeout(() => rememberAtlas(locationRef.current), 500);
-    return () => clearTimeout(timer);
-  }, [db, selected, view, markerLabel, profile.visits, mapRound]);
+    if (!c || screen !== "atlas" || address.level === "world") return;
+    const turn = () => frameAtlas(address, c, marker, true);
+    window.addEventListener("orientationchange", turn);
+    return () => window.removeEventListener("orientationchange", turn);
+  }, [screen, address, c, marker]);
+  function frameAtlas(
+    where: AtlasAddress,
+    country: Country,
+    point?: Pair,
+    immediate = false,
+  ) {
+    cancelAnimationFrame(flight.current);
+    // Measure after the layout has reserved space for the region or country desk.
+    flight.current = requestAnimationFrame(() => {
+      const w = mapFrame.current?.clientWidth || innerWidth,
+        h = mapFrame.current?.clientHeight || innerHeight;
+      let target =
+        where.level === "world"
+          ? arrivalGlobe
+          : where.level === "region"
+            ? regionalView(where.region, w, h)
+            : countryView(country, w, h);
+      if (point)
+        target = {
+          ...target,
+          lon: point[0],
+          lat: point[1],
+          zoom: Math.min(100, Math.max(12, target.zoom * 1.35)),
+        };
+      if (immediate) setCamera(target);
+      else flyTo([target.lon, target.lat], target.zoom, 0, target.globe);
+    });
+  }
   const focusTrip = React.useCallback(
     (x: Country, point: Pair, label: string) => {
       select(x.id);
+      setAddress({ level: "country" });
       setMarker(point);
       setMarkerLabel(label);
-      showPeek(false);
       flyTo(point, 2.75, innerWidth < 661 ? -10 : 0);
       setProfile((p) =>
         p.visits.includes(x.id) ? p : { ...p, visits: [...p.visits, x.id] },
@@ -369,6 +470,7 @@ function App() {
   );
   function restoreMap(loc: AtlasLocation) {
     select(loc.id);
+    setAddress(loc.address || { level: "country" });
     setMarker(loc.point);
     setMarkerLabel(loc.label || "");
     setCamera(loc.view);
@@ -390,6 +492,7 @@ function App() {
     setQuiz([]);
     bump((n) => n + 1);
     if (entry.location) restoreMap(entry.location);
+    else if (d.address) setAddress(d.address);
   }
   useEffect(() => {
     const back = () => {
@@ -397,9 +500,27 @@ function App() {
       previousMap.current = null;
       if (entry?.destination) {
         applyEntry(entry);
+        if (entry.destination.screen === "atlas" && !entry.location) {
+          const target = registry.current?.countries.find(
+            (c) => c.id === entry.destination.id,
+          );
+          if (target) {
+            const place = entry.destination.address || {
+              level: "country" as const,
+            };
+            setMarker(undefined);
+            setMarkerLabel("");
+            toggleWater(place.level === "country");
+            frameAtlas(place, target);
+          }
+        }
       } else {
         const d = decodeLink(location.hash);
         applyEntry({ destination: d });
+        const place = d.address || { level: "country" as const };
+        setAddress(place);
+        const target = registry.current?.countries.find((c) => c.id === d.id);
+        if (target) frameAtlas(place, target, undefined, true);
       }
     };
     window.addEventListener("popstate", back);
@@ -411,7 +532,6 @@ function App() {
       loc = previousMap.current;
       previousMap.current = null;
       restoreMap(loc);
-      showPeek(true);
     }
     const next: Destination = {
       ...destination,
@@ -421,8 +541,11 @@ function App() {
       ...(s === "history" ? { historyCountry: c?.iso2 || c?.id || hist } : {}),
       ...changes,
     };
+    if (changes.id && changes.id !== selected)
+      next.address = { level: "country" };
     const entry: NavEntry = {
       destination: next,
+      location: { ...loc, id: next.id, address: next.address },
       back:
         screen !== "atlas" && s !== "atlas" && screen !== s
           ? pageLabel(destination, c?.name || selected)
@@ -439,7 +562,14 @@ function App() {
     applyEntry(entry);
   }
   function close() {
-    open("atlas");
+    if (
+      c &&
+      (screen === "expedition" ||
+        screen === "trips" ||
+        (screen !== "atlas" && address.level === "country" && !marker))
+    ) {
+      travelAtlas({ level: "country" }, c);
+    } else open("atlas");
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -453,7 +583,8 @@ function App() {
         else if (screen !== "atlas") {
           if (backTo) history.back();
           else close();
-        } else showPeek(false);
+        } else if (c && address.level === "country") visitRegion(regionOf(c));
+        else if (c && address.level === "region") travelAtlas(wholeEarth, c);
       }
       if (
         e.key === "/" &&
@@ -484,52 +615,81 @@ function App() {
     }
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [screen, layers, searchOpen, modal, backTo, menuOpen, controlsOpen]);
-  function visit(x: Country, focus = false, pt?: Pair, label?: string) {
-    if (screen !== "atlas") open("atlas", { id: x.id });
-    else if (location.hash)
+  }, [
+    screen,
+    layers,
+    searchOpen,
+    modal,
+    backTo,
+    menuOpen,
+    controlsOpen,
+    address,
+    c,
+    view,
+  ]);
+  function travelAtlas(
+    where: AtlasAddress,
+    x: Country,
+    pt?: Pair,
+    label?: string,
+  ) {
+    const next: Destination = { screen: "atlas", id: x.id, address: where };
+
+    const old = linkTo(destination),
+      url = linkTo(next);
+    if (old !== url || screen !== "atlas") {
       history.replaceState(
-        { terra: { destination: { screen: "atlas", id: x.id } } },
+        {
+          terra: {
+            destination,
+            location: previousMap.current || locationRef.current,
+            back: backTo,
+          },
+        },
         "",
-        linkTo({ screen: "atlas", id: x.id }),
+        old,
       );
-    playExpeditionCue("select", profile.settings.sound);
-    setControlsOpen(false);
-    setMenuOpen(false);
-    setMarkerLabel(label || "");
-    select(x.id);
-    showPeek(true);
+      history.pushState({ terra: { destination: next } }, "", url);
+    } else history.replaceState({ terra: { destination: next } }, "", url);
+    previousMap.current = null;
+    applyEntry({ destination: next });
+    setAddress(where);
     setMarker(pt);
-    searching(false);
-    query("");
-    setScreen("atlas");
-    setProfile((p) =>
-      p.visits.includes(x.id) ? p : { ...p, visits: [...p.visits, x.id] },
+    setMarkerLabel(label || "");
+    setLayer("Physical");
+    toggleWater(where.level === "country");
+    playExpeditionCue(
+      where.level === "world" ? "select" : "travel",
+      profile.settings.sound,
     );
-    if (focus) {
-      const zoom =
-        pt && label && label !== x.name
-          ? 4.1
-          : Math.max(
-              1.8,
-              Math.min(
-                6.5,
-                3.8 - Math.log10(Math.max(1, (x.areaKm2 || 300000) / 30000)),
-              ),
-            );
-      flyTo(pt || x.center, zoom);
-    }
+    frameAtlas(where, x, pt);
+    if (where.level === "country")
+      setProfile((p) =>
+        p.visits.includes(x.id) ? p : { ...p, visits: [...p.visits, x.id] },
+      );
+  }
+  function visit(x: Country, pt?: Pair, label?: string) {
+    const isPin = !!label && label !== x.name;
+    travelAtlas(
+      { level: "country" },
+      x,
+      isPin ? pt : undefined,
+      isPin ? label : undefined,
+    );
+  }
+  function visitRegion(region: string) {
+    const anchor = countries.find((x) => regionOf(x) === region);
+    if (anchor) travelAtlas({ level: "region", region }, anchor);
   }
   function enterCountry(x: Country, travel = false) {
     playExpeditionCue(travel ? "travel" : "select", profile.settings.sound);
-    open("expedition", { id: x.id });
+    open("expedition", { id: x.id, address: { level: "country" } });
     setMarker(undefined);
     setMarkerLabel("");
-    showPeek(true);
     setProfile((p) =>
       p.visits.includes(x.id) ? p : { ...p, visits: [...p.visits, x.id] },
     );
-    flyTo(x.center, view.globe ? 1.12 : 1.8);
+    frameAtlas({ level: "country" }, x);
   }
   function awardStamp(id: string) {
     setProfile((p) =>
@@ -583,7 +743,6 @@ function App() {
     if (mode === "map") {
       previousMap.current = locationRef.current;
       setCamera(homeView);
-      showPeek(false);
     }
     bump((n) => n + 1);
   }
@@ -726,29 +885,19 @@ function App() {
         {loadError && <button onClick={() => location.reload()}>Retry</button>}
       </main>
     );
-  const plate = plates[c.iso2];
-
-  const changeFeatured = (dir: number) => {
-    const n =
-      (featured.indexOf(c.id) + dir + featured.length) % featured.length;
-    const item = countries.find((x) => x.id === featured[n]);
-    if (item) {
-      visit(item);
-      if (innerWidth < 661 || view.zoom > 1.3 || view.globe)
-        flyTo(item.center, view.zoom);
-    }
-  };
   return (
     <div
       className={
         "app expedition-app screen-" +
         screen +
+        " scope-" +
+        address.level +
         (profile.settings.contrast ? " contrast" : "") +
         (profile.settings.large ? " large" : "") +
         (profile.settings.motion ? " reduced" : "")
       }
     >
-      {splash && !profile.settings.motion && (
+      {showIdent && (
         <div className="ident" aria-hidden="true">
           <img src="./compass.svg" alt="" />
           <span>Jalapeño Seed Productions</span>
@@ -758,7 +907,7 @@ function App() {
       <header className="gamehud">
         <button
           className="gamebrand"
-          onClick={close}
+          onClick={() => travelAtlas(wholeEarth, c)}
           aria-label="Terra Cognita home"
         >
           <img src="./compass.svg" alt="" />
@@ -766,35 +915,133 @@ function App() {
             Terra <b>Cognita</b>
           </span>
         </button>
-        <div className="hudactions">
-          <button
-            className="passport-key"
-            aria-label="Field journal"
-            title="Open your passport"
-            onClick={() => open("journal")}
-          >
-            <Stamp size={17} />
-            <span>Passport</span>
-            <b
-              key={profile.stamps.length}
-              className={profile.stamps.length ? "new-count" : ""}
+        {screen === "atlas" && (
+          <div className="searchbox">
+            <div className="searchinput">
+              <Search size={17} />
+              <input
+                aria-label="Search countries and cities"
+                placeholder="Find a country or city"
+                value={search}
+                ref={searchField}
+                aria-controls={searchOpen ? "atlas-search-results" : undefined}
+                aria-activedescendant={
+                  searchOpen && searchResults[activeResult]
+                    ? "atlas-result-" + activeResult
+                    : undefined
+                }
+                onFocus={() => {
+                  highlightResult(0);
+                  searching(true);
+                  setMenuOpen(false);
+                  setControlsOpen(false);
+                }}
+                onChange={(e) => {
+                  query(e.target.value);
+                  highlightResult(0);
+                  searching(true);
+                }}
+                onKeyDown={(e) => {
+                  if (
+                    (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+                    searchResults.length
+                  ) {
+                    e.preventDefault();
+                    highlightResult(
+                      (i) =>
+                        (i +
+                          (e.key === "ArrowDown" ? 1 : -1) +
+                          searchResults.length) %
+                        searchResults.length,
+                    );
+                    return;
+                  }
+                  if (e.key === "Enter" && searchResults.length) {
+                    e.preventDefault();
+                    const r = searchResults[activeResult] || searchResults[0];
+                    visit(r.c, r.pt, r.label);
+                    searchField.current?.blur();
+                  }
+                }}
+              />
+              {searchOpen ? (
+                <button
+                  className="icon"
+                  aria-label="Close search"
+                  onClick={() => {
+                    searching(false);
+                    query("");
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              ) : (
+                <kbd>/</kbd>
+              )}
+            </div>
+            {searchOpen && (
+              <div className="results" id="atlas-search-results">
+                <small>{search ? "Places" : "Try a destination"}</small>
+                {searchResults.map((r, i) => (
+                  <button
+                    key={i}
+                    id={"atlas-result-" + i}
+                    className={i === activeResult ? "search-active" : ""}
+                    onMouseEnter={() => highlightResult(i)}
+                    onClick={() => visit(r.c, r.pt, r.label)}
+                  >
+                    <MapPin size={15} />
+                    <b>{r.label}</b>
+                    <small>{r.detail}</small>
+                  </button>
+                ))}
+                {!searchResults.length && (
+                  <p>No matching place in this edition.</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {!simOpen && (
+          <div className="hudactions">
+            <button
+              className="sim-key"
+              title="Simulations"
+              aria-label="Simulations"
+              onClick={() => open("simulations")}
             >
-              {profile.stamps.length}
-            </b>
-          </button>
-          <button
-            className="menu-key"
-            aria-label={menuOpen ? "Close game menu" : "Open game menu"}
-            aria-expanded={menuOpen}
-            onClick={() => {
-              setMenuOpen(!menuOpen);
-              setControlsOpen(false);
-              searching(false);
-            }}
-          >
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
-        </div>
+              <Gamepad2 size={17} />
+              <span>Simulations</span>
+            </button>
+            <button
+              className="passport-key"
+              aria-label="Field journal"
+              title="Open your passport"
+              onClick={() => open("journal")}
+            >
+              <Stamp size={17} />
+              <span>Passport</span>
+              <b
+                key={profile.stamps.length}
+                className={profile.stamps.length ? "new-count" : ""}
+              >
+                {profile.stamps.length}
+              </b>
+            </button>
+            <button
+              className="menu-key"
+              aria-label={menuOpen ? "Close game menu" : "Open game menu"}
+              aria-expanded={menuOpen}
+              onClick={() => {
+                setMenuOpen(!menuOpen);
+                setControlsOpen(false);
+                searching(false);
+              }}
+            >
+              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
+        )}
         {menuOpen && (
           <>
             <button
@@ -805,7 +1052,12 @@ function App() {
             />
             <nav className="game-menu" aria-label="Game menu">
               {nav.map(({ screen: mode, icon: Icon, label }) => (
-                <button key={mode} onClick={() => open(mode)}>
+                <button
+                  key={mode}
+                  onClick={() =>
+                    mode === "atlas" ? travelAtlas(wholeEarth, c) : open(mode)
+                  }
+                >
                   <Icon size={18} />
                   {label}
                   <ChevronRight size={15} />
@@ -831,134 +1083,58 @@ function App() {
         )}
       </header>
       <main className="mapstage">
-        <Atlas
-          water={water}
-          countries={countries}
-          view={view}
-          setView={setCamera}
-          selected={selected}
-          mastered={mastered}
-          destinations={waypoints}
-          stamped={stampedPlaces}
-          reducedMotion={noMotion.current}
-          hiddenLabels={!!mapRound}
-          colorblind={profile.settings.colorblind}
-          layer={layer}
-          marker={marker}
-          markerLabel={markerLabel}
-          onCity={
-            tripOpen || mapRound || runOpen || modal
-              ? undefined
-              : (x, city) => visit(x, true, city.center, city.name)
-          }
-          onSelect={(id) => {
-            const x = countries.find((c) => c.id === id);
-            if (x) {
-              if (mapRound) respond(x.name);
-              else if (screen === "atlas") enterCountry(x);
+        <div className="atlas-frame" ref={mapFrame}>
+          <Atlas
+            water={water}
+            countries={countries}
+            view={view}
+            setView={setCamera}
+            selected={
+              screen === "atlas" && address.level !== "country" ? "" : selected
             }
-          }}
-        />
+            scope={screen === "atlas" ? address : undefined}
+            mastered={mastered}
+            reducedMotion={noMotion.current}
+            hiddenLabels={!!mapRound}
+            colorblind={profile.settings.colorblind}
+            layer={layer}
+            marker={marker}
+            markerLabel={markerLabel}
+            onCity={
+              tripOpen ||
+              mapRound ||
+              runOpen ||
+              modal ||
+              address.level !== "country"
+                ? undefined
+                : (x, city) => visit(x, city.center, city.name)
+            }
+            onSelect={(id) => {
+              const x = countries.find((c) => c.id === id);
+              if (x) {
+                if (mapRound) respond(x.name);
+                else if (screen === "atlas") {
+                  if (
+                    address.level === "world" ||
+                    (address.level === "region" &&
+                      regionOf(x) !== address.region)
+                  )
+                    visitRegion(regionOf(x));
+                  else visit(x);
+                }
+              }
+            }}
+          />
+        </div>
         <div className="vignette" />
         <div className="grain" />
         {screen === "atlas" && (
-          <>
-            <div className="map-whisper">
-              <Navigation size={14} />
-              <span>
-                {profile.stamps.length
-                  ? "Pick your next country"
-                  : "Tap a country to play"}
-              </span>
-            </div>
-            <div className="searchbox">
-              <div className="searchinput">
-                <Search size={17} />
-                <input
-                  aria-label="Search countries and cities"
-                  placeholder="Find a country or city"
-                  value={search}
-                  ref={searchField}
-                  aria-controls={
-                    searchOpen ? "atlas-search-results" : undefined
-                  }
-                  aria-activedescendant={
-                    searchOpen && searchResults[activeResult]
-                      ? "atlas-result-" + activeResult
-                      : undefined
-                  }
-                  onFocus={() => {
-                    highlightResult(0);
-                    searching(true);
-                    setMenuOpen(false);
-                    setControlsOpen(false);
-                  }}
-                  onChange={(e) => {
-                    query(e.target.value);
-                    highlightResult(0);
-                    searching(true);
-                  }}
-                  onKeyDown={(e) => {
-                    if (
-                      (e.key === "ArrowDown" || e.key === "ArrowUp") &&
-                      searchResults.length
-                    ) {
-                      e.preventDefault();
-                      highlightResult(
-                        (i) =>
-                          (i +
-                            (e.key === "ArrowDown" ? 1 : -1) +
-                            searchResults.length) %
-                          searchResults.length,
-                      );
-                      return;
-                    }
-                    if (e.key === "Enter" && searchResults.length) {
-                      e.preventDefault();
-                      const r = searchResults[activeResult] || searchResults[0];
-                      visit(r.c, true, r.pt, r.label);
-                      searchField.current?.blur();
-                    }
-                  }}
-                />
-                {searchOpen ? (
-                  <button
-                    className="icon"
-                    aria-label="Close search"
-                    onClick={() => {
-                      searching(false);
-                      query("");
-                    }}
-                  >
-                    <X size={14} />
-                  </button>
-                ) : (
-                  <kbd>/</kbd>
-                )}
-              </div>
-              {searchOpen && (
-                <div className="results" id="atlas-search-results">
-                  <small>{search ? "Places" : "Try a destination"}</small>
-                  {searchResults.map((r, i) => (
-                    <button
-                      key={i}
-                      id={"atlas-result-" + i}
-                      className={i === activeResult ? "search-active" : ""}
-                      onMouseEnter={() => highlightResult(i)}
-                      onClick={() => visit(r.c, true, r.pt, r.label)}
-                    >
-                      <MapPin size={15} />
-                      <b>{r.label}</b>
-                      <small>{r.detail}</small>
-                    </button>
-                  ))}
-                  {!searchResults.length && (
-                    <p>No matching place in this edition.</p>
-                  )}
-                </div>
-              )}
-            </div>
-          </>
+          <AtlasTrail
+            address={address}
+            country={c}
+            onWorld={() => travelAtlas(wholeEarth, c)}
+            onRegion={visitRegion}
+          />
         )}
         {(screen === "atlas" || mapRound) && (
           <div className="atlas-tools">
@@ -994,7 +1170,7 @@ function App() {
                     onClick={() =>
                       setCamera({
                         ...view,
-                        zoom: Math.min(8, view.zoom * 1.35),
+                        zoom: Math.min(maxZoom(view.globe), view.zoom * 1.35),
                       })
                     }
                   >
@@ -1003,7 +1179,8 @@ function App() {
                   <button
                     aria-label="Reset map view"
                     onClick={() => {
-                      setCamera(homeView);
+                      if (screen === "atlas") frameAtlas(address, c);
+                      else setCamera(homeView);
                       setMarker(undefined);
                       setMarkerLabel("");
                       setControlsOpen(false);
@@ -1024,7 +1201,13 @@ function App() {
                       </button>
                       <button
                         aria-pressed={view.globe}
-                        onClick={() => setCamera({ ...view, globe: true })}
+                        onClick={() =>
+                          setCamera({
+                            ...view,
+                            zoom: Math.min(3, view.zoom),
+                            globe: true,
+                          })
+                        }
                       >
                         <Globe2 size={15} />
                         Globe
@@ -1071,91 +1254,26 @@ function App() {
             )}
           </div>
         )}
-        {screen === "atlas" && peek && (
-          <section className="departure peek" aria-label="Selected country">
-            <div
-              className={"dest-art" + (plate ? "" : " outline-art")}
-              key={c.id}
-            >
-              {plate ? (
-                <img src={"./plates/" + c.iso2 + ".webp"} alt={plate.title} />
-              ) : (
-                <AtlasEmblem country={c} />
-              )}
-              <span className="dest-loc">
-                <MapPin size={12} />
-                {markerLabel && markerLabel !== c.name
-                  ? markerLabel
-                  : c.subregion || c.region}
-              </span>
-              {plate && (
-                <a
-                  className="art-credit"
-                  href={plate.source}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={
-                    "Artwork credit: " + plate.artist + " · " + plate.license
-                  }
-                  title={plate.artist + " · " + plate.license}
-                >
-                  ⓘ
-                </a>
-              )}
-              <button
-                className="dest-min"
-                aria-label="Minimize country card"
-                onClick={() => showPeek(false)}
-              >
-                <X size={16} />
-              </button>
-              <div
-                className={
-                  "countryrow dest-name" +
-                  (c.name.length > 24 ? " extended-name" : "")
-                }
-              >
-                <CountryFlag country={c} />
-                <h2>{c.name}</h2>
-                {stampedPlaces.has(c.id) && (
-                  <Stamp size={19} aria-label="Stamp earned" />
-                )}
-              </div>
-            </div>
-            <div className="departure-actions">
-              <button
-                className="depart-play"
-                onClick={() => enterCountry(c)}
-                aria-label={"Play " + c.name}
-              >
-                {c.name.length > 18 ? "Start run" : "Play " + c.name}
-                <ArrowRight size={19} />
-              </button>
-              <button
-                className="depart-dossier"
-                aria-label="Open field guide"
-                title={"Open " + c.name + " dossier"}
-                onClick={fieldGuide}
-              >
-                <BookOpen size={17} />
-                <span>Dossier</span>
-              </button>
-              <button
-                className="depart-next"
-                aria-label="Next featured country"
-                title="Try another country"
-                onClick={() => changeFeatured(1)}
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </section>
-        )}
-        {screen === "atlas" && !peek && (
-          <button className="reopen" onClick={() => showPeek(true)}>
-            <MapPin size={15} />
-            {c.name}
-          </button>
+        {screen === "atlas" && (
+          <ExploreDesk
+            address={address}
+            country={c}
+            countries={countries}
+            marker={markerLabel}
+            onRegion={visitRegion}
+            onCountry={visit}
+            onCity={(city) => visit(c, city.center, city.name)}
+            onGuide={fieldGuide}
+            onHistory={() =>
+              open("history", { historyCountry: c.iso2 || c.id })
+            }
+            onGeography={() => open("practice")}
+            onPhrase={(code) =>
+              open("languages", { lang: code, context: c.name })
+            }
+            onRun={() => enterCountry(c)}
+            onSite={(point, name) => visit(c, point, name)}
+          />
         )}
         {runOpen && (
           <section
@@ -1198,7 +1316,6 @@ function App() {
               aria-label="Return to atlas"
               onClick={() => {
                 close();
-                showPeek(true);
               }}
             >
               <X size={18} />
@@ -1230,14 +1347,15 @@ function App() {
           <span className="coords">
             {pos(view.lat, "N", "S")}　{pos(view.lon, "E", "W")}
           </span>
-          <span>Natural Earth</span>
+          <span>
+            {screen === "atlas" &&
+            address.level === "world" &&
+            view.globe &&
+            layer === "Physical"
+              ? "NASA Earth Observatory"
+              : "Natural Earth"}
+          </span>
         </div>
-        {screen === "atlas" && (
-          <button className="trip-shortcut" onClick={() => open("trips")}>
-            <Route size={16} />
-            Field trips
-          </button>
-        )}
       </main>
       {modal && (
         <div
@@ -1263,6 +1381,7 @@ function App() {
                 settings: "Settings",
                 challenges: "Daily challenge",
                 campaigns: "Strategy and simulation",
+                simulations: "Simulations arcade",
                 atlas: "World atlas",
                 expedition: "Country expedition",
               }[screen]
@@ -1274,7 +1393,13 @@ function App() {
               aria-label="Return to atlas"
               onClick={close}
             >
-              <X size={18} />
+              {simOpen ? (
+                <>
+                  <Globe2 size={15} /> Back to atlas
+                </>
+              ) : (
+                <X size={18} />
+              )}
             </button>
             {backTo && (
               <button className="context-back" onClick={() => history.back()}>
@@ -1302,7 +1427,6 @@ function App() {
                   onLocate={(x, point, label) => {
                     visit(
                       x,
-                      true,
                       point,
                       label ||
                         x.cities.find(
@@ -1312,7 +1436,6 @@ function App() {
                               city.center[1] === point?.[1]),
                         )?.name,
                     );
-                    showPeek(true);
                   }}
                 />
               </Suspense>
@@ -1351,17 +1474,19 @@ function App() {
                   qbody
                 ) : (
                   <>
-                    <button
-                      className="local-study"
-                      onClick={() => open("practice")}
-                    >
-                      <CountryFlag country={c} />
-                      <span>
-                        <small>Selected on your atlas</small>
-                        <b>Learn {c.name}</b>
-                      </span>
-                      <ArrowRight size={18} />
-                    </button>
+                    {address.level === "country" && (
+                      <button
+                        className="local-study"
+                        onClick={() => open("practice")}
+                      >
+                        <CountryFlag country={c} />
+                        <span>
+                          <small>Selected on your atlas</small>
+                          <b>Learn {c.name}</b>
+                        </span>
+                        <ArrowRight size={18} />
+                      </button>
+                    )}
                     <p className="lede">
                       Choose an exercise with up to five questions. Missed facts
                       return for review.
@@ -1456,8 +1581,7 @@ function App() {
                     onLocate={(e) => {
                       const x = countries.find((c) => c.iso2 === e.country);
                       if (x) {
-                        visit(x, true, [e.lon, e.lat], e.place);
-                        showPeek(false);
+                        visit(x, [e.lon, e.lat], e.place);
                       }
                     }}
                   />
@@ -1575,8 +1699,6 @@ function App() {
                     ["Best round", profile.best],
                     ["Study days", profile.days.length],
                     ["Current streak", studyStreak + " days"],
-                    ["Strategy victories", profile.strategyWins],
-                    ["Energy targets reached", profile.energyWins],
                     [
                       "Items due",
                       Object.values(profile.recall).filter(
@@ -1622,22 +1744,15 @@ function App() {
                   </span>
                   <Flag size={18} />
                 </button>
-                <button className="listbtn" onClick={() => open("campaigns")}>
-                  <span>
-                    <b>World systems lab</b>
-                    <small>Strategy and simulation scenarios.</small>
-                  </span>
-                  <Compass size={18} />
-                </button>
               </>
             )}
             {screen === "challenges" && (
               <>
                 <div className="eyebrow">
                   <Gamepad2 size={15} />
-                  Play
+                  Geography
                 </div>
-                <h2>The games room</h2>
+                <h2>Daily challenge</h2>
                 <section className="daygame">
                   <Flag size={26} />
                   <small>{new Date().toISOString().slice(0, 10)} · UTC</small>
@@ -1650,36 +1765,6 @@ function App() {
                     Begin daily challenge <ArrowRight size={15} />
                   </button>
                 </section>
-                <button
-                  className="listbtn"
-                  onClick={() => open("campaigns", { campaign: "Strategy" })}
-                >
-                  <Landmark />
-                  <span>
-                    <b>Dominion</b>
-                    <small>
-                      Build a European trade network in twelve turns against a
-                      rival.
-                    </small>
-                  </span>
-                  <ChevronRight size={16} />
-                </button>
-                <button
-                  className="listbtn"
-                  onClick={() =>
-                    open("campaigns", { campaign: "Renewable adoption" })
-                  }
-                >
-                  <Leaf />
-                  <span>
-                    <b>Energy transition</b>
-                    <small>
-                      Decide which countries get grants before the 24-month
-                      deadline.
-                    </small>
-                  </span>
-                  <ChevronRight size={16} />
-                </button>
                 <button className="listbtn" onClick={() => open("trips")}>
                   <Route />
                   <span>
@@ -1692,6 +1777,51 @@ function App() {
                 </button>
               </>
             )}
+            {screen === "simulations" && (
+              <>
+                <div className="eyebrow">
+                  <Gamepad2 size={16} />
+                  Terra Cognita Arcade
+                </div>
+                <h2>Simulations</h2>
+                <div className="scenario-library">
+                  <button
+                    className="listbtn"
+                    onClick={() => open("campaigns", { campaign: "Strategy" })}
+                  >
+                    <Landmark />
+                    <span>
+                      <b>Dominion</b>
+                      <small>
+                        Build a European trade network in twelve turns against a
+                        rival.
+                      </small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                  <button
+                    className="listbtn"
+                    onClick={() =>
+                      open("campaigns", { campaign: "Renewable adoption" })
+                    }
+                  >
+                    <Leaf />
+                    <span>
+                      <b>Energy transition</b>
+                      <small>
+                        Decide which countries get grants before the 24-month
+                        deadline.
+                      </small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+                <div className="sim-record">
+                  Trading victories · {simulationRecord.strategyWins}　 Energy
+                  targets · {simulationRecord.energyWins}
+                </div>
+              </>
+            )}
             {screen === "campaigns" && (
               <Suspense fallback={<p>Opening scenarios…</p>}>
                 <Campaigns
@@ -1699,7 +1829,7 @@ function App() {
                   initialMode={campaign}
                   finish={(mode, win) => {
                     if (win)
-                      setProfile((p) =>
+                      setSimulationRecord((p) =>
                         mode === "Strategy"
                           ? { ...p, strategyWins: p.strategyWins + 1 }
                           : { ...p, energyWins: p.energyWins + 1 },
@@ -1743,15 +1873,21 @@ function App() {
                   className="secondary"
                   onClick={() => {
                     close();
-                    splashSet(true);
-                    setTimeout(() => splashSet(false), 2200);
+                    replayIdent(true);
+                    setTimeout(() => replayIdent(false), 2200);
                   }}
                 >
                   Replay studio ident
                 </button>
                 <details>
                   <summary>Atlas credits and licensing</summary>
-                  <p>Jalapeño Seed Productions · Passport edition</p>
+                  <p>Jalapeño Seed Productions · Living atlas</p>
+                  <p>
+                    {sourceLink(
+                      "./licenses/earth-surfaces.md",
+                      "Earth imagery, relief and credits",
+                    )}
+                  </p>
                   {Object.values(db.sources).map((s) => (
                     <p key={s.title}>
                       {sourceLink(s.url, s.title)} · {s.license}

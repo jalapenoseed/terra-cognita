@@ -28,6 +28,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 page.setDefaultTimeout(15000);
 try {
   await page.goto(process.env.TRIPS_TEST_URL || server.url);
+  await page.getByRole("button", {name:"Open game menu"}).click();
   await page
     .getByRole("button", { name: "Field trips", exact: true })
     .first()

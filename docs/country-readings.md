@@ -16,6 +16,12 @@ The imported atlas revision contains 264 mapped places. The geographic unit clas
 
 There are 3,363 labeled readings. The country-class entries range from 202 to 950 words per country, with a median of 518. A place with territorial complexity can have a history or a geographic note without having an independent government or economy.
 
+## Map-linked discovery readings
+
+Forty dossiers also open with an illustrated or text discovery card about a particular place. Each card has an approximate map pin, a source link and a three-choice question. The same question appears in that country's passport run. These cards live in `content/discoveries.json`, separately from the archived regional reading packs.
+
+The December expansion adds sixteen place readings. They include the Nam Khan and Mekong at Luang Prabang, the high ground beneath Djenné’s houses, Potosí’s water-powered silver mills and the artificial islets of Nan Madol. Each new card draws on the corresponding UNESCO World Heritage Centre property record. Pin locations follow the Centre’s published coordinates, rounded to four decimal places. For Djenné, the pin identifies the historic town component. The readings are original, source-checked summaries pending independent review. [World Heritage geographic data](https://whc.unesco.org/en/list/xml/)
+
 ## Editions and territorial scope
 
 | Approach | Places | How the source is applied |

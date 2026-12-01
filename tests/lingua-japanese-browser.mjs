@@ -60,8 +60,11 @@ try {
   await page.reload();
   await page.locator(".ident").waitFor({state:"detached"});
 
+  await button("Browse regions").tap();
+  await button("Eastern Asia").tap();
+  await button("Japan").tap();
   await page
-    .locator(".peek")
+    .locator(".country-panel")
     .getByRole("heading", { name: "Japan", exact: true })
     .waitFor();
   await button("Open field guide").tap();

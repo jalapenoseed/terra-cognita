@@ -4,15 +4,17 @@ An interactive field atlas by Jalapeño Seed Productions. Find a place, open its
 
 **[Play the atlas](https://jalapenoseed.github.io/terra-cognita/) · [Jalapeño Seed Arcade](https://jalapenoseed.github.io/jalapeno-arcade/)**
 
-Drag or pinch the map. Select a country or search for a city. Use the layer menu for waterways and political or mastery views. Open the field journal for your progress and the World Systems Lab. Answers earn XP when due. Demonstrating recall on a later day earns retention.
+Spin Earth and tap a place to fly into its region. Choose a country from the relief map or its directory. Country views show physical terrain, mapped settlements and local learning activities. The regional breadcrumb and **World** let you retrace the journey. Search jumps directly to a country or city.
 
-## Passport edition · 0.3.0
+## Country exploration
 
-Tap a country on the globe or choose a destination from search. Each country has a three-stop passport run. Identify a flag or geographical fact, try a local phrase where a course is available, then answer a discovery question. Recall two of three without hints to earn the country stamp. The result offers a nearby country, a retry and a way back to the map. Stamps and long-term retention are tracked separately.
+Each country has a dossier, geography practice and historical readings where available. Language opens a local phrase course when one is available, or shows the languages listed for the country. The three-stop passport run combines recall with a discovery question. Two unaided correct answers earn a stamp.
+
+**Simulations** is a separate arcade for Dominion and Energy transition. Its records are kept apart from the learning passport.
 
 - [Play Japan](https://jalapenoseed.github.io/terra-cognita/#expedition/JPN), [play Kenya](https://jalapenoseed.github.io/terra-cognita/#expedition/KEN), or [play South Korea](https://jalapenoseed.github.io/terra-cognita/#expedition/KOR).
-- Search for a country or city to preview its postcard. Dossier opens the illustrated country guide. The passport in the upper corner holds earned stamps. The menu opens languages, geography, history, games, trips and settings.
-- All 264 map entries retain their sourced guides. The collection includes 24 individually authored discovery cards and 22 art or photographic plates. See [coverage and provenance](docs/country-readings.md).
+- [Explore Eastern Asia](https://jalapenoseed.github.io/terra-cognita/#region/eastern-asia), [land in Japan](https://jalapenoseed.github.io/terra-cognita/#atlas/JPN), or [open Simulations](https://jalapenoseed.github.io/terra-cognita/#simulations).
+- All 264 map entries retain their sourced guides. The collection includes 40 individually authored discovery cards and 22 art or photographic plates. See [coverage and provenance](docs/country-readings.md).
 - Spanish, French, German, Italian, Portuguese, Japanese, Swahili and Korean each cover all 50 travel concepts. Korean and Japanese support native script and romanization. Native-speaker review is pending.
 - The PWA stores learning, stamps and unfinished runs in this browser. Music, effects, motion and text size are configurable. No paid map or voice service is required.
 

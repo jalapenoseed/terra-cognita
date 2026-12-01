@@ -8,6 +8,10 @@ import {
   type Layer,
   type Hydro,
 } from "./surfaces";
+import earthURL from "../../assets/earth-orbit.webp?url";
+import terrainURL from "../../assets/earth-terrain.webp?url";
+import { geoEquirectangular, geoPath, geoDistance } from "d3-geo";
+import { maxZoom, regionOf, type AtlasAddress } from "./exploration";
 import physicalURL from "../../assets/atlas-physical.webp?url";
 import pickingURL from "../../assets/atlas-picking.webp?url";
 import { globeCenter, globeRenderer, atmosphere, nightSky, rim } from "./globe";
@@ -20,6 +24,7 @@ import type { Country, Pair } from "../../apps/web/types";
 export type View = { lon: number; lat: number; zoom: number; globe: boolean };
 export const homeView: View = { lon: 11, lat: 14, zoom: 1, globe: false };
 type Props = {
+  scope?: AtlasAddress;
   water: boolean;
   countries: Country[];
   selected: string;
@@ -159,6 +164,35 @@ function loadHydro() {
       throw e;
     }));
 }
+let waterDrawing:
+  | Promise<{ path: Path2D; lake: boolean; name: string; label: Pair }[]>
+  | undefined;
+function drawableHydro() {
+  return (waterDrawing ??= loadHydro()
+    .then((hydro) => {
+      const shape = geoPath(
+        geoEquirectangular()
+          .translate([W / 2, H / 2])
+          .scale(W / (2 * Math.PI)),
+      );
+      return hydro.features.map((f) => {
+        const position = shape.centroid(f.geometry);
+        return {
+          path: new Path2D(shape(f.geometry) || ""),
+          lake: f.kind === "lake",
+          name: f.name,
+          label: [
+            (position[0] * 360) / W - 180,
+            90 - (position[1] * 180) / H,
+          ] as Pair,
+        };
+      });
+    })
+    .catch((e) => {
+      waterDrawing = undefined;
+      throw e;
+    }));
+}
 export function Atlas(props: Props) {
   const ref = useRef<HTMLCanvasElement>(null),
     live = useRef(props);
@@ -183,6 +217,8 @@ export function Atlas(props: Props) {
   const pulseKey = useRef("");
   const scene = useRef<{
     base: HTMLImageElement | HTMLCanvasElement;
+    terrain?: boolean;
+    waterPaths?: { path: Path2D; lake: boolean; name: string; label: Pair }[];
     pixels?: Uint8ClampedArray;
     globe?: { key: string; tex: HTMLCanvasElement };
   } | null>(null);
@@ -210,6 +246,18 @@ export function Atlas(props: Props) {
       picker.current = null;
     };
   }, [geometry]);
+  const earth =
+    !!props.scope &&
+    props.view.globe &&
+    props.layer === "Physical" &&
+    !props.colorblind &&
+    (!props.water || props.scope.level !== "world");
+  const detail =
+    !!props.scope &&
+    props.scope.level !== "world" &&
+    !props.view.globe &&
+    props.layer === "Physical" &&
+    !props.colorblind;
   const retentionKey =
     props.layer === "Mastery" ? [...props.mastered].sort().join(",") : "";
   useEffect(() => {
@@ -218,6 +266,20 @@ export function Atlas(props: Props) {
       props.layer === "Physical" && !props.water && !props.colorblind;
     async function construct() {
       let base: HTMLImageElement | HTMLCanvasElement | undefined;
+      if (earth || detail) {
+        try {
+          const image = await loadImage(earth ? earthURL : terrainURL);
+          const water =
+            detail && props.water ? await drawableHydro() : undefined;
+          if (active) {
+            scene.current = { base: image, terrain: detail, waterPaths: water };
+            schedule();
+          }
+          return;
+        } catch {
+          /* Use the bundled cartographic surface as a fallback. */
+        }
+      }
       if (standard) {
         try {
           base = await loadImage(physicalURL);
@@ -250,11 +312,20 @@ export function Atlas(props: Props) {
     return () => {
       active = false;
     };
-  }, [geometry, props.layer, retentionKey, props.colorblind, props.water]);
+  }, [
+    geometry,
+    props.layer,
+    retentionKey,
+    props.colorblind,
+    props.water,
+    earth,
+    detail,
+  ]);
   useEffect(() => {
     schedule();
   }, [
     props.view,
+    props.scope,
     props.selected,
     props.hiddenLabels,
     props.marker,
@@ -298,17 +369,51 @@ export function Atlas(props: Props) {
         x = w / 2 - (180 + v.lon) * s,
         y = h / 2 - (90 - v.lat) * s;
       for (let i = -1; i <= 1; i++) {
-        ctx.drawImage(sc.base, x + i * width, y, width, height);
+        const left = x + i * width;
+        if (left >= w || left + width <= 0) continue;
+        ctx.drawImage(sc.base, left, y, width, height);
+        if (sc.terrain) {
+          ctx.save();
+          ctx.translate(left, y);
+          ctx.scale(width / W, height / H);
+          ctx.lineJoin = "round";
+          ctx.lineWidth = W / width;
+          ctx.strokeStyle = "#4c504a8a";
+          ctx.stroke(geometry.full().land);
+          if (p.scope?.level === "region") {
+            const region = p.scope.region;
+            ctx.fillStyle = "#19324921";
+            ctx.strokeStyle = "#504b38";
+            p.countries.forEach((c, n) => {
+              const shape = geometry.path(n);
+              if (!shape) return;
+              if (regionOf(c) === region) ctx.stroke(shape);
+              else ctx.fill(shape);
+            });
+          }
+          if (sc.waterPaths) {
+            ctx.strokeStyle = "#498299";
+            ctx.fillStyle = "#81adbd";
+            ctx.lineWidth = (0.95 * W) / width;
+            for (const f of sc.waterPaths) {
+              if (f.lake) ctx.fill(f.path);
+              else ctx.stroke(f.path);
+            }
+          }
+          ctx.restore();
+        }
         const ix = p.countries.findIndex((c) => c.id === p.selected),
           path = geometry.path(ix);
         if (path && !p.hiddenLabels) {
           ctx.save();
           ctx.translate(x + i * width, y);
           ctx.scale(width / W, height / H);
-          ctx.strokeStyle = "#ddab55";
+          ctx.strokeStyle = sc.terrain ? "#904b24" : "#ddab55";
           ctx.lineWidth = (2.2 * W) / width;
           ctx.stroke(path);
-          ctx.fillStyle = "rgba(224,177,82,.22)";
+          ctx.fillStyle = sc.terrain
+            ? "rgba(255,209,111,.08)"
+            : "rgba(224,177,82,.22)";
           ctx.fill(path);
           ctx.restore();
         }
@@ -333,7 +438,7 @@ export function Atlas(props: Props) {
               sc.base instanceof HTMLCanvasElement
                 ? sc.base.getContext("2d")!
                 : createSurface();
-            if (sc.base !== ctx.canvas) ctx.drawImage(sc.base, 0, 0);
+            if (sc.base !== ctx.canvas) ctx.drawImage(sc.base, 0, 0, W, H);
             sc.pixels = ctx.getImageData(0, 0, W, H).data;
           }
           tex = document.createElement("canvas");
@@ -422,7 +527,11 @@ export function Atlas(props: Props) {
     if (!p.hiddenLabels) {
       const tiny = w < 700;
       const selected = p.countries.find((c) => c.id === p.selected);
-      const point = p.marker || selected?.center;
+      const point =
+        p.marker ||
+        (p.scope?.level === "country" && selected?.geometry
+          ? undefined
+          : selected?.center);
       const pin = point ? proj.place(point) : null;
       const onScreen = (xy: Pair | null): xy is Pair =>
         !!xy && xy[0] >= 0 && xy[0] <= w && xy[1] >= 0 && xy[1] <= h;
@@ -466,22 +575,29 @@ export function Atlas(props: Props) {
           pins.push(xy);
         }
       }
-      for (const [n, x, y] of oceans)
-        label(n, x, y, tiny ? 13 : 17, "#c0dadd", "italic", 1.3, "#173b50b5");
-      if (v.zoom < 2.3)
+      if (p.scope?.level !== "world" || !v.globe)
+        for (const [n, x, y] of oceans)
+          label(n, x, y, tiny ? 13 : 17, "#c0dadd", "italic", 1.3, "#173b50b5");
+      if (
+        v.zoom < 2.3 &&
+        p.scope?.level !== "region" &&
+        p.scope?.level !== "country"
+      )
         for (const [n, x, y] of continents)
           label(
             n,
             x,
             y,
             tiny ? 12 : Math.min(22, Math.max(15, w / 78)),
-            "#304a41",
+            earth ? "#fff5db" : "#304a41",
             "",
             tiny ? 2 : 3.8,
-            "#e9e3c190",
+            earth ? "#142b35d9" : "#e9e3c190",
           );
       for (const c of p.countries) {
-        if (v.globe && moving.current) break;
+        if (p.scope?.level === "world" || (v.globe && moving.current)) break;
+        if (p.scope?.level === "region" && regionOf(c) !== p.scope.region)
+          continue;
         if (
           c.id === p.selected ||
           (!overviewIds.has(c.id) && v.zoom < 1.8) ||
@@ -491,7 +607,7 @@ export function Atlas(props: Props) {
           continue;
         const xy = proj.place(c.center);
         if (
-          !xy ||
+          !onScreen(xy) ||
           occupied.some(
             (q) => Math.abs(q[0] - xy[0]) < 65 && Math.abs(q[1] - xy[1]) < 17,
           )
@@ -508,20 +624,28 @@ export function Atlas(props: Props) {
         )
           continue;
         occupied.push(xy);
+        if (p.scope?.level === "region") {
+          waypoint(ctx, [xy[0], xy[1] - 10], false);
+          waypointTargets.current.push({ id: c.id, xy });
+        }
         label(
           c.name,
           c.center[0],
           c.center[1],
-          v.zoom > 2 ? 12 : 10,
+          v.zoom > 2 ? 14 : 11,
           "#344c42",
           "italic",
           0.3,
           "#e3dec0b0",
         );
       }
-      if (selected && v.zoom >= 2.5 && p.onCity) {
+      if (
+        selected &&
+        (p.scope?.level === "country" || v.zoom >= 2.5) &&
+        p.onCity
+      ) {
         ctx.save();
-        ctx.font = "12px Georgia";
+        ctx.font = "600 13px DM Sans, sans-serif";
         ctx.textBaseline = "middle";
         const pin = point ? proj.place(point) : null;
         for (const city of selected.cities) {
@@ -557,6 +681,31 @@ export function Atlas(props: Props) {
           ctx.fillText(city.name, tx, y);
         }
         ctx.restore();
+      }
+      if (sc.waterPaths && p.scope?.level === "country") {
+        for (const feature of sc.waterPaths) {
+          const q = proj.place(feature.label);
+          if (
+            !onScreen(q) ||
+            occupied.some(
+              ([x, y]) => Math.abs(x - q[0]) < 85 && Math.abs(y - q[1]) < 24,
+            ) ||
+            cityTargets.current.some(
+              (t) => Math.abs(t.x - q[0]) < 80 && Math.abs(t.y - q[1]) < 28,
+            )
+          )
+            continue;
+          label(
+            feature.name,
+            ...feature.label,
+            12,
+            "#205d71",
+            "italic",
+            0.2,
+            "#f2f0dc",
+          );
+          occupied.push(q);
+        }
       }
       if (selected && onScreen(pin)) {
         destination(ctx, pin, p.markerLabel || selected.name, w);
@@ -632,7 +781,10 @@ export function Atlas(props: Props) {
         if (distance)
           moveView({
             ...v,
-            zoom: Math.min(8, Math.max(0.78, (v.zoom * d) / distance)),
+            zoom: Math.min(
+              maxZoom(v.globe),
+              Math.max(0.78, (v.zoom * d) / distance),
+            ),
           });
         distance = d;
         return;
@@ -643,7 +795,7 @@ export function Atlas(props: Props) {
       moveView({
         ...v,
         lon: wrap(v.lon - (pt[0] - previous[0]) / s),
-        lat: Math.max(-78, Math.min(78, v.lat + (pt[1] - previous[1]) / s)),
+        lat: Math.max(-89, Math.min(89, v.lat + (pt[1] - previous[1]) / s)),
       });
       previous = pt;
     };
@@ -695,6 +847,15 @@ export function Atlas(props: Props) {
       const i = (hit[0] << 16) + (hit[1] << 8) + hit[2] - 1;
       const c = live.current.countries[i];
       if (c) live.current.onSelect(c.id);
+      else if (live.current.scope?.level === "world") {
+        // A tap on open water enters the closest mapped island or coastal region.
+        const nearest = live.current.countries.reduce((best, item) =>
+          geoDistance(pos, item.center) < geoDistance(pos, best.center)
+            ? item
+            : best,
+        );
+        live.current.onSelect(nearest.id);
+      }
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -702,7 +863,7 @@ export function Atlas(props: Props) {
       moveView({
         ...v,
         zoom: Math.min(
-          8,
+          maxZoom(v.globe),
           Math.max(0.78, v.zoom * Math.exp(-e.deltaY * 0.0018)),
         ),
       });
@@ -747,7 +908,7 @@ export function Atlas(props: Props) {
             props.setView({
               ...props.view,
               lon: wrap(props.view.lon + delta[0] * d),
-              lat: Math.max(-78, Math.min(78, props.view.lat + delta[1] * d)),
+              lat: Math.max(-89, Math.min(89, props.view.lat + delta[1] * d)),
             });
           } else if (e.key === "+" || e.key === "-" || e.key === "=") {
             e.preventDefault();
@@ -756,7 +917,7 @@ export function Atlas(props: Props) {
               zoom: Math.max(
                 0.78,
                 Math.min(
-                  8,
+                  maxZoom(props.view.globe),
                   props.view.zoom * (e.key === "-" ? 1 / 1.35 : 1.35),
                 ),
               ),

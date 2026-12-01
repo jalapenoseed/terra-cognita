@@ -1,3 +1,8 @@
+import {
+  areas,
+  regionSlug,
+  type AtlasAddress,
+} from "../../packages/map-engine/exploration";
 import type { Pair } from "./types";
 import type { View } from "../../packages/map-engine/Atlas";
 export const screens = [
@@ -13,9 +18,11 @@ export const screens = [
   "settings",
   "challenges",
   "campaigns",
+  "simulations",
 ] as const;
 export type Screen = (typeof screens)[number];
 export type Destination = {
+  address?: AtlasAddress;
   screen: Screen;
   id: string;
   lang?: string;
@@ -24,6 +31,7 @@ export type Destination = {
   campaign?: "Strategy" | "Renewable adoption";
 };
 export type AtlasLocation = {
+  address?: AtlasAddress;
   id: string;
   view: View;
   point?: Pair;
@@ -36,12 +44,28 @@ export type NavEntry = {
 };
 export function decodeLink(hash: string): Destination {
   const [screen, id] = hash.slice(1).split("/");
+  if (screen === "world" || !screen)
+    return { screen: "atlas", id: "JPN", address: { level: "world" } };
+  if (screen === "simulations")
+    return { screen, id: "JPN", address: { level: "world" } };
+  if (screen === "region") {
+    const region = areas.find((n) => regionSlug(n) === id);
+    return {
+      screen: "atlas",
+      id: "JPN",
+      address: region ? { level: "region", region } : { level: "world" },
+    };
+  }
   return {
     screen: screens.includes(screen as Screen) ? (screen as Screen) : "atlas",
     id: /^[A-Z0-9-]{2,10}$/.test(id || "") ? id : "JPN",
   };
 }
 export function linkTo(d: Destination) {
+  if (d.screen === "atlas" && d.address?.level === "world") return "#world";
+  if (d.screen === "atlas" && d.address?.level === "region")
+    return "#region/" + regionSlug(d.address.region);
+  if (d.screen === "simulations") return "#simulations";
   return "#" + d.screen + "/" + d.id;
 }
 export function pageLabel(d: Destination, country: string) {
@@ -57,46 +81,7 @@ export function pageLabel(d: Destination, country: string) {
     journal: "Field journal",
     settings: "Settings",
     challenges: "Play",
-    campaigns: "World systems lab",
+    campaigns: "Simulations",
+    simulations: "Simulations",
   }[d.screen];
-}
-const atlasMemory = "terra-cognita.atlas.last.v1";
-export function recallAtlas(): AtlasLocation | undefined {
-  try {
-    const p = JSON.parse(localStorage.getItem(atlasMemory) || "null");
-    if (
-      !p ||
-      typeof p.id !== "string" ||
-      !p.view ||
-      !Number.isFinite(p.view.lon) ||
-      !Number.isFinite(p.view.lat) ||
-      !Number.isFinite(p.view.zoom) ||
-      p.view.zoom < 0.78 ||
-      p.view.zoom > 8 ||
-      typeof p.view.globe !== "boolean"
-    )
-      return;
-    if (
-      p.point &&
-      (!Array.isArray(p.point) ||
-        p.point.length !== 2 ||
-        !p.point.every(Number.isFinite))
-    )
-      return;
-    return {
-      id: p.id,
-      view: p.view,
-      point: p.point,
-      label: typeof p.label === "string" ? p.label : "",
-    };
-  } catch {
-    return;
-  }
-}
-export function rememberAtlas(location: AtlasLocation) {
-  try {
-    localStorage.setItem(atlasMemory, JSON.stringify(location));
-  } catch {
-    /* Access to transient map history is optional. */
-  }
 }

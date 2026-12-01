@@ -550,5 +550,373 @@
     "publisher": "APSARA National Authority / UNESCO",
     "revision": "2026-12-01",
     "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.bd.bagerhat-waterworks",
+    "iso2": "BD",
+    "title": "Water for a city of brick",
+    "location": "Bagerhat, southwestern Bangladesh",
+    "center": [
+      89.8,
+      22.6667
+    ],
+    "category": "Cities & water",
+    "hook": "In fifteenth-century Khalifatabad, near modern Bagerhat, builders used baked brick for mosques, bridges and water tanks. Cisterns and reservoirs supplied the town. Those plain-looking tanks belong on a map of the old city alongside its domes.",
+    "prompt": "What would the cisterns of old Bagerhat have held?",
+    "choices": [
+      "Grain for the market",
+      "Water for the town",
+      "Clay for firing bricks"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/321/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.la.luang-prabang-rivers",
+    "iso2": "LA",
+    "title": "A capital between two rivers",
+    "location": "Luang Prabang",
+    "center": [
+      102.1333,
+      19.8889
+    ],
+    "category": "Rivers & kingdoms",
+    "hook": "Follow the Nam Khan to the Mekong in northern Laos. The narrow tongue of land between the rivers holds the old centre of Luang Prabang. Mountains surround this former capital of Lan Xang, once a stopping place on long-distance trade routes.",
+    "prompt": "Which river joins the Mekong at Luang Prabang?",
+    "choices": [
+      "Nam Khan",
+      "Red River",
+      "Irrawaddy"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/479/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.uz.khiva-oasis",
+    "iso2": "UZ",
+    "title": "The last stop before the desert",
+    "location": "Itchan Kala, Khiva",
+    "center": [
+      60.3603,
+      41.3781
+    ],
+    "category": "Desert trade",
+    "hook": "Caravans heading from Khiva toward Persia could rest at the oasis before their desert crossing. Inside Khiva, brick walls enclose a rectangle called Itchan Kala. Markets, courtyard homes and the column-filled Djuma Mosque all fit within that outline.",
+    "prompt": "Why was the oasis at Khiva a useful stop on the journey toward Persia?",
+    "choices": [
+      "Travellers changed to sea-going ships there",
+      "The road crossed a high glacial pass there",
+      "Travellers could rest before a desert crossing"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/543/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ye.shibam-tower-houses",
+    "iso2": "YE",
+    "title": "Seven storeys of earth",
+    "location": "Shibam, Wadi Hadramaut",
+    "center": [
+      48.6267,
+      15.9269
+    ],
+    "category": "Valley settlements",
+    "hook": "In Wadi Hadramaut, the tower houses of Shibam rise from a rocky spur above the valley floor. Some climb seven storeys. Builders stacked sun-dried mud bricks into family homes in this walled town on the old spice and incense route.",
+    "prompt": "What are the tall houses of Shibam chiefly built from?",
+    "choices": [
+      "Cut limestone",
+      "Sun-dried mud brick",
+      "Fired roof tile"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/192/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ml.djenne-high-ground",
+    "iso2": "ML",
+    "title": "Room above the flood",
+    "location": "Old town of Djenné",
+    "center": [
+      -4.5692,
+      13.9125
+    ],
+    "category": "Floods & settlement",
+    "hook": "At Djenné, a house could owe its safety to the ground beneath it. Families built on low mounds called toguere to keep homes above seasonal floods. Their town was a market on the gold routes that crossed the Sahara.",
+    "prompt": "Why did families in Djenné build on the toguere?",
+    "choices": [
+      "To stay above seasonal floodwater",
+      "To mark the entrances to gold mines",
+      "To shade the marketplace"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/116/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.sn.saint-louis-island",
+    "iso2": "SN",
+    "title": "Where the streets meet the quays",
+    "location": "Island of Saint-Louis",
+    "center": [
+      -16.5044,
+      16.0278
+    ],
+    "category": "Rivers & trade",
+    "hook": "Near the Atlantic, the Senegal River divides around the long island of Saint-Louis. Its east–west streets run to quays where goods could move between boats and the town. Under French colonial rule the river port traded gum arabic and gold, and also served the trade in enslaved people.",
+    "prompt": "Where does the historic island of Saint-Louis sit?",
+    "choices": [
+      "In the upper Niger River",
+      "In Lake Chad",
+      "Near the mouth of the Senegal River"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/956/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.zw.great-zimbabwe-enclosure",
+    "iso2": "ZW",
+    "title": "A tower inside an oval",
+    "location": "Great Zimbabwe, near Masvingo",
+    "center": [
+      30.9333,
+      -20.2712
+    ],
+    "category": "Stonework & settlement",
+    "hook": "Look south of the hill at Great Zimbabwe for a huge oval of stone. Fourteenth-century builders laid cut granite in rows to make the Great Enclosure. Inside it, a narrow passage leads to a conical tower. Families lived in homes of earth within the walls.",
+    "prompt": "Which material forms the walls of the Great Enclosure?",
+    "choices": [
+      "Cut granite blocks",
+      "Fired clay tiles",
+      "Sandstone slabs"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/364/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.tz.zanzibar-stone-town",
+    "iso2": "TZ",
+    "title": "The doors of Stone Town",
+    "location": "Stone Town, Unguja",
+    "center": [
+      39.1892,
+      -6.1631
+    ],
+    "category": "Coastal architecture",
+    "hook": "On the western shore of Unguja, Stone Town faces the Indian Ocean. Walk through one of its carved double doors and a narrow corridor might lead to a courtyard. Local builders used coral stone and mangrove timber in the homes of this Swahili trading town.",
+    "prompt": "Which pair of materials did builders in Stone Town commonly use?",
+    "choices": [
+      "Slate and pine",
+      "Coral stone and mangrove timber",
+      "Granite and teak"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/173/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.bo.potosi-silver-mills",
+    "iso2": "BO",
+    "title": "Water turned the silver mills",
+    "location": "Potosí, Bolivian Andes",
+    "center": [
+      -65.7498,
+      -19.5991
+    ],
+    "category": "Mining & water",
+    "hook": "A map of colonial Potosí’s silver industry needs its reservoirs as well as its mines. Water from the reservoirs powered mills that crushed ore. Spanish colonial authorities compelled Indigenous people to work in the mines through the labour draft known as the mita.",
+    "prompt": "What job did water from Potosí’s reservoirs power?",
+    "choices": [
+      "Moving ocean cargo ships",
+      "Stamping coins at market stalls",
+      "Turning mills that crushed ore"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/420/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.co.cartagena-port",
+    "iso2": "CO",
+    "title": "A neighbourhood behind the port",
+    "location": "Cartagena de Indias",
+    "center": [
+      -75.5333,
+      10.4167
+    ],
+    "category": "Port communities",
+    "hook": "Cartagena’s sheltered Caribbean bay linked the port with Havana and San Juan. Follow the story ashore into Getsemaní, where artisans and enslaved people lived and worked. They helped sustain a port whose historic centre also housed merchants, colonial officials and wealthy families.",
+    "prompt": "Which Cartagena neighbourhood was home to many artisans and enslaved people?",
+    "choices": [
+      "Getsemaní",
+      "San Diego",
+      "Centro"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/285/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.ca.lunenburg-grid",
+    "iso2": "CA",
+    "title": "A fishing port drawn overseas",
+    "location": "Old Town Lunenburg, Nova Scotia",
+    "center": [
+      -64.3092,
+      44.3761
+    ],
+    "category": "Fishing & settlement",
+    "hook": "At Lunenburg, the working waterfront meets a grid of straight streets. British planners drew up that grid before the colonial town was founded in 1753. Residents built wooden houses, and generations made their living fishing offshore in the Atlantic.",
+    "prompt": "Which work sustained Lunenburg’s waterfront for generations?",
+    "choices": [
+      "Trading furs overland",
+      "Fishing offshore",
+      "Harvesting salt from marshes"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/741/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.nl.beemster-lakebed",
+    "iso2": "NL",
+    "title": "The lake beneath the fields",
+    "location": "Beemster Polder, north of Amsterdam",
+    "center": [
+      4.9111,
+      52.5489
+    ],
+    "category": "Land reclamation",
+    "hook": "The straight field boundaries at Beemster cross an old lakebed. Windmills pumped out the water, and in 1612 the lake became land for farms and houses. The roads and canals still mark out the geometric plan drawn for that new ground.",
+    "prompt": "What occupied the Beemster farmland before it was reclaimed?",
+    "choices": [
+      "A tidal island",
+      "A peat ridge",
+      "A lake"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/899/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.is.thingvellir-assembly",
+    "iso2": "IS",
+    "title": "Law in a rift valley",
+    "location": "Þingvellir",
+    "center": [
+      -21.0373,
+      64.2538
+    ],
+    "category": "Landforms & law",
+    "hook": "East of Reykjavík, cliffs and fissures mark the rift at Þingvellir. Starting in 930, people gathered here for the Alþing. They made laws and settled disputes outdoors. The remains of turf-and-stone booths mark places used by people attending the assembly.",
+    "prompt": "What drew people from across Iceland to Þingvellir each year?",
+    "choices": [
+      "The national assembly",
+      "A fish auction",
+      "The launch of a trading fleet"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/1152/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.cz.krumlov-vltava",
+    "iso2": "CZ",
+    "title": "A bend around the old town",
+    "location": "Český Krumlov, South Bohemia",
+    "center": [
+      14.315,
+      48.8107
+    ],
+    "category": "Rivers & cities",
+    "hook": "Trace the Vltava through Český Krumlov. It curls around the medieval town, while a rocky hill gives the castle a view over the roofs. Work on the castle began in the thirteenth century. Later generations added a garden and a Baroque theatre.",
+    "prompt": "Which river bends around the historic centre of Český Krumlov?",
+    "choices": [
+      "Elbe",
+      "Vltava",
+      "Oder"
+    ],
+    "answer": 1,
+    "source": "https://whc.unesco.org/en/list/617/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.vu.roi-mata-islands",
+    "iso2": "VU",
+    "title": "One history across three islands",
+    "location": "Chief Roi Mata’s Domain",
+    "center": [
+      168.1777,
+      -17.6281
+    ],
+    "category": "Oral histories",
+    "hook": "In central Vanuatu, people tell the story of Chief Roi Mata across three islands. Efate, Lelepa and Artok hold the places associated with his home, his death and his burial. Communities still observe customary restrictions at his former home and burial place.",
+    "prompt": "How are the three places in Chief Roi Mata’s story arranged?",
+    "choices": [
+      "Along one river valley",
+      "Around one crater",
+      "Across three islands"
+    ],
+    "answer": 2,
+    "source": "https://whc.unesco.org/en/list/1280/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
+  },
+  {
+    "id": "discovery.fm.nan-madol-islets",
+    "iso2": "FM",
+    "title": "A city built on islets",
+    "location": "Nan Madol, Pohnpei",
+    "center": [
+      158.3308,
+      6.8397
+    ],
+    "category": "Island engineering",
+    "hook": "Look just offshore from Pohnpei for Nan Madol. Builders made small islands and raised walls of long basalt columns brought from quarries elsewhere on Pohnpei. On these islets the Saudeleur dynasty built ceremonial spaces, residences and tombs.",
+    "prompt": "What gives the walls of Nan Madol their distinctive shape?",
+    "choices": [
+      "Long basalt columns",
+      "Arched brick vaults",
+      "Upright timber piles"
+    ],
+    "answer": 0,
+    "source": "https://whc.unesco.org/en/list/1503/",
+    "publisher": "UNESCO World Heritage Centre",
+    "revision": "2026-12-01",
+    "status": "Source-checked draft · independent review pending"
   }
 ]

@@ -30,7 +30,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(13000);
   await p.goto(server.url);
-  await p.locator(".peek").waitFor();
+  await p.locator(".earth-intro, .country-panel, .regional-panel").waitFor();
   await p.locator(".ident").waitFor({ state: "detached" });
   await p.evaluate(() => document.fonts.ready);
   const nav = async (label) => {
@@ -67,20 +67,36 @@ try {
   await p.getByText("Phrase practice complete").waitFor();
   await close();
   check("five-phrase session and result");
-  await cameraTools();
-  await p.getByRole("button", { name: "Reset map view" }).click();
+  await p.getByRole("button", {name:"Zoom back to world"}).click();
+  await p.getByRole("region", {name:"World atlas"}).waitFor();
+  await p.waitForFunction(() => document.querySelector(".coords").textContent.includes("17.0° E"));
   const box = await p.locator("canvas").boundingBox();
+  const rad = Math.PI / 180, r = Math.min(box.width * .47, box.height * .455) * .94;
+  const lon = (20 - 17) * rad, lat = 23 * rad, tilt = 16 * rad;
+  await p.mouse.click(box.x + box.width * .6 + r * Math.cos(lat) * Math.sin(lon),
+    box.y + box.height / 2 - r * (Math.cos(tilt) * Math.sin(lat) - Math.sin(tilt) * Math.cos(lat) * Math.cos(lon)));
+  await p.getByRole("heading", {name:"Northern Africa", exact:true}).waitFor();
+  await p.waitForFunction(() => document.querySelector(".coords").textContent.includes("28.0° N"));
+  await p.waitForTimeout(360); // Let the projection finish its descent to relief.
+  const regionBox = await p.locator("canvas").boundingBox();
+  const regionScale = Math.min(regionBox.width * .84 / 60, regionBox.height * .73 / 30);
+  await p.mouse.click(regionBox.x + regionBox.width / 2 + (20 - 15) * regionScale,
+    regionBox.y + regionBox.height / 2 - (23 - 28) * regionScale);
+  await p.getByRole("heading", {name:"Libya",exact:true}).waitFor();
+  assert.match(p.url(), /#atlas\/LBY$/);
+  await p.goBack();
+  await p.getByRole("heading", {name:"Northern Africa",exact:true}).waitFor();
+  await p.goForward();
+  await p.getByRole("heading", {name:"Libya",exact:true}).waitFor();
+  await p.getByRole("button", {name:"Terra Cognita home"}).click();
+  check("land tap → Northern Africa → Libya, browser Back/Forward and world return");
   const scale = Math.max(box.width / 369, box.height / 174);
   const toScreen = (lon, lat) => [
     box.x + box.width / 2 + (lon - 11) * scale,
     box.y + box.height / 2 - (lat - 14) * scale,
   ];
-  await p.mouse.click(...toScreen(20, 22));
-  await p.getByRole("region", {name:"Libya expedition",exact:true}).waitFor();
-  await p.getByRole("button", {name:"Terra Cognita home"}).click();
-  check("real canvas hit selects Libya");
   await cameraTools();
-  await p.getByRole("button", { name: "Globe", exact: true }).click();
+  await p.getByRole("button", { name: "Atlas", exact: true }).click();
   await p.getByRole("button", { name: "Zoom in" }).click();
   await p.getByRole("button", { name: "Reset map view" }).click();
   await cameraTools();
@@ -99,7 +115,7 @@ try {
   await p.locator(".sheet select").selectOption("EG");
   assert.equal(await p.locator(".timeline article").count(), 2);
   await p.locator(".timeline .textbtn").first().click();
-  await p.locator(".reopen").waitFor();
+  await p.getByRole("heading", {name:"Egypt",exact:true}).waitFor();
   check("historical timeline maps its site");
   await nav("Daily challenge");
   await p.getByRole("button", { name: "Begin daily challenge" }).click();
@@ -118,7 +134,10 @@ try {
   await close();
   check("daily challenge and correct scoring");
   await p.getByRole("button", { name: "Field journal", exact: true }).click();
-  await p.getByRole("button", { name: /World systems lab/ }).click();
+  assert.equal(await p.locator(".sheet-journal").getByText("World systems lab").count(), 0);
+  await close();
+  await p.getByRole("button", { name: "Simulations", exact: true }).click();
+  await p.getByRole("button", { name: /Dominion/ }).click();
   await p.getByRole("button", { name: "Trade +4", exact: true }).click();
   await p.getByText("The rival chose", { exact: false }).waitFor();
   await p.getByLabel("Scenario").selectOption("Renewable adoption");
@@ -130,7 +149,7 @@ try {
     JSON.parse(localStorage.getItem("terra-cognita-v1")),
   );
   await p.reload();
-  await p.locator(".peek").waitFor();
+  await p.locator(".earth-intro, .country-panel, .regional-panel").waitFor();
   const after = await p.evaluate(() =>
     JSON.parse(localStorage.getItem("terra-cognita-v1")),
   );
@@ -149,7 +168,7 @@ try {
   server.setDisconnected(true);
   if (kind !== "webkit") await context.setOffline(true);
   await p.reload();
-  await p.locator(".peek").waitFor();
+  await p.locator(".earth-intro, .country-panel, .regional-panel").waitFor();
   await nav("Languages");
   await p.locator(".sheet select").first().selectOption("de");
   await p.getByRole("button", { name: "Read phrasebook" }).click();
@@ -206,17 +225,24 @@ try {
     const page = await mobile.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(server.url);
-    await page.locator(".peek").waitFor();
+    await page.locator(".earth-intro").waitFor();
     await page.locator(".ident").waitFor({ state: "detached" });
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await page.getByRole("button", {name:"Browse regions"}).tap();
+    await page.getByRole("button", {name:"Eastern Asia",exact:true}).tap();
+    await page.getByRole("button", {name:"Japan",exact:true}).tap();
+    await page.getByRole("button", {name:/^Places/}).tap();
+    await page.getByRole("button", {name:/Tokyo/}).tap();
+    await page.getByRole("button", {name:"Explore",exact:true}).tap();
     await page.getByRole("button", { name: "Open field guide" }).tap();
     await page.locator(".sheet").waitFor();
     await page.getByRole("button", { name: "Return to atlas" }).tap();
-    assert(await page.locator(".peek").isVisible());
+    assert(await page.locator(".country-panel").isVisible());
+    await page.getByRole("button", {name:"Zoom back to world"}).tap();
     if (w === 390 && kind === "chromium") {
       const cdp = await mobile.newCDPSession(page);
       const zoom = await page.locator("canvas").boundingBox();
