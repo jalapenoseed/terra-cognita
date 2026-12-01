@@ -13,6 +13,9 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Match the Playwright version in package-lock.json. The image includes all three browsers and native libraries.
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +25,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run playtest
         env:
           FULL_QA: '1'
