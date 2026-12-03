@@ -4,6 +4,10 @@ An interactive field atlas by Jalapeño Seed Productions. Find a place, open its
 
 **[Play the atlas](https://jalapenoseed.github.io/terra-cognita/) · [Jalapeño Seed Arcade](https://jalapenoseed.github.io/jalapeno-arcade/)**
 
+[![Terra Cognita’s interactive globe on desktop](docs/media/v0.3/atlas-desktop.jpg)](https://jalapenoseed.github.io/terra-cognita/)
+
+**First expedition:** [Land in Japan](https://jalapenoseed.github.io/terra-cognita/#atlas/JPN), explore its terrain and cities, then [try the passport run](https://jalapenoseed.github.io/terra-cognita/#expedition/JPN). [Watch a mobile playthrough](docs/media/v0.3/passport-gameplay.mp4).
+
 Spin Earth and tap a place to fly into its region. Choose a country from the relief map or its directory. Country views show physical terrain, mapped settlements and local learning activities. The regional breadcrumb and **World** let you retrace the journey. Search jumps directly to a country or city.
 
 ## Country exploration
