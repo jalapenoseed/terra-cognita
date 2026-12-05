@@ -862,3 +862,11 @@
 
 .earth-intro .story-start { pointer-events: auto; margin-bottom: 12px; display: flex; }
 .earth-intro > .region-picker .atlas-cta { background: #173844; color: #ddede3; border-color: #658578; }
+
+.earth-intro h1 { font-family: "Barlow Condensed",sans-serif; text-transform: uppercase; font-weight: 700; font-style: italic; letter-spacing: -.03em; }
+.earth-intro .story-start { min-height: 58px; gap: 13px; padding: 9px 14px; border-radius: 4px 10px 4px 10px; color: #17202a; border: 1px solid #ffd273; background: #ffbc48; box-shadow: 2px 4px 0 #17212d; }
+.earth-intro .story-start:active { transform: translateY(2px); }
+.earth-intro .story-start span { display: grid; gap: 1px; text-align: left; border-left: 1px dashed #9a691d; padding-left: 12px; }
+.earth-intro .story-start small { font: 600 11px/1.2 "DM Sans",sans-serif; }
+.earth-intro .story-start strong { font: 700 21px/1.05 "Barlow Condensed",sans-serif; }
+@media (max-height: 500px) { .earth-intro .story-start { min-height: 42px; padding-block: 4px; } }

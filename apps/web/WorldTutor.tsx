@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Compass, Coffee, Lightbulb, MapPin, Moon, RotateCcw, Sparkles, TrainFront, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Coffee, Lightbulb, Moon, Radio, RotateCcw, Ticket, TrainFront, Volume2, VolumeX } from "lucide-react";
 import type { Country, Pack } from "./types";
-import TutorScene from "./TutorScene";
+import TutorStreet from "./TutorStreet";
+import TutorRadio from "./TutorRadio";
+import TutorTickets from "./TutorTickets";
+import { encounterReaction } from "./tutor-reactions";
+import { playExpeditionCue, playTutorProp } from "./audio";
 import {
   createTutorSession, hintTutor, answerTutor, advanceTutor, readTutorSession,
   type TutorSession,
@@ -60,7 +64,17 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
   const [typed, setTyped] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const [hintOpen, setHintOpen] = useState(false);
-  const [flash, setFlash] = useState("");
+  const [mode, setMode] = useState<"street" | "radio">(() =>
+    new URLSearchParams(window.location.search).get("play") === "radio" ? "radio" : "street"
+  );
+  function switchMode(next: "street" | "radio") {
+    if (mode === next) return;
+    setMode(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("play", next);
+    window.history.replaceState(window.history.state, "", url);
+    playExpeditionCue("select", soundEnabled);
+  }
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const live = useRef<TutorSession | null>(session);
@@ -81,7 +95,7 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     voice.clear(); setTyped(""); setHintOpen(false); commit(createTutorSession(pack, difficulty, mastery)); cue("travel");
   }
   useEffect(() => {
-    setTyped(""); setHintOpen(false); setFlash(""); voice.clear();
+    setTyped(""); setHintOpen(false); voice.clear();
     if (session) heading.current?.focus({ preventScroll: true });
   }, [session?.index, session?.complete]);
   function reveal() {
@@ -107,7 +121,7 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     commit(next);
     // Assisted attempts earn no mastery and return to the review schedule.
     onRecord(`lang:${pack.code}:${now.steps[now.index].conceptId}`, feedback.unaided);
-    setFlash(feedback.correct ? "success" : "retry"); cue(feedback.correct ? "correct" : "miss");
+    cue(feedback.correct ? "correct" : "miss");
   }
   function advance() {
     if (!live.current) return;
@@ -119,85 +133,95 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     else if (next.steps[next.index]?.scene !== now.steps[now.index]?.scene) cue("travel");
   }
   const feedback = session?.feedback;
+  const radio = mode === "radio";
+  const city = country.cities[0]?.name || country.capital[0] || country.name;
+  const act = locations.findIndex(l => l.id === scene);
+  const stopTitle = ["Night line", "Last orders", "Porch light"][act];
+  const reaction = session?.complete ? "stamp" : feedback ? feedback.correct ? "correct" : "miss" : "idle";
+  const interactLabel = session?.complete ? "Back to the map" : feedback ? feedback.correct ? "Pocket the phrase" : "Ask the guide" :
+    !session ? radio ? "Answer the call" : "Talk to the guide" :
+    step?.kind === "teach" ? radio ? "Replay broadcast" : "Listen again" : radio ? "Send a reply" : "Talk back";
+  function interact() {
+    if (!radio) playTutorProp(scene, soundEnabled);
+    if (!session) return start("guided");
+    if (session.complete) return onLeave();
+    if (feedback) return advance();
+    if (step?.kind === "teach") return hear();
+    // Starting a conversation in the scene never spends a hint.
+    input.current?.focus();
+  }
+  const stageProps = {
+    scene: scene === "evening" ? "home" as const : scene,
+    seed: country.id, reaction, location: city, onInteract: interact, interactLabel,
+  } as const;
   return (
-    <section className={`world-tutor ${reducedMotion ? "wt-still" : ""} ${flash ? `wt-${flash}` : ""}`} aria-label={`Local story in ${country.name}`}>
-      <div className="wt-world" aria-hidden="true">
-        <TutorScene countryId={country.id} countryName={country.name} scene={scene} progress={progress} reducedMotion={reducedMotion} />
-        <div className="wt-world-shade" />
-      </div>
+    <section data-mode={mode} className={`world-tutor ${reducedMotion ? "wt-still" : ""}`} aria-label={`Local story in ${country.name}`}>
       <header className="wt-header">
         <button className="wt-icon" onClick={onLeave} aria-label="Return to world map"><ArrowLeft size={19} /></button>
-        <div className="wt-brand"><span>Terra Cognita · local stories</span><strong>{country.name}<i> / {pack.name}</i></strong></div>
+        <div className="wt-brand"><strong>{country.name}</strong><span>{pack.name}</span></div>
+        <div className="wt-mode" role="group" aria-label="How to play">
+          <button aria-pressed={!radio} onClick={() => switchMode("street")}><TrainFront size={15} />Street</button>
+          <button aria-pressed={radio} onClick={() => switchMode("radio")}><Radio size={15} />Radio</button>
+        </div>
         <button className="wt-icon" onClick={() => onSoundChange?.(!soundEnabled)} aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}>{soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
-        <button className="wt-icon" onClick={onDossier} aria-label={`Read ${country.name} field guide`}><BookOpen size={19} /></button>
       </header>
       <div className="wt-playfield">
-        <div className="wt-setting">
-          <span className="wt-coordinate"><MapPin size={13} /> {country.cities[0]?.name || country.capital[0] || country.name} · an imagined evening</span>
-          <h1>{session?.complete ? "You found your words." : session ? location.name : "Every place has\na conversation."}</h1>
-          <p>{session?.complete ? "Carry them into your next conversation." : session ? location.goal : "Step off the map. Meet the language."}</p>
-        </div>
-        {session && !session.complete && <nav className="wt-route" aria-label="Your evening route">
-          {locations.map((l, i) => {
+        <div className="wt-marquee"><div><span className="wt-country-tag">{country.id}</span><h1>{radio ? "Pocket Radio" : stopTitle}</h1></div>
+          <ol className="wt-route" aria-label="Your evening route">{locations.map((l,i) => {
             const Icon = l.icon;
-            const current = locations.findIndex(x => x.id === scene);
-            return <div key={l.id} className={i === current ? "active" : i < current ? "visited" : ""} aria-current={i === current ? "step" : undefined}>
-              <span><Icon size={17} /></span><b>{l.name}</b>{i < current && <Check size={13} />}
-            </div>;
-          })}
-        </nav>}
-        <div className="wt-encounter">
+            return <li key={l.id} aria-label={l.name} aria-current={i === act ? "step" : undefined} title={l.name} className={i === act ? "active" : ""}><Icon size={16}/></li>;
+          })}</ol>
+        </div>
+        <div className="wt-layout">
+          <div className="wt-world">
+            {radio ? <TutorRadio {...stageProps} sound={soundEnabled} compact={!!session} /> : <TutorStreet {...stageProps} sound={soundEnabled} />}
+          </div>
+          <div className="wt-encounter">
           {!session ? <div className="wt-arrival">
-            <span className="wt-eyebrow"><Compass size={14} /> First evening · three places</span>
-            <h2 ref={heading} tabIndex={-1}>Learn it here.<br />Use it out there.</h2>
-            <p>A ticket, a café, a conversation after sunset. Learn useful {pack.name} phrases, then bring them back from memory.</p>
-            <div className="wt-entry-choices">
-              <button className="wt-primary" onClick={() => start("guided")}><span><b>Show me the way</b><small>Meet each phrase before you use it</small></span><ArrowRight size={20} /></button>
-              <button className="wt-challenge" onClick={() => start("recall")}><span><b>I know some {pack.name}</b><small>Start with written recall</small></span><Sparkles size={18} /></button>
-            </div>
-            <p className="wt-fine">Native script or the taught romanization. Hints are always available.</p>
-          </div> : session.complete ? <JourneyResult session={session} onRestart={start} onLeave={onLeave} onLanguage={onLanguage} heading={heading} /> : step && <>
-            <div className="wt-encounter-top"><span><LocationIcon size={14} /> {step.npc}</span><small>{step.kind === "teach" ? "Listen & notice" : "Your turn"} · {session.index + 1}/{session.steps.length}</small></div>
+            <div className="wt-speaker"><LocationIcon size={17}/>{radio ? "Incoming call" : "Station guide"}<span>{city}</span></div>
+            <h2 ref={heading} tabIndex={-1}>{radio ? "Can you hear me?" : "Catching the last train?"}</h2>
+            <p>{radio ? "Find my frequency on the dial. I’ll talk you through your first stop." : "Come over to the platform. I’ll help you ask for a ticket in " + pack.name + "."}</p>
+            <button className="wt-challenge" onClick={() => start("recall")}>I know some {pack.name}<ArrowRight size={16}/></button>
+          </div> : session.complete ? <JourneyResult session={session} locale={pack.locale} onHear={voice.speak} onRestart={start} onLeave={onLeave} onLanguage={onLanguage} heading={heading} /> : step && <>
+            <div className="wt-encounter-top"><span><LocationIcon size={16}/> {step.npc}</span><small>{session.index + 1} / {session.steps.length}</small></div>
             <div className="wt-progress" aria-label={`${Math.round(progress * 100)} percent through journey`}><span style={{ width: `${progress * 100}%` }} /></div>
             <div className="wt-dialogue" key={step.id + session.index} data-testid="tutor-step" data-concept={step.conceptId} data-kind={step.kind}>
-              <p className="wt-context">{step.context}</p>
               <h2 ref={heading} tabIndex={-1}>{step.prompt}</h2>
               {step.kind === "teach" ? <>
                 <Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />
                 {step.note && <p className="wt-language-note">{step.note}</p>}
-                <div className="wt-study-actions"><button className="wt-subtle" onClick={hear}><Volume2 size={16} /> Hear it slowly</button><button className="wt-primary" onClick={advance}>I’m ready to try <ArrowRight size={17} /></button></div>
+                <div className="wt-study-actions"><button className="wt-subtle" onClick={hear}><Volume2 size={16} /> Hear it slowly</button><button className="wt-primary" onClick={advance}><Ticket size={17}/> Pocket this phrase <ArrowRight size={17} /></button></div>
               </> : !feedback ? <form onSubmit={submit}>
                 <label className="wt-input-label" htmlFor="tutor-answer">Your reply in {pack.name}</label>
-                <div className="wt-input-wrap"><input id="tutor-answer" ref={input} value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); }} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={350} placeholder={pack.romanization ? "Native script or romanization…" : "Find your words…"} /><button type="submit" className="wt-send" aria-label="Check my reply" disabled={!typed.trim()}><ArrowRight size={21} /></button></div>
+                <div className="wt-input-wrap"><input id="tutor-answer" ref={input} value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); }} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={350} placeholder={pack.romanization ? "Type in script or romanization…" : "What do you say?"} /><button type="submit" className="wt-send" aria-label="Check my reply" disabled={!typed.trim()}><ArrowRight size={21} /></button></div>
                 <div className="wt-recall-tools"><button type="button" className="wt-subtle" onClick={reveal}><Lightbulb size={15} /> {session.hinted ? "Show phrase again" : "I need a phrase"}</button><button type="button" className="wt-subtle" onClick={hear}><Volume2 size={15} /> Hear it · assisted</button></div>
                 {(hintOpen || session.hinted) && <div className="wt-hint" role="status"><span>Phrasebook open · practice attempt</span><Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} /></div>}
               </form> : <div className={`wt-feedback ${feedback.correct ? "right" : "miss"}`} role="status">
-                <span className="wt-verdict">{feedback.correct ? <Check size={18} /> : <RotateCcw size={17} />}{feedback.correct ? feedback.unaided ? "You found it from memory." : "You used your phrasebook." : "A phrase to come back to."}</span>
+                <span className="wt-verdict">{feedback.correct ? <Ticket size={18} /> : <RotateCcw size={17} />}{feedback.correct ? feedback.unaided ? "From memory" : "With your phrasebook" : "Try this phrase"}</span>
+                <p className="wt-reaction-line">{encounterReaction(step.conceptId, scene, feedback.correct ? feedback.unaided ? "unaided" : "assisted" : "miss")}</p>
                 <Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />
-                {step.note && <p className="wt-language-note">{step.note}</p>}
-                <p className="wt-feedback-note">{feedback.correct && feedback.unaided ? "The words are becoming yours." : step.retry ? "Keep this phrase in your phrasebook. Another visit will help." : "We’ll bring this phrase back later, without the phrasebook."}</p>
-                <button className="wt-primary" onClick={advance}>{session.index === session.steps.length - 1 ? "See what you remembered" : "Keep walking"} <ArrowRight size={17} /></button>
+                <button className="wt-primary" onClick={advance}>{session.index === session.steps.length - 1 ? "Collect your ticket" : radio ? "Next transmission" : "Keep walking"} <ArrowRight size={17} /></button>
               </div>}
-              {voice.message && <p className="wt-device-message" role="status">{voice.message}</p>}
             </div>
           </>}
         </div>
+        </div>
+        <footer className="wt-footer"><button onClick={onDossier}><BookOpen size={14}/> {country.name} field guide</button><button onClick={openPhrasebook}>Open phrasebook <BookOpen size={14}/></button></footer>
+        {(saveMessage || voice.message) && <p className="wt-device-message" role="status">{[saveMessage, voice.message].filter(Boolean).join(" ")}</p>}
       </div>
-      <footer className="wt-footer"><span><span className="wt-live-dot" /> {saveMessage || (session ? "Your place in the story is saved on this device" : "Three places. Useful phrases. Your own pace.")}</span><button onClick={openPhrasebook}>Open phrasebook <BookOpen size={13} /></button></footer>
     </section>
   );
 }
 function Phrase({ native, english, romanization, locale }: { native: string; english: string; romanization?: string; locale: string }) {
   return <div className="wt-phrase"><strong lang={locale}>{native}</strong>{romanization && <em>{romanization}</em>}<span>{english}</span></div>;
 }
-function JourneyResult({ session, onRestart, onLeave, onLanguage, heading }: {session: TutorSession; heading: React.RefObject<HTMLHeadingElement>; onRestart: (d: "guided" | "recall") => void; onLeave: () => void; onLanguage: () => void}) {
+function JourneyResult({ session, locale, onHear, onRestart, onLeave, onLanguage, heading }: {session: TutorSession; locale: string; onHear: (value: string) => void; heading: React.RefObject<HTMLHeadingElement>; onRestart: (d: "guided" | "recall") => void; onLeave: () => void; onLanguage: () => void}) {
   const recalled = new Set(session.answers.filter(a => a.correct && a.unaided).map(a => a.conceptId));
   const total = new Set(session.steps.map(s => s.conceptId)).size;
   return <div className="wt-result" data-testid="tutor-summary">
-    <span className="wt-eyebrow"><Sparkles size={14} /> Evening complete</span>
-    <h2 ref={heading} tabIndex={-1}>{recalled.size} phrases found<br />from memory.</h2>
-    <p>You practiced {total} phrases across three places. A phrase recalled today is a beginning; another evening helps it stay.</p>
-    <div className="wt-memory-collection">{Array.from(new Map(session.steps.map(s => [s.conceptId, s])).values()).map(s => <div key={s.conceptId} className={recalled.has(s.conceptId) ? "remembered" : "practice"}><span>{recalled.has(s.conceptId) ? <Check size={14} /> : <RotateCcw size={14} />}{s.english}</span><b>{s.native}</b></div>)}</div>
+    <span className="wt-eyebrow"><Ticket size={17} /> Route complete</span>
+    <h2 ref={heading} tabIndex={-1}>{recalled.size} of {total} from memory.</h2>
+    <TutorTickets session={session} locale={locale} onHear={onHear} />
     <button className="wt-primary" onClick={() => onRestart("recall")}>Next evening · recall mode <ArrowRight size={17} /></button>
     <div className="wt-result-links"><button onClick={onLanguage}>Keep learning</button><button onClick={onLeave}>Return to the world</button></div>
   </div>;

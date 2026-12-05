@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Ticket } from "lucide-react";
 import type { Country, Pack } from "./types";
 import { languageNames } from "./types";
 import WorldTutor from "./WorldTutor";
@@ -33,14 +34,14 @@ export default function TutorEntry(props: Props) {
     return () => { active = false; };
   }, [code, attempt]);
   if (!code || !pack) return <div className="tutor-arrival">
-    <span>Terra Cognita · Local stories</span>
+    <div className="tutor-departure"><span><Ticket size={19} /> {props.country.id}</span>
     <h1>{props.country.name}</h1>
     {!choices.length ? <p>A local story is still being written for this place. Explore its field guide in the meantime.</p> : !code ? <>
-      <p>Choose your language for this evening’s journey.</p>
-      {choices.map(c => <button key={c} onClick={() => setCode(c)}>{languageNames[c]}</button>)}
+      <p>Which language will you use tonight?</p>
+      {choices.map(c => <button key={c} onClick={() => setCode(c)}>{languageNames[c]} <ArrowRight size={17} /></button>)}
     </> : <p role="status">{failed ? "Your story could not open." : "Lighting the streets…"}</p>}
     {failed && <button onClick={() => retry(n => n + 1)}>Try again</button>}
-    <button onClick={props.onLeave}>Back to map</button>
+    <button className="tutor-back" onClick={props.onLeave}><ArrowLeft size={16} /> Back to map</button></div>
   </div>;
   return <WorldTutor {...props} pack={pack} onLanguage={() => props.onLanguage(code)} />;
 }

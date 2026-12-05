@@ -1,0 +1,57 @@
+.ts-street { position: relative; isolation: isolate; width: 100%; height: auto; aspect-ratio: 8 / 5; min-height: 220px; overflow: hidden; background: #17283f; color: #f6d99d; }
+.ts-street__art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.ts-street__vignette { position: absolute; z-index: 1; pointer-events: none; inset: 0; background: linear-gradient(180deg, #08132642, transparent 25%, transparent 75%, #08132662), radial-gradient(ellipse, transparent 50%, #08132650); box-shadow: inset 0 0 50px #0b17213d; }
+.ts-street__location { position: absolute; top: 20px; left: 22px; z-index: 2; display: flex; align-items: center; gap: 9px; color: #e5d6b6; text-shadow: 0 2px #14283d; font: 600 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .06em; }
+.ts-street__location-dot { width: 5px; height: 5px; background: #edce91; box-shadow: 0 0 13px #edce91; }
+.ts-street__interact { position: absolute; z-index: 4; left: 71%; top: 48%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; width: max-content; padding: 5px 8px; min-height: 44px; white-space: nowrap; border: 1px solid #f1d39b; border-radius: 2px; background: #102c43f5; box-shadow: 2px 2px 0 #081827, 0 0 18px #f6c97724; color: #ffe3a9; font: 700 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; cursor: pointer; text-align: left; transition: background .15s, box-shadow .15s; }
+.ts-street__interact::after { content: ''; position: absolute; left: -5px; top: calc(50% - 4px); width: 7px; height: 7px; background: #102c43; border-left: 1px solid #f1d39b; border-bottom: 1px solid #f1d39b; transform: rotate(45deg); }
+.ts-street__interact:hover { background: #2c4962; box-shadow: 3px 3px 0 #081827, 0 0 25px #f6c97755; }
+.ts-street__interact:active { margin-top: 2px; box-shadow: 1px 1px 0 #081827; }
+.ts-street__interact:focus-visible { outline: 3px solid #fff3d3; outline-offset: 5px; }
+.ts-street__talk-icon { display: flex; align-items: center; gap: 3px; border: 1px solid currentColor; padding: 4px 3px; }
+.ts-street__talk-icon i { display: block; width: 2px; height: 2px; background: currentColor; animation: ts-talk-dot 2s steps(2, end) infinite; }
+.ts-street__talk-icon i:nth-child(2) { animation-delay: .15s; }
+.ts-street__talk-icon i:nth-child(3) { animation-delay: .3s; }
+.ts-street__clerk-target { position: absolute; z-index: 3; left: 53.75%; top: 61%; width: 12%; height: 30%; min-width: 44px; min-height: 44px; transform: translate(-50%, -50%); border: 2px solid transparent; background: transparent; border-radius: 4px; cursor: pointer; }
+.ts-street__clerk-target:hover { background: #f6d99d0d; border-color: #f6d99d55; }
+.ts-street__clerk-target:focus-visible { outline: 2px solid #ffe8b7; outline-offset: 1px; }
+.ts-street__cat-target { position: absolute; z-index: 3; left: 69.8%; top: 74%; width: 44px; height: 44px; transform: translate(-50%, -50%); border: 1px solid transparent; border-radius: 4px; background: transparent; color: #e6c690; cursor: pointer; }
+.ts-street__cat-target svg { position: absolute; top: -4px; left: 16px; opacity: .55; }
+.ts-street__cat-target:hover { border-color: #e6c69077; background: #e6c6900d; }
+.ts-street__cat-target:hover svg, .ts-street__cat-target:focus-visible svg { opacity: 1; }
+.ts-street__cat-target:focus-visible { outline: 2px solid #ffe8b7; outline-offset: 2px; }
+.ts-street__cat--awake { animation: ts-cat-trot 2.8s steps(15, end) both; }
+.ts-street__cat--awake .ts-street__cat-legs { animation: ts-cat-step .24s steps(1, end) infinite; }
+.ts-street__cat-heart { animation: ts-cat-heart 1.3s steps(5, end) both; }
+.ts-street__touch-ring { position: absolute; z-index: 3; left: 54%; top: 50%; width: 25px; height: 25px; border: 2px solid #ffe4a4; pointer-events: none; animation: ts-interact-ring .65s steps(7, end) forwards; }
+.ts-street__train { animation: ts-train 29s linear infinite; }
+.ts-street__clouds { animation: ts-cloud 55s linear infinite alternate; }
+.ts-street__person-body { animation: ts-breathe 4s steps(1, end) infinite; }
+.ts-street__blink { animation: ts-blink 6s steps(1, end) infinite; opacity: 0; }
+.ts-street__walker { animation: ts-walk 32s linear infinite; }
+.ts-street__walker-sprite { animation: ts-step .7s steps(1, end) infinite; }
+.ts-street__steam { animation: ts-steam 3s steps(3, end) infinite; }
+.ts-street__fireflies { animation: ts-firefly 7s steps(5, end) infinite; }
+.ts-street__reaction-pixels { display: none; }
+.ts-street[data-reaction='correct'] .ts-street__reaction-pixels, .ts-street[data-reaction='stamp'] .ts-street__reaction-pixels { display: block; color: #f5d791; animation: ts-reward .8s steps(5, end) both; }
+.ts-street[data-reaction='correct'] .ts-street__person-body, .ts-street[data-reaction='stamp'] .ts-street__person-body { animation: ts-nod .7s steps(3, end); }
+.ts-street[data-reaction='miss'] .ts-street__person-body { animation: ts-think .6s steps(3, end); }
+.ts-street[data-reaction='miss'] .ts-street__interact { border-color: #d8b595; }
+@keyframes ts-cloud { to { transform: translateX(24px); } }
+@keyframes ts-train { 0%, 6% { transform: translateX(-70px); } 54%, 100% { transform: translateX(1040px); } }
+@keyframes ts-breathe { 0%, 60%, 100% { transform: translateY(0); } 65%, 95% { transform: translateY(-1px); } }
+@keyframes ts-blink { 0%, 48%, 52%, 100% { opacity: 0; } 49%, 51% { opacity: 1; } }
+@keyframes ts-walk { 0%, 8% { transform: translateX(-140px); } 85%, 100% { transform: translateX(550px); } }
+@keyframes ts-step { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1px; } }
+@keyframes ts-steam { from { transform: translateY(1px); opacity: .6; } to { transform: translateY(-6px); opacity: 0; } }
+@keyframes ts-firefly { 0%, 100% { transform: translate(0, 0); opacity: .1; } 50% { transform: translate(3px, -4px); opacity: .8; } }
+@keyframes ts-talk-dot { 0%, 70%, 100% { opacity: .5; } 35% { opacity: 1; } }
+@keyframes ts-interact-ring { from { transform: translate(-50%, -50%) scale(1); opacity: .8; } to { transform: translate(-50%, -50%) scale(5); opacity: 0; } }
+@keyframes ts-reward { from { opacity: 1; transform: translateY(4px); } to { opacity: 0; transform: translateY(-12px); } }
+@keyframes ts-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ts-think { 0%, 100% { transform: translateX(0); } 33% { transform: translateX(-1px); } 66% { transform: translateX(1px); } }
+@keyframes ts-cat-trot { 0%, 20% { transform: translate(0, 0); } 55%, 65% { transform: translate(28px, 0); } 100% { transform: translate(0, 0); } }
+@keyframes ts-cat-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes ts-cat-heart { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }
+@media (max-width: 600px) { .ts-street__location { top: 14px; left: 14px; font-size: 10px; } .ts-street__interact { font-size: 11px; padding: 8px 10px; max-width: 210px; } }
+@media (prefers-reduced-motion: reduce) { .ts-street *, .ts-street *::before, .ts-street *::after { animation: none !important; transition: none !important; } .ts-street__train { transform: translateX(400px); } .ts-street__walker { transform: translateX(30px); } .ts-street__touch-ring { display: none; } }

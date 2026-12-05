@@ -13,6 +13,7 @@ import {
   Mountain,
   Orbit,
   Play,
+  TrainFront,
   X,
 } from "lucide-react";
 import {
@@ -236,7 +237,7 @@ function CountryDesk(p: Props) {
               onClick={p.onRun}
             >
               <Play size={15} />
-              {packs.length ? "Begin local story" : "Passport run"}
+              {packs.length ? "Catch the Night Line" : "Passport run"}
             </button>
             <button
               className="dossier-link"
@@ -284,15 +285,11 @@ export default function ExploreDesk(p: Props) {
   if (address.level === "world")
     return (
       <section className="earth-intro" aria-label="World atlas">
-        <div className="atlas-overline">
-          <span />
-          A world to find your words
-        </div>
-        <h1>
-          Explore <em>Earth.</em>
-        </h1>
-        <p>Meet a place. Learn its words. Find your way through an evening.</p>
-        <button className="atlas-cta story-start" onClick={p.onStartStory}><Play size={16} /> An evening in Japan <ChevronRight size={15} /></button>
+        <h1>Where to?</h1>
+        <p>Pick a place on the globe or catch the last train in Japan.</p>
+        <button className="atlas-cta story-start" onClick={p.onStartStory}>
+          <TrainFront size={24} /><span><small>Japan · Japanese</small><strong>Ride the Night Line</strong></span><ChevronRight size={18} />
+        </button>
         <RegionPicker onRegion={p.onRegion} />
       </section>
     );

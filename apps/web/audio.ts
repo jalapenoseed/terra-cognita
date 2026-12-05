@@ -132,6 +132,29 @@ export function playExpeditionCue(cue: ExpeditionCue, enabled: boolean): void {
   });
 }
 
+/** Tiny prop sounds for the three places on the tutor's night route. */
+export function playTutorProp(scene: "station" | "cafe" | "evening", enabled: boolean) {
+  if (!enabled) return;
+  withAudio(board => {
+    const t = board.context.currentTime + 0.005;
+    if (scene === "station") {
+      // The metal ticket-punch jaw closes, then springs back.
+      brush(board, t, 0.065, 0.23, 3200, 730, 0.002);
+      note(board, t, 195, 0.075, 0.11, "triangle", 0.002, 72);
+      brush(board, t + 0.105, 0.05, 0.085, 2700, 1150);
+    } else if (scene === "cafe") {
+      // A service bell has a sustained fundamental and a short metallic overtone.
+      note(board, t, 987.77, 0.54, 0.075, "sine", 0.003);
+      note(board, t, 2567, 0.17, 0.025, "sine", 0.002);
+    } else {
+      for (const delay of [0, 0.14]) {
+        brush(board, t + delay, 0.055, 0.12, 1400, 420, 0.002);
+        note(board, t + delay, 162, 0.095, 0.12, "triangle", 0.003, 86);
+      }
+    }
+  });
+}
+
 /** Compatibility entry point for existing question feedback. */
 export function chime(correct = true): void {
   playExpeditionCue(correct ? "correct" : "miss", true);
