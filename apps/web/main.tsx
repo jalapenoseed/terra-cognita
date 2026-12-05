@@ -97,6 +97,7 @@ import "./atlas-edition.css";
 import "./journey.css";
 import "./expedition.css";
 import "./explore.css";
+const TutorEntry = lazy(() => import("./TutorEntry"));
 const CountryRun = lazy(() => import("./CountryRun"));
 const Lingua = lazy(() => import("./Lingua"));
 const Campaigns = lazy(() => import("./campaigns"));
@@ -234,8 +235,9 @@ function App() {
   const mapRound = screen === "geography" && current?.kind === "map";
   const simOpen = screen === "simulations" || screen === "campaigns";
   const tripOpen = screen === "trips";
+  const tutorOpen = screen === "tutor";
   const runOpen = screen === "expedition";
-  const modal = screen !== "atlas" && !mapRound && !tripOpen && !runOpen;
+  const modal = screen !== "atlas" && !mapRound && !tripOpen && !runOpen && !tutorOpen;
   const stampedPlaces = useMemo(
     () => new Set(profile.stamps),
     [profile.stamps],
@@ -564,7 +566,7 @@ function App() {
   function close() {
     if (
       c &&
-      (screen === "expedition" ||
+      (screen === "expedition" || screen === "tutor" ||
         screen === "trips" ||
         (screen !== "atlas" && address.level === "country" && !marker))
     ) {
@@ -681,9 +683,10 @@ function App() {
     const anchor = countries.find((x) => regionOf(x) === region);
     if (anchor) travelAtlas({ level: "region", region }, anchor);
   }
-  function enterCountry(x: Country, travel = false) {
+  function enterCountry(x: Country, travel = false, passport = false) {
     playExpeditionCue(travel ? "travel" : "select", profile.settings.sound);
-    open("expedition", { id: x.id, address: { level: "country" } });
+    const hasCourse = x.languages.some((code) => Object.hasOwn(languageNames, code));
+    open(hasCourse && !passport ? "tutor" : "expedition", { id: x.id, address: { level: "country" } });
     setMarker(undefined);
     setMarkerLabel("");
     setProfile((p) =>
@@ -1104,6 +1107,7 @@ function App() {
               tripOpen ||
               mapRound ||
               runOpen ||
+              tutorOpen ||
               modal ||
               address.level !== "country"
                 ? undefined
@@ -1272,8 +1276,27 @@ function App() {
               open("languages", { lang: code, context: c.name })
             }
             onRun={() => enterCountry(c)}
+            onStartStory={() => enterCountry(countries.find(x => x.id === "JPN") || c)}
             onSite={(point, name) => visit(c, point, name)}
           />
+        )}
+        {tutorOpen && (
+          <section className="tutor-dock" aria-label={c.name + " local story"} key={c.id}>
+            <Suspense fallback={<p className="run-loading">Arriving in {c.name}…</p>}>
+              <TutorEntry
+                country={c}
+                mastery={profile.recall}
+                reducedMotion={noMotion.current}
+                soundEnabled={profile.settings.sound}
+                onSoundChange={(enabled) => setProfile(p => ({...p, settings: {...p.settings, sound: enabled}}))}
+                onRecord={(key, correct) => setProfile(p => record(p, key, correct))}
+                onCue={(cue) => playExpeditionCue(cue, profile.settings.sound)}
+                onLeave={close}
+                onDossier={fieldGuide}
+                onLanguage={(code) => open("languages", {lang: code, context: c.name})}
+              />
+            </Suspense>
+          </section>
         )}
         {runOpen && (
           <section
@@ -1300,7 +1323,7 @@ function App() {
                 }
                 onTravel={(id) => {
                   const next = countries.find((x) => x.id === id);
-                  if (next) enterCountry(next, true);
+                  if (next) enterCountry(next, true, true);
                 }}
                 onCue={(cue) => playExpeditionCue(cue, profile.settings.sound)}
                 onLeave={close}
@@ -1384,6 +1407,7 @@ function App() {
                 simulations: "Simulations arcade",
                 atlas: "World atlas",
                 expedition: "Country expedition",
+                tutor: "Local story",
               }[screen]
             }
             className={"sheet sheet-" + screen}

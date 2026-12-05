@@ -1,0 +1,12 @@
+.tutor-scene { display: block; width: 100%; height: 100%; overflow: hidden; }
+.tutor-scene__clouds { animation: tutor-cloud-drift 38s ease-in-out infinite alternate; }
+.tutor-scene__mote { animation: tutor-mote 8s ease-in-out infinite; }
+.tutor-scene__steam { animation: tutor-steam 4s ease-in-out infinite; }
+.tutor-scene__route { transition: opacity 1s ease; }
+.tutor-scene__route path { transition: stroke-dasharray 1.2s ease; }
+.tutor-scene rect { transition: fill 1s ease; }
+.tutor-scene--still *, .tutor-scene--still { animation: none !important; transition: none !important; }
+@keyframes tutor-cloud-drift { from { transform: translateX(-8px); } to { transform: translateX(22px); } }
+@keyframes tutor-mote { 0%, 100% { transform: translateY(4px); opacity: .2; } 50% { transform: translateY(-7px); opacity: .8; } }
+@keyframes tutor-steam { 0%, 100% { transform: translateY(2px); opacity: .2; } 50% { transform: translateY(-3px); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .tutor-scene *, .tutor-scene { animation: none !important; transition: none !important; } }

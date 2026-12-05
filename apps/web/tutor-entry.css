@@ -1,0 +1,10 @@
+.screen-tutor .gamehud, .screen-tutor .game-mapfoot { display: none; }
+.screen-tutor .mapstage { inset: 0; }
+.screen-tutor .atlas-frame { visibility: hidden; pointer-events: none; }
+.tutor-dock { position: fixed; inset: 0; z-index: 35; background: #101d2a; overflow: auto; overscroll-behavior: contain; }
+.tutor-arrival { min-height: 100dvh; box-sizing: border-box; padding: max(8vh, env(safe-area-inset-top)) 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #f3ead7; background: radial-gradient(ellipse at 50% 65%,#314252, #101d2a 75%); text-align: center; }
+.tutor-arrival h1 { font: 600 clamp(42px,8vw,76px) 'Cormorant Garamond',serif; margin: 0; }
+.tutor-arrival p { max-width: 440px; line-height: 1.7; }
+.tutor-arrival span { color: #e4bc80; letter-spacing: .16em; font-size: 12px; text-transform: uppercase; }
+.tutor-arrival button { border: 1px solid #b6ad91; border-radius: 10px; background: #20303c; padding: 14px 24px; min-height: 48px; color: #f3ead7; cursor: pointer; }
+.tutor-arrival button:focus-visible { outline: 3px solid #efbd65; outline-offset: 4px; }

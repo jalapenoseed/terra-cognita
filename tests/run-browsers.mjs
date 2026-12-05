@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
-const suites = ['browser', 'country-run-browser'];
+const suites = ['browser', 'country-run-browser', 'world-tutor-browser'];
 if ((process.env.BROWSER || 'chromium') === 'chromium') {
   suites.push('journeys', 'lingua-browser', 'lingua-japanese-browser', 'lingua-sw-ko-browser', 'field-trips-browser', 'audio-browser', 'discoveries-browser');
 }

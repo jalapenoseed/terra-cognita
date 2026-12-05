@@ -51,6 +51,10 @@ try {
   );
 
   await page.getByRole("button", { name: "Play Kenya", exact: true }).click();
+  await page.locator(".wt-arrival").waitFor();
+  assert(page.url().endsWith("#tutor/KEN"), "Primary country action should open the local story");
+  await page.goto(server.url + "/#expedition/KEN");
+  await page.locator(".cr-option").first().waitFor();
   const prompts = [];
   for (let i = 0; i < 3; i++) {
     prompts.push(await page.locator(".cr-question").innerText());

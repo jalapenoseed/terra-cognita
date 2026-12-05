@@ -40,6 +40,7 @@ type Props = {
   onGeography: () => void;
   onPhrase: (code: string) => void;
   onRun: () => void;
+  onStartStory: () => void;
 };
 
 function RegionPicker({
@@ -235,7 +236,7 @@ function CountryDesk(p: Props) {
               onClick={p.onRun}
             >
               <Play size={15} />
-              Passport run
+              {packs.length ? "Begin local story" : "Passport run"}
             </button>
             <button
               className="dossier-link"
@@ -285,12 +286,13 @@ export default function ExploreDesk(p: Props) {
       <section className="earth-intro" aria-label="World atlas">
         <div className="atlas-overline">
           <span />
-          Interactive atlas
+          A world to find your words
         </div>
         <h1>
           Explore <em>Earth.</em>
         </h1>
-        <p>Spin the globe. Tap a place to explore its region.</p>
+        <p>Meet a place. Learn its words. Find your way through an evening.</p>
+        <button className="atlas-cta story-start" onClick={p.onStartStory}><Play size={16} /> An evening in Japan <ChevronRight size={15} /></button>
         <RegionPicker onRegion={p.onRegion} />
       </section>
     );

@@ -859,3 +859,6 @@
     height: 25px;
   }
 }
+
+.earth-intro .story-start { pointer-events: auto; margin-bottom: 12px; display: flex; }
+.earth-intro > .region-picker .atlas-cta { background: #173844; color: #ddede3; border-color: #658578; }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 · Local stories
+
+- Focused three-place language journeys become the main country action wherever a supported local course exists.
+- Guided teaching and direct written recall, target script or taught romanization, explicit assisted hints, useful correction and bounded delayed retries.
+- Due and unseen phrase selection uses the existing language journal. Journey state resumes after reload and is validated against the current phrase pack.
+- Original seeded station, café and evening scenery; route lights, feedback motion and existing synthesized travel/answer cues. Sound control, reduced motion, mobile and keyboard layouts.
+- Existing dossiers, phrasebooks, passport runs and simulations remain reachable.
+
 ## 0.3.0 — Passport edition
 
 The globe is the country picker. Tap land to play a three-question run, recall two answers unaided for a passport stamp, and travel to another country. Added illuminated destination markers, a themed passport, configurable game cues and a reduced-motion path. Moved secondary modes and camera tools into drawers. Existing journals migrate automatically.

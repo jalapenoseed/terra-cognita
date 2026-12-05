@@ -1,7 +1,7 @@
 {
   "name": "terra-cognita",
-  "version": "0.3.0",
-  "description": "An interactive atlas with country field guides, guided journeys, and travel language practice.",
+  "version": "0.4.0",
+  "description": "An immersive world tutor with local stories, contextual language recall, and a living atlas.",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
