@@ -102,7 +102,7 @@
 .wt-footer > span { display: flex; align-items: center; gap: 7px; }
 .wt-live-dot { width: 4px; height: 4px; border-radius: 50%; background: #b5d5bf; box-shadow: 0 0 8px #b5d5bf; flex: 0 0 auto; }
 .world-tutor .wt-footer button { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; background: none; border: none; padding: 8px 0; color: #b6cac7; font-size: 10px; white-space: nowrap; }
-@keyframes wt-arrive { from { opacity: .2; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wt-arrive { from { transform: translateY(8px); } to { transform: translateY(0); } }
 .wt-still *, .wt-still *::before, .wt-still *::after { animation: none !important; transition: none !important; }
 @media (max-width: 900px) {
   .wt-playfield { padding: 22px 30px 30px; column-gap: 30px; grid-template-columns: minmax(150px, 1fr) minmax(320px, 440px); }
@@ -150,3 +150,8 @@
 }
 @media (max-width: 350px) { .wt-route { padding: 9px; } .wt-route b { max-width: 50px; } .wt-dialogue { padding: 19px 18px 22px; } .wt-arrival, .wt-result { padding: 24px 20px; } }
 @media (prefers-reduced-motion: reduce) { .world-tutor *, .world-tutor *::before, .world-tutor *::after { animation: none !important; transition: none !important; } }
+
+@media (max-width: 670px) {
+  .wt-header { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .wt-footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}

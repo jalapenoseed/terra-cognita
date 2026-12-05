@@ -53,7 +53,7 @@ try {
   await page.locator(".wt-arrival").waitFor();
   assert(page.url().endsWith("#tutor/JPN"), "country primary action must open the local story");
   await noOverflow(page, "390px arrival");
-  await page.screenshot({ path: `${resultsDir}/tutor-phone-arrival.png`, fullPage: true });
+  await page.screenshot({ path: `${resultsDir}/tutor-phone-arrival.png`, fullPage: true, animations: "disabled" });
   await page.setViewportSize({ width: 320, height: 740 });
   await noOverflow(page, "320px arrival");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -113,7 +113,7 @@ try {
   const completed = await state(page);
   const recalled = new Set(completed.answers.filter(a => a.unaided).map(a => a.conceptId));
   assert.equal(recalled.size, 6, "later unaided retries should demonstrate actual recall");
-  await page.screenshot({ path: `${resultsDir}/tutor-phone-result.png`, fullPage: true });
+  await page.screenshot({ path: `${resultsDir}/tutor-phone-result.png`, fullPage: true, animations: "disabled" });
   await page.reload();
   await page.locator('[data-testid="tutor-summary"]').waitFor();
   await button(page, "Next evening · recall mode").click();
@@ -124,7 +124,7 @@ try {
   assert(recall.steps.some(s => !completed.steps.some(old => old.conceptId === s.conceptId)), "next evening should draw unseen phrases from journal progression");
   await page.setViewportSize({ width: 320, height: 740 });
   await noOverflow(page, "320px recall");
-  await page.screenshot({ path: `${resultsDir}/tutor-phone-recall.png`, fullPage: true });
+  await page.screenshot({ path: `${resultsDir}/tutor-phone-recall.png`, fullPage: true, animations: "disabled" });
   await context.close();
 
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -135,13 +135,13 @@ try {
   await button(wide, "Show me the way").click();
   await wide.locator('[data-testid="tutor-step"]').waitFor();
   await noOverflow(wide, "desktop study");
-  await wide.screenshot({ path: `${resultsDir}/tutor-desktop.png`, fullPage: true });
+  await wide.screenshot({ path: `${resultsDir}/tutor-desktop.png`, fullPage: true, animations: "disabled" });
   await desktop.close();
   assert.deepEqual(errors, []);
   console.log("PASS", kind, "local story: contextual teaching, written recall, romanization, assisted scoring, delayed retry, saved resume, bounded completion and phone/desktop layout");
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
-    await activePage.screenshot({ path: `${resultsDir}/tutor-failure.png`, fullPage: true }).catch(() => {});
+    await activePage.screenshot({ path: `${resultsDir}/tutor-failure.png`, fullPage: true, animations: "disabled" }).catch(() => {});
     console.error("Tutor state at failure", await state(activePage).catch(() => null));
     console.error("Tutor text at failure", await activePage.locator(".world-tutor").innerText().catch(() => "not mounted"));
   }
