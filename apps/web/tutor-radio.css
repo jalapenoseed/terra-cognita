@@ -162,4 +162,5 @@
 @media (max-width: 350px) { .tr-compact .tr-frequency strong { font-size: 34px; }.tr-compact .tr-frequency > span { font-size: 8px; } }
 .tr-compact .tr-instruction { margin-top: 8px; }
 .tr-object-shadow { left: 0; width: 105%; }
-.tutor-radio { overflow: clip; }
+.tutor-radio { display: flow-root; overflow: clip; }
+@media (max-width: 350px) { .tutor-radio:not(.tr-compact) { padding-left: 18px; } }

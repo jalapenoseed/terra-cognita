@@ -11,8 +11,8 @@ try {
   const page = await browser.newPage();
   await page.route("**/audio-verification", r => r.fulfill({contentType:"text/html",body:
     '<button id="go">Play</button><script type="module">' +
-    'import {playExpeditionCue,ambient,chime} from "/apps/web/audio.ts";' +
-    'window.trigger=()=>{};go.onclick=()=>trigger();playExpeditionCue("travel",true);window.coldOutputs=window.probe.outputs;window.sounds={playExpeditionCue,ambient,chime};</script>'
+    'import {playExpeditionCue,playTutorProp,ambient,chime} from "/apps/web/audio.ts";' +
+    'window.trigger=()=>{};go.onclick=()=>trigger();playExpeditionCue("travel",true);window.coldOutputs=window.probe.outputs;window.sounds={playExpeditionCue,playTutorProp,ambient,chime};</script>'
   }));
   await page.addInitScript(() => {
     window.probe = { outputs:0, sources:0, trace:[], peak:0, errors:[] };
@@ -54,10 +54,11 @@ try {
   assert.equal(await page.evaluate(()=>window.probe.outputs),0,"mute avoids audio graph creation");
 
   const measured = {};
-  for (const cue of ["select","correct","miss","stamp","travel"]) {
+  for (const cue of ["select","correct","miss","stamp","travel","station","cafe","evening"]) {
     await page.evaluate(cue=>{
       window.probe.trace=[]; window.probe.peak=0;
-      window.trigger=()=>window.sounds.playExpeditionCue(cue,true);
+      const play = ["station","cafe","evening"].includes(cue) ? window.sounds.playTutorProp : window.sounds.playExpeditionCue;
+      window.trigger=()=>play(cue,true);
     },cue);
     const sources = await page.evaluate(()=>window.probe.sources);
     await button.click();
@@ -94,7 +95,7 @@ try {
   await page.waitForTimeout(120);
   assert.ok(await page.evaluate(()=>Math.max(...window.probe.trace)>.001),"legacy feedback call plays through same graph");
   assert.deepEqual(await page.evaluate(()=>window.probe.errors),[]);
-  console.log("PASS · Five audible expedition cues, autoplay, mute, master reuse, duplicate touch, ambient fade and legacy chime",measured);
+  console.log("PASS · Five expedition cues and three audible tutor props, autoplay, mute, master reuse, duplicate touch, ambient fade and legacy chime",measured);
 } finally {
   await browser.close();
   await server.close();
