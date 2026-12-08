@@ -1,3 +1,4 @@
 Terra Cognita • Night Line
 Six authored Japanese travel phrases synthesized for this game with ElevenLabs.
 Voice: Goriasu – Calm, Clear and Measured. Model: eleven_v4.
+Playback format: 24,000 Hz mono, little-endian signed 16-bit PCM.

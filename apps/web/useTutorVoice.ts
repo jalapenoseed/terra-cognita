@@ -13,15 +13,17 @@ const recordings = new Map([
 export function useTutorVoice(pack: Pack) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [message, setMessage] = useState("");
-  const player = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<AudioContext>();
+  const player = useRef<AudioBufferSourceNode>();
+  const buffers = useRef(new Map<string, AudioBuffer>());
   const request = useRef(0);
 
   function stop() {
     request.current++;
     if (player.current) {
-      player.current.onerror = null;
-      player.current.pause();
-      player.current = null;
+      try { player.current.stop(); } catch { /* An ended source is already silent. */ }
+      player.current.disconnect();
+      player.current = undefined;
     }
     window.speechSynthesis?.cancel();
   }
@@ -31,7 +33,11 @@ export function useTutorVoice(pack: Pack) {
     const refresh = () => setVoices(synth?.getVoices() || []);
     refresh();
     synth?.addEventListener("voiceschanged", refresh);
-    return () => { synth?.removeEventListener("voiceschanged", refresh); stop(); };
+    return () => {
+      synth?.removeEventListener("voiceschanged", refresh);
+      stop();
+      if (audio.current) void audio.current.close().catch(() => {});
+    };
   }, []);
 
   function speak(text: string) {
@@ -58,13 +64,36 @@ export function useTutorVoice(pack: Pack) {
     }
     const recording = pack.code === "ja" && recordings.get(text);
     if (!recording) { speakOnDevice(); return; }
-    try {
-      const clip = new Audio(`./voice/ja/${recording}.mp3`);
-      player.current = clip;
-      clip.playbackRate = 0.90;
-      clip.onerror = speakOnDevice;
-      void clip.play().catch(speakOnDevice);
-    } catch { speakOnDevice(); }
+    async function playRecording(id: string) {
+      if (!audio.current || audio.current.state === "closed") audio.current = new AudioContext();
+      const context = audio.current;
+      // Resume in the tap handler. Small PCM clips also work offline without a media codec or range request.
+      if (context.state !== "running") await context.resume();
+      if (token !== request.current) return;
+      let buffer = buffers.current.get(id);
+      if (!buffer) {
+        const response = await fetch(`./voice/ja/${id}.pcm`);
+        if (!response.ok) throw new Error("Recorded phrase unavailable");
+        const samples = new DataView(await response.arrayBuffer());
+        if (!samples.byteLength || samples.byteLength % 2) throw new Error("Invalid recorded phrase");
+        if (token !== request.current) return;
+        buffer = context.createBuffer(1, samples.byteLength / 2, 24000);
+        const channel = buffer.getChannelData(0);
+        for (let i = 0; i < channel.length; i++) channel[i] = samples.getInt16(i * 2, true) / 32768;
+        buffers.current.set(id, buffer);
+      }
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = 0.90;
+      source.connect(context.destination);
+      source.onended = () => {
+        source.disconnect();
+        if (player.current === source) player.current = undefined;
+      };
+      player.current = source;
+      source.start();
+    }
+    void playRecording(recording).catch(speakOnDevice);
   }
   return { speak, message, clear: () => { stop(); setMessage(""); } };
 }

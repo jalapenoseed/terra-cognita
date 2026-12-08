@@ -172,11 +172,33 @@ try {
   mkdirSync(resultsDir, { recursive: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await context.addInitScript(() => {
-    window.__tutorMedia = [];
-    const originalPlay = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function(...args) {
-      if (this.src.includes("/voice/ja/")) window.__tutorMedia.push(this);
-      return originalPlay.apply(this, args);
+    window.__tutorAudio = { starts: [], requests: [] };
+    const originalStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      const startedAt = this.context.currentTime;
+      const result = originalStart.apply(this, args);
+      if (this.buffer) {
+        const samples = this.buffer.getChannelData(0);
+        let squares = 0, peak = 0;
+        for (const sample of samples) { squares += sample * sample; peak = Math.max(peak, Math.abs(sample)); }
+        window.__tutorAudio.starts.push({
+          context: this.context, startedAt, sampleRate: this.buffer.sampleRate,
+          duration: this.buffer.duration, channels: this.buffer.numberOfChannels,
+          rms: Math.sqrt(squares / samples.length), peak,
+        });
+      }
+      return result;
+    };
+    const originalFetch = window.fetch;
+    window.fetch = function(resource, init) {
+      const url = new URL(resource instanceof Request ? resource.url : String(resource), location.href).href;
+      const isRecording = /\/voice\/ja\/train-station\.pcm(?:$|\?)/.test(url);
+      const request = isRecording ? { url, ok: false, status: null } : null;
+      if (request) window.__tutorAudio.requests.push(request);
+      return originalFetch.call(this, resource, init).then(response => {
+        if (request) { request.ok = response.ok; request.status = response.status; }
+        return response;
+      });
     };
   });
   const page = await context.newPage();
@@ -204,16 +226,29 @@ try {
   assert.equal((await state(page)).steps[0].kind, "teach");
   const journalBeforeVoice = await journal(page);
   await button(page, "Hear it slowly").click();
-  const canDecodeMp3 = await page.evaluate(() => new Audio().canPlayType("audio/mpeg") !== "");
-  if (kind === "chromium" || canDecodeMp3) {
-    await page.waitForFunction(() => window.__tutorMedia.some(media => /\/voice\/ja\/train-station\.mp3$/.test(media.currentSrc || media.src) && Number.isFinite(media.duration) && media.duration > 0 && media.currentTime > 0));
-    const audio = await page.evaluate(() => {
-      const media = window.__tutorMedia.find(media => media.src.endsWith("/voice/ja/train-station.mp3"));
-      return { duration: media.duration, readyState: media.readyState, played: media.played.length };
-    });
-    assert(audio.duration > .2 && audio.readyState >= 2 && audio.played > 0, "the committed Japanese clip must actually decode and play");
-    console.log("PASS", kind, "recorded Japanese clip decoded and played", audio);
-  } else console.log("SKIP", kind, "MP3 decode unavailable in this browser build");
+  await page.waitForFunction(() => window.__tutorAudio.requests.some(request =>
+    /\/voice\/ja\/train-station\.pcm(?:$|\?)/.test(request.url) && request.ok && request.status === 200));
+  await page.waitForFunction(() => window.__tutorAudio.starts.some(source =>
+    source.sampleRate === 24000 && source.channels === 1 && source.duration >= 1.3 && source.duration <= 2 &&
+    source.rms > .005 && source.peak > .03 && source.context.state === "running" &&
+    source.context.currentTime - source.startedAt >= .09));
+  const audio = await page.evaluate(() => {
+    const source = window.__tutorAudio.starts.find(source => source.sampleRate === 24000 && source.duration >= 1.3 && source.duration <= 2);
+    return {
+      sampleRate: source.sampleRate, channels: source.channels, duration: source.duration,
+      rms: source.rms, peak: source.peak, contextState: source.context.state,
+      clockAdvanced: source.context.currentTime - source.startedAt,
+      request: window.__tutorAudio.requests.find(request => request.url.endsWith("/voice/ja/train-station.pcm"))?.status,
+    };
+  });
+  assert.equal(audio.sampleRate, 24000);
+  assert.equal(audio.channels, 1);
+  assert(audio.duration >= 1.3 && audio.duration <= 2, "the recorded phrase must keep its expected duration");
+  assert(audio.rms > .005 && audio.peak > .03 && audio.peak <= 1, "the PCM recording must contain meaningful bounded audio energy");
+  assert.equal(audio.contextState, "running");
+  assert(audio.clockAdvanced >= .09, "the audio context must advance after starting the actual voice buffer");
+  assert.equal(audio.request, 200, "hearing the phrase must fetch the actual offline PCM take");
+  console.log("PASS", kind, "recorded Japanese PCM buffer started with a running audio clock", audio);
   assert.deepEqual(await journal(page), journalBeforeVoice, "hearing a model phrase cannot grade recall");
   await rehearse(page);
   while ((await state(page)).steps[(await state(page)).index].kind === "teach") await next(page);
