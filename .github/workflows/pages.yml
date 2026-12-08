@@ -25,6 +25,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run playtest
+        env:
+          FULL_QA: '1'
       - name: Start a virtual audio output for browser listening tests
         run: |
           if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
@@ -38,9 +41,6 @@ jobs:
           runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl get-default-sink
           echo "PULSE_SERVER=unix:/tmp/terra-audio/pulse/native" >> "$GITHUB_ENV"
           echo "PULSE_COOKIE=/home/pwuser/.config/pulse/cookie" >> "$GITHUB_ENV"
-      - run: npm run playtest
-        env:
-          FULL_QA: '1'
       - run: runuser -u pwuser --preserve-environment -- npm run playtest
         env:
           BROWSER: firefox
