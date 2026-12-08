@@ -12,6 +12,7 @@ import {
   loadCountryGuide,
   type CountryGuide,
 } from "../../packages/country-guide";
+import HistoryEvidence from "./HistoryEvidence";
 import { CountryFlag } from "./AtlasEmblem";
 import type { Country, HistoryEvent } from "./types";
 import "./history-reader.css";
@@ -262,6 +263,7 @@ export default function HistoryReader({
           Play chronology challenge
         </button>
       </div>
+      <HistoryEvidence key={"evidence-" + country.id} iso={country.iso2 ?? ""} />
       <ReaderBody
         key={country.id}
         country={country}

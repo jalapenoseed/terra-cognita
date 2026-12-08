@@ -105,6 +105,7 @@ const CountryRun = lazy(() => import("./CountryRun"));
 const Lingua = lazy(() => import("./Lingua"));
 const Campaigns = lazy(() => import("./campaigns"));
 const CountryGuide = lazy(() => import("./CountryGuide"));
+const BoliviaFieldwork = lazy(() => import("./BoliviaFieldwork"));
 const FieldExercise = lazy(() => import("./FieldExercise"));
 const HistoryReader = lazy(() => import("./HistoryReader"));
 const FieldTrips = lazy(() => import("./FieldTrips"));
@@ -1481,14 +1482,18 @@ function App() {
             )}
             {screen === "practice" && (
               <Suspense fallback={<p>Preparing field check…</p>}>
-                <FieldExercise
-                  key={c.id}
-                  country={c}
-                  countries={countries}
-                  onAnswer={grade}
-                  onComplete={finish}
-                  onReturn={() => open("country")}
-                />
+                {c.id === "BOL" ? (
+                  <BoliviaFieldwork onAnswer={grade} onComplete={finish} />
+                ) : (
+                  <FieldExercise
+                    key={c.id}
+                    country={c}
+                    countries={countries}
+                    onAnswer={grade}
+                    onComplete={finish}
+                    onReturn={() => open("country")}
+                  />
+                )}
               </Suspense>
             )}
             {screen === "languages" && (

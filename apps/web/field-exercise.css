@@ -134,3 +134,20 @@
   stroke: #ffe2a4;
   stroke-width: 2;
 }
+.fx-chart { margin: 0; border-radius: 12px; overflow: hidden; background: #203740; border: 1px solid #384c51; }
+.fx-chart .fx-world { border: 0; border-radius: 0; overflow: hidden; }
+.fx-place-label, .fx-border-label { font-family: var(--sans, system-ui); font-size: 12px; font-weight: 700; paint-order: stroke; stroke-linejoin: round; stroke: #f5f1e6; stroke-width: 3px; fill: #1c2831; }
+.fx-border-label { font-size: 12px; font-style: italic; fill: #564126; font-weight: 600; }
+.fx-scale rect { fill: #16252ce6; }
+.fx-scale text, .fx-north text { fill: #fff9e4; font: 700 10px var(--sans, system-ui); }
+.fx-scale path { stroke: #fff9e4; fill: none; }
+.fx-north { paint-order: stroke; stroke: #192c35; stroke-width: 2px; fill: #fff9e4; }
+.fx-chart-controls { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:5px 8px; }
+.fx-chart-controls button { background: #304d54; color:#fff7d9; border: 1px solid #647c80; padding:5px 9px; border-radius:5px; min-height:36px; font: 600 .78rem var(--sans,system-ui); }
+.fx-chart-controls small { margin-left:auto; color:#d8e4df; font:500 .7rem var(--sans,system-ui); }
+.fx-brief { margin:.85rem 0; }
+.fx-evidence { margin: 8px 0 14px; padding: 3px 12px; border-left: 3px solid #72bdab; background: #233b46; color: #eef6ee; }
+.fx-evidence div { display:flex; align-items:baseline; flex-wrap:wrap; gap: 4px 10px; justify-content:space-between; padding:7px 0; }
+.fx-evidence div + div { border-top:1px solid #455e66; }
+.fx-evidence dt { font-weight:600; }
+.fx-evidence dd { margin:0; font-variant-numeric:tabular-nums; }

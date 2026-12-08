@@ -134,3 +134,44 @@
     flex: 1;
   }
 }
+
+.history-reader .hr-evidence {
+  margin: 14px 0 22px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #345357;
+  border-radius: 14px;
+  background: linear-gradient(138deg, #243f46, #142a31 75%);
+  color: #f3f0e7;
+}
+.hr-lab-heading, .hr-trial-meta, .hr-case-list small {
+  font: 600 .73rem/1.45 var(--sans, sans-serif);
+  color: #a9cfca;
+}
+.hr-lab-heading { display: flex; gap: 7px; align-items: center; color: #f8c582; }
+.history-reader .hr-evidence h3 { margin: 9px 0; font: 600 1.7rem/1.16 var(--serif); color: #fff9ee; }
+.hr-evidence p { color: #e0e9e2; }
+.hr-case-list, .hr-claims { display: grid; gap: 7px; }
+.hr-case-list button, .hr-claims button {
+  display: flex; justify-content: space-between; align-items: center; gap: 9px;
+  padding: 11px 13px; min-height: 46px; text-align: left; color: #fcf6e9;
+  border: 1px solid #648289; border-radius: 8px; background: #263f47; cursor: pointer;
+}
+.hr-case-list strong, .hr-case-list small { display: block; }
+.hr-case-list strong { font-size: 1rem; margin: 2px 0; }
+.hr-evidence button:focus-visible, .hr-evidence a:focus-visible { outline: 3px solid #ffd995; outline-offset: 2px; }
+.hr-case-list button:hover, .hr-claims button:enabled:hover { background: #33565d; }
+.hr-trial-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.hr-trial-meta span:last-child { white-space: nowrap; }
+.hr-exhibits { display: grid; gap: 6px; margin: 13px 0; }
+.hr-exhibits article { padding: 9px 11px; border-left: 3px solid #cab281; background: #f5efdf; color: #172f34; }
+.hr-exhibits h4 { margin: 0; font-size: .91rem; }
+.history-reader .hr-exhibits p { color: #273d3c; margin: 4px 0 7px; font-size: .86rem; line-height: 1.45; }
+.hr-exhibits a { color: #225b5e; font-size: .78rem; text-underline-offset: 2px; }
+.hr-claims button:disabled { opacity: 1; cursor: default; }
+.hr-claims [data-mark="right"] { background: #30584d; border-color: #a3dfbb; }
+.hr-claims [data-mark="miss"] { background: #4f3937; border-color: #e3b69e; }
+.hr-claims svg { flex-shrink: 0; }
+.hr-verdict { margin: 12px 0 4px; }
+.history-reader .hr-verdict p { margin: 6px 0; }
+.hr-next { min-height: 44px; border-radius: 7px; background: #f3cf92; color: #26383a; padding: 8px 14px; margin-top: 5px; font-weight: 700; }
+.hr-shelf { display: flex; color: #cee5e1; text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; min-height: 44px; }

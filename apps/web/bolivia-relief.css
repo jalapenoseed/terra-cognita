@@ -1,0 +1,52 @@
+.br-map {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #536966;
+  border-radius: 15px;
+  background: #112827;
+  color: #fff7dd;
+  font-family: "DM Sans", system-ui, sans-serif;
+  text-align: left;
+}
+.br-toolbar, .br-key, .br-evidence { display: flex; align-items: center; }
+.br-toolbar { padding: 8px 10px; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.br-toolbar strong { font-size: .9rem; }
+.br-toolbar strong span { color: #accaaf; font-weight: 500; }
+.br-toolbar [role=group] { display: flex; padding: 2px; border: 1px solid #43625e; border-radius: 8px; }
+.br-toolbar button { padding: 4px 7px; min-height: 38px; display: flex; align-items: center; gap: 4px; font: 600 .76rem/1 system-ui; background: none; border: 0; color: #c5d9c9; border-radius: 5px; cursor: pointer; }
+.br-toolbar button[aria-pressed=true] { background: #d4d5ad; color: #16312c; }
+.br-map button:focus-visible, .br-map summary:focus-visible { outline: 2px solid #ffd780; outline-offset: 2px; }
+.br-plate { width: 100%; height: auto; display: block; background: #29453d; }
+.br-plate text { font-family: "DM Sans",system-ui,sans-serif; }
+.br-grid path { stroke: #e4e1bd; stroke-width: .65; opacity: .24; stroke-dasharray: 4 7; }
+.br-grid text,.br-neighbors text,.br-terrain-names text,.br-hydrology text,.br-furniture text { paint-order: stroke; stroke: #182d2b; stroke-linejoin: round; }
+.br-grid text { fill: #dbe1c9; stroke-width: 2; font-size: 10px; }
+.br-neighbors text { fill: #b4c9b7; font-size: 13px; letter-spacing: 2.5px; stroke-width: 2.5; }
+.br-terrain-names text, .br-hydrology .br-basin { fill: #f6e1b2; font-size: 12px; font-weight: 700; letter-spacing: 1.6px; stroke-width: 2.5; }
+.br-site { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.br-site .br-leader { stroke: #faf1ce; stroke-width: 1.6; }
+.br-point { fill: #ffe395; stroke: #243731; stroke-width: 1.8; }
+.br-site .br-badge { fill: #142d2ce8; stroke: #a3b5a0; stroke-width: .9; }
+.br-site text { fill: #fff6d8; font-size: 13.7px; font-weight: 650; }
+.br-site:is(:hover,:focus-visible,[aria-pressed=true]) .br-badge { fill: #ffe1a3; stroke: #333a31; stroke-width: 2; }
+.br-site:is(:hover,:focus-visible,[aria-pressed=true]) text { fill: #1a302a; }
+.br-site[aria-pressed=true] .br-point { fill: #fff; stroke: #193731; stroke-width: 2.2; }
+.br-hydrology text { fill: #c8ffff; stroke-width: 3; font-size: 15px; font-style: italic; font-weight: 700; }
+.br-hydrology .br-basin { font-style: normal; letter-spacing: .9px; }
+.br-furniture text { fill: #f4edd4; font-size: 11px; font-weight: 650; stroke-width: 2; }
+.br-key { gap: 8px; padding: 9px 12px; border-bottom: 1px solid #36534a; font-size: .74rem; color: #e1e3cd; }
+.br-key i { flex: 1; height: 6px; max-width: 150px; border-radius: 3px; background: linear-gradient(90deg,#335951,#728162,#b28b6e,#d4b597,#eee5ce); }
+.br-evidence { gap: 9px; align-items: flex-start; padding: 12px 12px 4px; }
+.br-evidence svg { color: #e6bf72; flex: 0 0 auto; margin-top: 2px; }
+.br-evidence strong { color: #fff1cc; font-size: .95rem; }
+.br-map .br-evidence p,.br-map .br-sources p { margin: 4px 0; color: #d0dfd1; line-height: 1.45; font-size: .84rem; }
+.br-sources { padding: 3px 12px 10px; }
+.br-sources summary { width: fit-content; font-size: .75rem; color: #c6d9cc; cursor: pointer; padding: 5px 0; }
+.br-map .br-sources a { color: #e9d2a1; }
+.br-sheet { position: relative; }
+.br-viewport { aspect-ratio: 460 / 472; overflow: auto; }
+.br-viewport[data-zoom=true] .br-plate { width: 190%; max-width: none; }
+.br-map .br-zoom { position: absolute; z-index: 1; bottom: 7px; right: 7px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid #a0b9a0; border-radius: 50%; background: #17312fee; color: #fff4cf; cursor: pointer; }
+.br-desaguadero { stroke: #9bfcff; stroke-width: 2.7; fill: none; stroke-linejoin: round; }
+.br-flow-arrow { fill: #203e44; stroke: #b1fcff; stroke-width: 1.2; }

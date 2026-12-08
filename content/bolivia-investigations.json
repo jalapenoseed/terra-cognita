@@ -1,0 +1,257 @@
+[
+  {
+    "id": "outlet",
+    "chapter": "water",
+    "topic": "Trace a watershed",
+    "site": "titicaca",
+    "question": "Two field teams want to measure water leaving Lake Titicaca and reaching Lake Poopó. Which pair of readings follows the same flow downstream?",
+    "choices": [
+      "Poopó’s southern shore, then Titicaca’s northern shore",
+      "Titicaca’s outlet, then the Desaguadero near Poopó",
+      "The Mamoré near Trinidad, then the Desaguadero",
+      "Titicaca’s inlet streams, then the Amazon’s mouth"
+    ],
+    "answer": 1,
+    "explanation": "The Desaguadero carries water south from Titicaca toward Poopó. Paired river gauges could show how much flow reaches the lower lake. A reading on the Mamoré belongs to another drainage system.",
+    "source": "NASA Earth Observatory · Lake Poopó Water Levels",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lake-poopo-water-levels-6494/"
+  },
+  {
+    "id": "shoreline",
+    "chapter": "water",
+    "topic": "Read a lake footprint",
+    "site": "titicaca",
+    "question": "A satellite image shows Poopó’s shoreline far inside its earlier outline. A gauge records only a modest drop in water level. How can both observations be right?",
+    "choices": [
+      "A deep basin loses more area per metre of water lost",
+      "The lake must have opened a new outlet to the ocean",
+      "Lake area and water depth should fall by the same percentage",
+      "A small vertical fall can uncover broad, shallow margins"
+    ],
+    "answer": 3,
+    "explanation": "Much of Poopó is less than three metres deep. Where its bed slopes gently, a small change in depth moves the shoreline a long way. An outline alone cannot tell you the volume lost.",
+    "source": "NASA Earth Observatory · Lake Poopó Water Levels",
+    "url": "https://science.nasa.gov/earth/earth-observatory/lake-poopo-water-levels-6494/"
+  },
+  {
+    "id": "uyuni-salt",
+    "chapter": "water",
+    "topic": "Reconstruct a vanished lake",
+    "site": "uyuni",
+    "question": "Uyuni’s high plateau holds a vast salt crust. Which sequence best explains how a former lake could leave this deposit?",
+    "choices": [
+      "Water carried dissolved salts in, then evaporation concentrated them",
+      "An outlet carried off the densest brine and left fresh water",
+      "A glacier removed the lake sediment and deposited pure salt as ice",
+      "Seepage flushed salts out of the basin faster than inflow replaced them"
+    ],
+    "answer": 0,
+    "explanation": "Ancient lakes covered this basin. As lake water evaporated, dissolved salt remained and accumulated. The crust is evidence of past water as well as present dryness.",
+    "source": "NASA Technical Reports Server · Salar de Uyuni topography",
+    "url": "https://ntrs.nasa.gov/citations/20050071074"
+  },
+  {
+    "id": "moxos-seasons",
+    "chapter": "water",
+    "topic": "Operate a seasonal water system",
+    "site": "moxos",
+    "question": "Excavators find field drains beside small ponds in the Llanos de Moxos. Why would the same farmers invest labour in both?",
+    "choices": [
+      "To keep the entire floodplain submerged year-round",
+      "To isolate all farm plots from seasonal rainfall",
+      "To drain wet-season fields and hold water for dry-season crops",
+      "To move sediment uphill and keep river channels shallow"
+    ],
+    "answer": 2,
+    "explanation": "Researchers found two complementary adaptations. Drains relieved waterlogging, while ponds could supply water as the floodplain dried. Together they explain how Casarabe farmers sustained maize across seasons.",
+    "source": "Lombardo et al. · Nature (2025)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11882439/"
+  },
+  {
+    "id": "wet-calibration",
+    "chapter": "water",
+    "topic": "Test a satellite reading",
+    "site": "uyuni",
+    "question": "Two satellites record different brightness over Uyuni, one in July and one just after a January flood. How should you test whether their sensors disagree?",
+    "choices": [
+      "Average both readings and call that the true brightness",
+      "Compare both overpasses with dry, uniform ground and matched viewing conditions",
+      "Treat the mirror-like January flood as the more stable reference",
+      "Use the brightest pixel from each image regardless of surface cover"
+    ],
+    "answer": 1,
+    "explanation": "Dry salt is a useful reference because its reflectance is fairly uniform. Water and viewing geometry change the signal. Matching surface and viewing conditions makes the sensor comparison meaningful.",
+    "source": "USGS EROS · Uyuni calibration site",
+    "url": "https://calval.cr.usgs.gov/apps/uyuni-salt-flats"
+  },
+  {
+    "id": "tiwanaku-bias",
+    "chapter": "power",
+    "topic": "Read an incomplete site plan",
+    "site": "tiwanaku",
+    "question": "A plan of surviving Tiwanaku highlights stone temples. Excavators report adobe neighbourhoods under the modern town. Which reconstruction would distort the ancient city?",
+    "choices": [
+      "Marking buried neighbourhoods as areas of uncertainty",
+      "Distinguishing excavated buildings from inferred ones",
+      "Showing civic and ceremonial structures near the centre",
+      "Using the surviving temples as the footprint of the whole city"
+    ],
+    "answer": 3,
+    "explanation": "Stone survives and attracts excavation. Much of the adobe settlement lies under modern buildings. The boundaries of the visible ruins therefore underestimate the city that sustained the ceremonial centre.",
+    "source": "UNESCO World Heritage Centre · Tiwanaku",
+    "url": "https://whc.unesco.org/en/list/567/"
+  },
+  {
+    "id": "casarabe-network",
+    "chapter": "power",
+    "topic": "Infer a settlement hierarchy",
+    "site": "moxos",
+    "question": "A lidar map shows a few large platform complexes, many smaller sites and straight raised paths running between them. Which model fits all three observations?",
+    "choices": [
+      "Linked settlement centres with different levels of regional importance",
+      "Independent farmsteads with paths confined to each household",
+      "A single continuously paved urban core with suburbs at its edge",
+      "Temporary camps connected only by migrating river channels"
+    ],
+    "answer": 0,
+    "explanation": "The Casarabe survey distinguished four levels of settlement. Causeways connected smaller sites to larger centres. The spacing shows how an urban network could extend across a floodplain while leaving open land between settlements.",
+    "source": "Prümers et al. · Nature (2022)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9177426/"
+  },
+  {
+    "id": "charcas-archive",
+    "chapter": "power",
+    "topic": "Find a case in the archive",
+    "site": "sucre",
+    "question": "A community appealed a colonial property ruling in Charcas. Your first archive search finds only mine output and coinage. Which collection is most likely to contain the appeal?",
+    "choices": [
+      "The ore-grinding mills’ production accounts in Potosí",
+      "The Royal Mint’s registers of assayed silver",
+      "The Real Audiencia de Charcas court records in present-day Sucre",
+      "The reservoirs’ annual water-allocation registers"
+    ],
+    "answer": 2,
+    "explanation": "La Plata, now Sucre, housed the high court for a large territory. An appeal follows judicial authority. Silver production records could establish property values, but the court file can reveal testimony and the ruling.",
+    "source": "UNESCO Memory of the World · Real Audiencia de Charcas archive",
+    "url": "https://media.unesco.org/sites/default/files/webform/mtd001/243_2024.pdf#page=25"
+  },
+  {
+    "id": "mine-labour",
+    "chapter": "power",
+    "topic": "Read a colonial labour map",
+    "site": "potosi",
+    "question": "Potosí’s colonial plan separates workers’ quarters from elite residences. Which record would most directly test whether mine labourers had been compelled to serve?",
+    "choices": [
+      "A map showing the steepness of the journey to each mine",
+      "Mita rolls assigning communities a required labour quota",
+      "Receipts for the sale of silver in Seville",
+      "A mint ledger listing the weight of finished coin"
+    ],
+    "answer": 1,
+    "explanation": "Under the colonial mita, Indigenous communities had to supply labour. Quota records speak directly to coercion. A residential boundary shows social separation but cannot establish how a particular worker was recruited.",
+    "source": "UNESCO World Heritage Centre · City of Potosí",
+    "url": "https://whc.unesco.org/en/list/420/"
+  },
+  {
+    "id": "highland-surplus",
+    "chapter": "power",
+    "topic": "Test a claim about state power",
+    "site": "tiwanaku",
+    "question": "A curator argues Tiwanaku’s leaders could sustain a large ceremonial centre because nearby farms produced a dependable food supply. Which survey best tests the proposed mechanism?",
+    "choices": [
+      "Measure the width of the largest ceremonial doorway",
+      "Count designs shared by distant pottery collections",
+      "Catalogue the number of stone heads in one temple",
+      "Map the extent and water controls of surrounding sukakollos, or raised fields"
+    ],
+    "answer": 3,
+    "explanation": "The claim links political scale to food production. Surveying the extent and irrigation of the raised fields tests the productive base. Monument size describes what the community built without showing how builders were fed.",
+    "source": "UNESCO World Heritage Centre · Tiwanaku",
+    "url": "https://whc.unesco.org/en/list/567/"
+  },
+  {
+    "id": "potosi-bottleneck",
+    "chapter": "exchange",
+    "topic": "Locate a production bottleneck",
+    "site": "potosi",
+    "question": "Suppose ore still reaches Potosí’s mills, but a damaged aqueduct cuts their water supply. Which operation slows first?",
+    "choices": [
+      "Grinding mined ore before silver extraction",
+      "Assigning a value to finished silver coins",
+      "Carrying already minted coins to market",
+      "Surveying the boundaries of new claims"
+    ],
+    "answer": 0,
+    "explanation": "Reservoir water powered the ore-grinding mills. Ore could pile up at a working mine while the mills stood idle. Refining and minting would feel the shortage downstream.",
+    "source": "UNESCO World Heritage Centre · City of Potosí",
+    "url": "https://whc.unesco.org/en/list/420/"
+  },
+  {
+    "id": "santa-cruz-plots",
+    "chapter": "exchange",
+    "topic": "Interpret agricultural land use",
+    "site": "santacruz",
+    "question": "East of Santa Cruz, one aerial view shows wedge-shaped fields meeting at village centres. Nearby, broad rectangles are broken by dark strips. Which field investigation best checks NASA’s interpretation?",
+    "choices": [
+      "Search the central villages for shafts and the strips for mine tailings",
+      "Survey the wedges for river meanders and the strips for abandoned channels",
+      "Check for shared services at the hubs and windbreaks beside commercial fields",
+      "Date lava flows at the hubs and look for fault scarps along the strips"
+    ],
+    "answer": 2,
+    "explanation": "In the San Javier resettlement scheme, families farmed around small community centres. Nearby export farms grew soybeans and retained strips of trees to reduce wind erosion. The two patterns preserve different decisions about land.",
+    "source": "NASA Earth Observatory · Deforestation in Santa Cruz",
+    "url": "https://science.nasa.gov/earth/earth-observatory/deforestation-in-santa-cruz-bolivia-3721/"
+  },
+  {
+    "id": "silver-chain",
+    "chapter": "exchange",
+    "topic": "Connect a mine to a market",
+    "site": "potosi",
+    "question": "A historian claims Potosí’s silver changed the supply of money in Spain. Which paired records would test the link most directly?",
+    "choices": [
+      "Annual Andean rainfall and the number of churches in Seville",
+      "Mint output in Potosí and dated precious-metal arrivals in Seville",
+      "Potosí mine depths and the count of Spanish shipyards",
+      "The area of workers’ quarters and the price of timber at the mine"
+    ],
+    "answer": 1,
+    "explanation": "The mint records one end of the chain. Recorded metal arrivals establish when American silver reached Spain. Matching timing and origin would strengthen the link and help separate Potosí’s contribution from other mines.",
+    "source": "UNESCO World Heritage Centre · City of Potosí",
+    "url": "https://whc.unesco.org/en/list/420/"
+  },
+  {
+    "id": "lift-market",
+    "chapter": "exchange",
+    "topic": "Choose a mobility measure",
+    "site": "lapaz",
+    "question": "El Alto and central La Paz sit close together on a flat map, yet trips between plateau and valley can be slow. Which measurement would best test whether a cable-car line improves access to jobs?",
+    "choices": [
+      "The maximum height of a tower at either terminal",
+      "The distance between the cities’ centres in a straight line",
+      "The number of cabins painted in each line’s colour",
+      "Door-to-door travel times from homes to workplaces, including the walk to a station"
+    ],
+    "answer": 3,
+    "explanation": "A short map distance can hide a long trip over steep terrain. Door-to-door time captures both the crossing and access to the line. IDB researchers found commute-time savings among residents whose proximity to stations encouraged use.",
+    "source": "Inter-American Development Bank · Getting a Lift",
+    "url": "https://publications.iadb.org/en/getting-lift-impact-aerial-cable-cars-la-paz-bolivia"
+  },
+  {
+    "id": "lift-limits",
+    "chapter": "exchange",
+    "topic": "Judge an economic claim",
+    "site": "lapaz",
+    "question": "An evaluation finds commute savings for people who used the cable car because a station was nearby. A headline claims every household in metropolitan La Paz saved the same time. What is the strongest objection?",
+    "choices": [
+      "The study estimates an effect for a particular group of users",
+      "Travel time cannot be compared across two modes of transport",
+      "Only changes in citywide population can measure a transport effect",
+      "Proximity to a station guarantees identical savings for every rider"
+    ],
+    "answer": 0,
+    "explanation": "The researchers estimated a local effect for riders whose use depended on living near a station. Households far from the line, or already near their jobs, face different journeys. The result alone cannot supply a citywide saving for every household.",
+    "source": "Inter-American Development Bank · Getting a Lift",
+    "url": "https://publications.iadb.org/en/getting-lift-impact-aerial-cable-cars-la-paz-bolivia"
+  }
+]

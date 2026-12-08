@@ -9,56 +9,62 @@ const world: Country[] = JSON.parse(
   readFileSync(new URL("../content/world.json", import.meta.url), "utf8"),
 ).countries;
 describe("localized field checks", () => {
-  it("builds three sourced, answerable facts for every selectable unit", () => {
-    let count = 0;
-    for (const c of world) {
-      const cards = fieldCards(c, world, seeded(++count));
-      expect(
-        cards.map((q) => q.kind),
-        c.name,
-      ).toHaveLength(3);
-      expect(new Set(cards.map((q) => q.kind)).size, c.name).toBe(3);
+  it("builds regional locators and two distinct reasoning tasks for every atlas unit", () => {
+    for (const [index, country] of world.entries()) {
+      const cards = fieldCards(country, world, seeded(index));
+      expect(new Set(cards.map(c => c.kind)).size, country.id).toBe(3);
+      const [locator, ...reasoning] = cards;
+      expect(locator.kind).toBe("locator");
+      expect(locator.pins?.find(p => p.label === locator.answer)?.point).toEqual(country.center);
+      expect(reasoning.every(c => c.evidence?.length || c.sites?.length)).toBe(true);
       for (const card of cards) {
-        expect(card.options.filter((x) => x === card.answer)).toHaveLength(1);
-        expect(new Set(card.options).size).toBe(card.options.length);
-        expect(card.options.length).toBeGreaterThanOrEqual(2);
-        expect(card.fact.trim().length).toBeGreaterThan(5);
-        if (card.kind === "capital")
-          expect(c.quizCapital && c.capital.includes(card.answer)).toBe(true);
-        if (card.kind === "neighbor") {
-          const neighbors = world
-            .filter((p) => c.neighbors.includes(p.id))
-            .map((p) => p.name);
-          expect(card.options.filter((x) => neighbors.includes(x))).toEqual([
-            card.answer,
-          ]);
+        expect(card.options.filter(x => x === card.answer)).toHaveLength(1);
+        expect(new Set(card.options).size, card.kind + ":" + country.name).toBe(3);
+        expect(card.fact.length).toBeGreaterThan(50);
+        if (card.kind === "border-corridor") {
+          const [start, end] = card.sites!.map(s => world.find(p => p.name === s.name)!);
+          const routes = card.options.filter(name => {
+            const via = world.find(p => p.name === name)!;
+            return start.neighbors.includes(via.id) && end.neighbors.includes(via.id);
+          });
+          expect(routes).toEqual([card.answer]);
         }
-        if (card.kind === "currency") {
-          const listed = card.options.filter((x) =>
-            c.currencies.some((iso) => x.endsWith("(" + iso + ")")),
-          );
-          expect(listed).toEqual([card.answer]);
+        if (card.kind === "city-distance") {
+          const [a, b, c] = card.sites!;
+          const longest = [[a, b], [a, c], [b, c]].sort((x, y) =>
+            geoDistance(y[0].point, y[1].point) - geoDistance(x[0].point, x[1].point))[0];
+          expect(card.answer).toBe(longest.map(s => s.name).join(" ↔ "));
         }
-        if (card.pins) {
-          const pin = card.pins.find((p) => p.label === card.answer)!;
-          expect(pin.point).toEqual(c.center);
-          for (const p of card.pins.filter((p) => p.label !== card.answer))
-            expect(geoDistance(p.point, c.center)).toBeGreaterThan(0.75);
+        if (card.kind === "solar-time") {
+          const [start, end] = card.evidence!.slice(0, 2).map(({ value }) =>
+            parseFloat(value) * (value.endsWith("W") ? -1 : 1));
+          const minutes = Math.round(Math.abs(end - start) * 4 / 5) * 5;
+          const time = 720 + (end > start ? minutes : -minutes);
+          expect(card.answer).toBe(Math.floor(time / 60) + ":" + String(time % 60).padStart(2, "0"));
+        }
+        if (card.kind === "density") {
+          const [here, there] = card.evidence!.map(row => world.find(c => c.name === row.label)!);
+          expect(here.population!.year).toBe(there.population!.year);
+          const ratio = (here.population!.value / here.areaKm2!) / (there.population!.value / there.areaKm2!);
+          if (ratio > 1.2) expect(card.answer.startsWith(here.name + ",")).toBe(true);
+          else if (ratio < 1 / 1.2) expect(card.answer.startsWith(there.name + ",")).toBe(true);
+          else expect(card.answer).toMatch(/^Both within 20%/);
+        }
+        if (card.kind === "regional-distance") {
+          const ordered = card.sites!.slice(1).sort((a, b) =>
+            geoDistance(country.center, a.point) - geoDistance(country.center, b.point));
+          expect(card.answer).toBe(ordered[1].name);
         }
       }
     }
   });
-  it("keeps balanced pin positions and repeatable draws with an injected seed", () => {
-    const japan = world.find((c) => c.id === "JPN")!;
-    const set = new Set(
-      Array.from(
-        { length: 24 },
-        (_, i) => fieldCards(japan, world, seeded(i))[0].answer,
-      ),
-    );
-    expect(set.size).toBe(3);
-    expect(fieldCards(japan, world, seeded(42))).toEqual(
-      fieldCards(japan, world, seeded(42)),
-    );
+  it("keeps draws repeatable while rotating task families, peers and pin positions", () => {
+    const bolivia = world.find(c => c.id === "BOL")!;
+    const draws = Array.from({ length: 36 }, (_, i) => fieldCards(bolivia, world, seeded(i)));
+    expect(new Set(draws.map(round => round[0].answer)).size).toBe(3);
+    expect(new Set(draws.flat().map(card => card.kind))).toEqual(new Set([
+      "locator", "city-distance", "border-corridor", "density", "solar-time",
+    ]));
+    expect(fieldCards(bolivia, world, seeded(42))).toEqual(fieldCards(bolivia, world, seeded(42)));
   });
 });

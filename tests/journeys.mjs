@@ -100,8 +100,15 @@ try {
   await tap(button(chapters, "Overview"));
   await capture(p, "namibia-guide-phone");
   await tap(button(p, "Practice this place"));
+  const chartImage = p.getByRole("img", { name: /Terrain, borders/ });
+  await chartImage.waitFor();
+  await tap(button(p, "World map"));
+  await tap(button(p, "Regional map"));
+  await tap(button(p, "Place names"));
   await tap(button(p, "Begin field check"));
-  for (let i = 0; i < 3; i++) {
+  const fieldCount = Number(await p.locator(".fx-progress").getAttribute("data-size"));
+  assert(fieldCount >= 3);
+  for (let i = 0; i < fieldCount; i++) {
     if (i === 0) {
       await tap(p.getByRole("button", {name: /^Map pin A,/}));
       assert(await p.getByRole("button", {name: /^Map pin A,/}).isDisabled());
@@ -109,7 +116,7 @@ try {
       await tap(p.locator(".fx-answers button").first());
     }
     await p.locator(".fx-feedback").waitFor();
-    await tap(button(p, i === 2 ? "See field result" : "Next fact"));
+    await tap(button(p, i === fieldCount - 1 ? "See field result" : "Next fact"));
   }
   await p.getByRole("heading", { name: "Field check complete" }).waitFor();
   await tap(button(p, "Back to field guide"));
@@ -212,7 +219,7 @@ try {
   assert.deepEqual(errors, []);
   await page.goto(server.url + "#practice/NAM");
   await button(page, "Begin field check").press("Enter");
-  await page.getByRole("heading", { name: "Which pin marks Namibia?" }).waitFor();
+  await page.locator(".fx-progress").waitFor();
   await page.keyboard.press("Tab");
   const keyboardPin = page.getByRole("button", {name: /^Map pin A,/});
   assert(await keyboardPin.evaluate(el => el === document.activeElement));
