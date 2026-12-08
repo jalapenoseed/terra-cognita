@@ -25,6 +25,19 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Start a virtual audio output for browser listening tests
+        run: |
+          if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          fi
+          install -d -m 700 -o pwuser -g pwuser /tmp/terra-audio
+          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pulseaudio --start --exit-idle-time=-1 --log-target=stderr
+          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl load-module module-null-sink sink_name=terra_test_output
+          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl set-default-sink terra_test_output
+          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl get-default-sink
+          echo "PULSE_SERVER=unix:/tmp/terra-audio/pulse/native" >> "$GITHUB_ENV"
+          echo "PULSE_COOKIE=/home/pwuser/.config/pulse/cookie" >> "$GITHUB_ENV"
       - run: npm run playtest
         env:
           FULL_QA: '1'

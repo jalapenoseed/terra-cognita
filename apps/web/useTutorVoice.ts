@@ -67,21 +67,27 @@ export function useTutorVoice(pack: Pack) {
     async function playRecording(id: string) {
       if (!audio.current || audio.current.state === "closed") audio.current = new AudioContext();
       const context = audio.current;
-      // Resume in the tap handler. Small PCM clips also work offline without a media codec or range request.
-      if (context.state !== "running") await context.resume();
-      if (token !== request.current) return;
-      let buffer = buffers.current.get(id);
-      if (!buffer) {
+      // Start unlocking audio during the gesture, while fetching the recorded words.
+      let timeout: number | undefined;
+      const ready = context.state === "running" ? Promise.resolve() : Promise.race([
+        context.resume(),
+        new Promise<void>((_, reject) => { timeout = window.setTimeout(() => reject(new Error("Audio output unavailable")), 2200); }),
+      ]);
+      async function loadClip() {
+        const cached = buffers.current.get(id);
+        if (cached) return cached;
         const response = await fetch(`./voice/ja/${id}.pcm`);
         if (!response.ok) throw new Error("Recorded phrase unavailable");
         const samples = new DataView(await response.arrayBuffer());
         if (!samples.byteLength || samples.byteLength % 2) throw new Error("Invalid recorded phrase");
-        if (token !== request.current) return;
-        buffer = context.createBuffer(1, samples.byteLength / 2, 24000);
+        const buffer = context.createBuffer(1, samples.byteLength / 2, 24000);
         const channel = buffer.getChannelData(0);
         for (let i = 0; i < channel.length; i++) channel[i] = samples.getInt16(i * 2, true) / 32768;
         buffers.current.set(id, buffer);
+        return buffer;
       }
+      const [buffer] = await Promise.all([loadClip(), ready]).finally(() => window.clearTimeout(timeout));
+      if (token !== request.current || context.state !== "running") return;
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = 0.90;
