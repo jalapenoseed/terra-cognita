@@ -1,0 +1,629 @@
+{
+  "revision": "2026-12-08",
+  "reviewStatus": "draft",
+  "source": "Original Terra Cognita supplemental travel intents, editorial translations, variants and usage notes. Native-speaker review pending.",
+  "referenceNotes": [
+    {
+      "url": "https://nulib-oer.github.io/swahili/reference/glossary/",
+      "scope": "Northwestern University beginner Swahili vocabulary context; not validation of every authored sentence."
+    },
+    {
+      "url": "https://www.irodori.jpf.go.jp/en/starter/pdf.html",
+      "scope": "Japan Foundation beginner learning context; not native-speaker sign-off for this supplement."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "next-train",
+      "scene": "station",
+      "english": "When does the next train leave?",
+      "prompt": "You missed a departure. Ask when the next train leaves.",
+      "forms": {
+        "es": {
+          "native": "¿Cuándo sale el próximo tren?",
+          "variants": [
+            "¿A qué hora sale el próximo tren?"
+          ],
+          "note": "Próximo tren means next train; ¿cuándo...? asks when."
+        },
+        "fr": {
+          "native": "À quelle heure part le prochain train ?",
+          "variants": [
+            "Quand part le prochain train ?"
+          ],
+          "note": "À quelle heure asks at what time; prochain train means next train."
+        },
+        "de": {
+          "native": "Wann fährt der nächste Zug ab?",
+          "variants": [
+            "Um wie viel Uhr fährt der nächste Zug ab?"
+          ],
+          "note": "Wann asks when; abfahren splits into fährt ... ab in this question."
+        },
+        "it": {
+          "native": "Quando parte il prossimo treno?",
+          "variants": [
+            "A che ora parte il prossimo treno?"
+          ],
+          "note": "Quando asks when; prossimo treno means next train."
+        },
+        "pt": {
+          "native": "Quando sai o próximo trem?",
+          "variants": [
+            "A que horas sai o próximo trem?"
+          ],
+          "note": "Próximo trem means next train; this pack uses Brazilian trem."
+        },
+        "ja": {
+          "native": "次の電車は何時に出ますか。",
+          "variants": [
+            "次の電車はいつ出発しますか。"
+          ],
+          "note": "次の電車 means next train; 何時 asks what time.",
+          "romanization": "Tsugi no densha wa nanji ni demasu ka."
+        },
+        "ko": {
+          "native": "다음 기차는 언제 출발하나요?",
+          "variants": [
+            "다음 열차는 언제 출발하나요?"
+          ],
+          "note": "다음 means next; 언제 asks when; 기차 and 열차 both refer to trains.",
+          "romanization": "Daeum gichaneun eonje chulbalhanayo?"
+        },
+        "sw": {
+          "native": "Treni inayofuata inaondoka saa ngapi?",
+          "variants": [
+            "Treni inayofuata itaondoka saa ngapi?"
+          ],
+          "note": "Inayofuata means following or next; saa ngapi asks what time."
+        }
+      }
+    },
+    {
+      "id": "platform",
+      "scene": "station",
+      "english": "Which platform does the train leave from?",
+      "prompt": "Your ticket has no platform number. Ask where the train departs.",
+      "forms": {
+        "es": {
+          "native": "¿De qué andén sale el tren?",
+          "variants": [
+            "¿De qué andén sale?"
+          ],
+          "note": "Andén is a railway platform; de qué asks which one the train leaves from."
+        },
+        "fr": {
+          "native": "De quel quai part le train ?",
+          "variants": [
+            "De quel quai part ce train ?"
+          ],
+          "note": "Quai is the platform; de quel quai asks which platform it leaves from."
+        },
+        "de": {
+          "native": "Von welchem Gleis fährt der Zug ab?",
+          "variants": [
+            "Von welchem Gleis fährt der Zug?"
+          ],
+          "note": "Gleis identifies the departure track. Von welchem asks from which."
+        },
+        "it": {
+          "native": "Da quale binario parte il treno?",
+          "variants": [
+            "Da che binario parte il treno?"
+          ],
+          "note": "Binario identifies the departure track; da quale asks from which."
+        },
+        "pt": {
+          "native": "De qual plataforma sai o trem?",
+          "variants": [
+            "Em qual plataforma o trem sai?"
+          ],
+          "note": "Plataforma is the platform; qual asks which."
+        },
+        "ja": {
+          "native": "何番ホームですか。",
+          "variants": [
+            "どのホームですか。"
+          ],
+          "note": "何番 asks which number; ホーム is a railway platform.",
+          "romanization": "Nanban hōmu desu ka."
+        },
+        "ko": {
+          "native": "어느 승강장에서 출발하나요?",
+          "variants": [
+            "몇 번 승강장인가요?"
+          ],
+          "note": "승강장 is the platform; 어느 asks which. The variant asks for the platform number.",
+          "romanization": "Eoneu seunggangjangeseo chulbalhanayo?"
+        },
+        "sw": {
+          "native": "Treni inaondoka kwenye jukwaa gani?",
+          "variants": [
+            "Treni itaondoka kwenye jukwaa gani?"
+          ],
+          "note": "Jukwaa is the platform in this station scene; gani asks which."
+        }
+      }
+    },
+    {
+      "id": "return-ticket",
+      "scene": "station",
+      "english": "A return ticket, please.",
+      "prompt": "You will travel back later. Ask for a return ticket.",
+      "forms": {
+        "es": {
+          "native": "Un billete de ida y vuelta, por favor.",
+          "variants": [
+            "Quisiera un billete de ida y vuelta.",
+            "Un boleto de ida y vuelta, por favor.",
+            "Un boleto redondo, por favor."
+          ],
+          "note": "Ida y vuelta means outward and back. In Mexico you can ask for un boleto redondo."
+        },
+        "fr": {
+          "native": "Un billet aller-retour, s’il vous plaît.",
+          "variants": [
+            "Je voudrais un billet aller-retour, s’il vous plaît."
+          ],
+          "note": "Aller-retour means outward and back; billet means ticket."
+        },
+        "de": {
+          "native": "Eine Fahrkarte für die Hin- und Rückfahrt, bitte.",
+          "variants": [
+            "Eine Hin- und Rückfahrkarte, bitte."
+          ],
+          "note": "Hin- und Rückfahrt means the outward and return journey."
+        },
+        "it": {
+          "native": "Un biglietto di andata e ritorno, per favore.",
+          "variants": [
+            "Vorrei un biglietto di andata e ritorno."
+          ],
+          "note": "Andata e ritorno means outward and back; vorrei means I would like."
+        },
+        "pt": {
+          "native": "Uma passagem de ida e volta, por favor.",
+          "variants": [
+            "Quero uma passagem de ida e volta, por favor."
+          ],
+          "note": "Ida e volta means outward and back; passagem is the travel ticket."
+        },
+        "ja": {
+          "native": "往復切符を一枚ください。",
+          "variants": [
+            "往復の切符を一枚お願いします。"
+          ],
+          "note": "往復 means return journey; 一枚 counts one flat item such as a ticket.",
+          "romanization": "Ōfuku kippu o ichimai kudasai."
+        },
+        "ko": {
+          "native": "왕복표 한 장 주세요.",
+          "variants": [
+            "왕복 승차권 한 장 주세요."
+          ],
+          "note": "왕복 means round trip; 한 장 counts one ticket.",
+          "romanization": "Wangbokpyo han jang juseyo."
+        },
+        "sw": {
+          "native": "Tiketi moja ya kwenda na kurudi, tafadhali.",
+          "variants": [
+            "Naomba tiketi moja ya kwenda na kurudi."
+          ],
+          "note": "Kwenda na kurudi means going and returning; moja means one."
+        }
+      }
+    },
+    {
+      "id": "coffee",
+      "scene": "cafe",
+      "english": "A coffee, please.",
+      "prompt": "The host is taking your drink order. Ask for a coffee.",
+      "forms": {
+        "es": {
+          "native": "Un café, por favor.",
+          "variants": [
+            "Quisiera un café, por favor."
+          ],
+          "note": "Un café is a coffee. Quisiera adds I would like."
+        },
+        "fr": {
+          "native": "Un café, s’il vous plaît.",
+          "variants": [
+            "Je voudrais un café, s’il vous plaît."
+          ],
+          "note": "Je voudrais means I would like. The shorter request is also polite with s’il vous plaît."
+        },
+        "de": {
+          "native": "Einen Kaffee, bitte.",
+          "variants": [
+            "Ich hätte gern einen Kaffee."
+          ],
+          "note": "Einen Kaffee is the form used for the coffee you are ordering."
+        },
+        "it": {
+          "native": "Un caffè, per favore.",
+          "variants": [
+            "Vorrei un caffè."
+          ],
+          "note": "Un caffè is a coffee; keep the accent in the taught spelling."
+        },
+        "pt": {
+          "native": "Um café, por favor.",
+          "variants": [
+            "Eu gostaria de um café."
+          ],
+          "note": "Gostaria de adds I would like to your order."
+        },
+        "ja": {
+          "native": "コーヒーを一杯ください。",
+          "variants": [
+            "コーヒーを一杯お願いします。"
+          ],
+          "note": "一杯 counts one cup; ください makes the request.",
+          "romanization": "Kōhī o ippai kudasai."
+        },
+        "ko": {
+          "native": "커피 한 잔 주세요.",
+          "variants": [
+            "커피 한 잔 부탁드려요."
+          ],
+          "note": "한 잔 counts one cup; 주세요 makes the request polite.",
+          "romanization": "Keopi han jan juseyo."
+        },
+        "sw": {
+          "native": "Kikombe kimoja cha kahawa, tafadhali.",
+          "variants": [
+            "Naomba kikombe cha kahawa."
+          ],
+          "note": "Kikombe is a cup; kahawa is coffee; naomba makes a polite request."
+        }
+      }
+    },
+    {
+      "id": "takeaway",
+      "scene": "cafe",
+      "english": "To take away, please.",
+      "prompt": "You want to eat elsewhere. Ask to take your order away.",
+      "forms": {
+        "es": {
+          "native": "Para llevar, por favor.",
+          "variants": [
+            "Es para llevar."
+          ],
+          "note": "Para llevar means to take away; para introduces the purpose."
+        },
+        "fr": {
+          "native": "À emporter, s’il vous plaît.",
+          "variants": [
+            "C’est à emporter."
+          ],
+          "note": "À emporter identifies an order you will take away."
+        },
+        "de": {
+          "native": "Zum Mitnehmen, bitte.",
+          "variants": [
+            "Ich möchte es mitnehmen."
+          ],
+          "note": "Mitnehmen means take along; zum Mitnehmen is the takeaway request."
+        },
+        "it": {
+          "native": "Da portare via, per favore.",
+          "variants": [
+            "Da asporto, per favore."
+          ],
+          "note": "Portare via means take away; da asporto is another takeaway expression."
+        },
+        "pt": {
+          "native": "Para viagem, por favor.",
+          "variants": [
+            "É para levar."
+          ],
+          "note": "Para viagem is a Brazilian takeaway expression; levar means to take."
+        },
+        "ja": {
+          "native": "持ち帰りでお願いします。",
+          "variants": [
+            "テイクアウトでお願いします。"
+          ],
+          "note": "持ち帰り and テイクアウト both identify takeaway service.",
+          "romanization": "Mochikaeri de onegai shimasu."
+        },
+        "ko": {
+          "native": "포장해 주세요.",
+          "variants": [
+            "포장 부탁드려요."
+          ],
+          "note": "포장 asks for packing the order to take away.",
+          "romanization": "Pojanghae juseyo."
+        },
+        "sw": {
+          "native": "Naomba chakula cha kubeba.",
+          "variants": [
+            "Nifungie chakula, tafadhali."
+          ],
+          "note": "Chakula cha kubeba is food to take away; the variant asks for the food to be packed."
+        }
+      }
+    },
+    {
+      "id": "delicious",
+      "scene": "cafe",
+      "english": "It is delicious.",
+      "prompt": "You enjoyed the food. Tell the host it is delicious.",
+      "forms": {
+        "es": {
+          "native": "Está delicioso.",
+          "variants": [
+            "Está muy rico."
+          ],
+          "note": "Está describes how the food tastes; rico also means tasty here."
+        },
+        "fr": {
+          "native": "C’est délicieux.",
+          "variants": [
+            "C’est très bon."
+          ],
+          "note": "C’est means it is; très bon is another way to praise the food."
+        },
+        "de": {
+          "native": "Das ist lecker.",
+          "variants": [
+            "Das schmeckt gut."
+          ],
+          "note": "Lecker means delicious; schmeckt gut means tastes good."
+        },
+        "it": {
+          "native": "È delizioso.",
+          "variants": [
+            "È molto buono."
+          ],
+          "note": "È means it is; molto buono means very good."
+        },
+        "pt": {
+          "native": "Está delicioso.",
+          "variants": [
+            "Está uma delícia."
+          ],
+          "note": "Both forms praise the food; uma delícia means a delight."
+        },
+        "ja": {
+          "native": "おいしいです。",
+          "variants": [
+            "とてもおいしいです。"
+          ],
+          "note": "おいしい means delicious; とても adds very.",
+          "romanization": "Oishii desu."
+        },
+        "ko": {
+          "native": "맛있어요.",
+          "variants": [
+            "정말 맛있어요."
+          ],
+          "note": "맛있어요 means it is delicious; 정말 adds really.",
+          "romanization": "Masisseoyo."
+        },
+        "sw": {
+          "native": "Chakula ni kitamu.",
+          "variants": [
+            "Ni kitamu."
+          ],
+          "note": "Kitamu means delicious; chakula names the food."
+        }
+      }
+    },
+    {
+      "id": "little-language",
+      "scene": "evening",
+      "english": "I speak a little of this language.",
+      "prompt": "Tell your host that you speak a little of their language.",
+      "forms": {
+        "es": {
+          "native": "Hablo un poco de español.",
+          "variants": [
+            "Hablo un poquito de español."
+          ],
+          "note": "Hablo means I speak; un poco de means a little of.",
+          "english": "I speak a little Spanish.",
+          "prompt": "Tell your host that you speak a little Spanish."
+        },
+        "fr": {
+          "native": "Je parle un peu français.",
+          "variants": [
+            "Je parle un peu le français."
+          ],
+          "note": "Je parle means I speak; un peu means a little.",
+          "english": "I speak a little French.",
+          "prompt": "Tell your host that you speak a little French."
+        },
+        "de": {
+          "native": "Ich spreche ein bisschen Deutsch.",
+          "variants": [
+            "Ich spreche etwas Deutsch."
+          ],
+          "note": "Ich spreche means I speak; ein bisschen means a little.",
+          "english": "I speak a little German.",
+          "prompt": "Tell your host that you speak a little German."
+        },
+        "it": {
+          "native": "Parlo un po’ d’italiano.",
+          "variants": [
+            "Parlo un po’ di italiano."
+          ],
+          "note": "Parlo means I speak; un po’ means a little.",
+          "english": "I speak a little Italian.",
+          "prompt": "Tell your host that you speak a little Italian."
+        },
+        "pt": {
+          "native": "Eu falo um pouco de português.",
+          "variants": [
+            "Falo um pouquinho de português."
+          ],
+          "note": "Eu falo means I speak; um pouco de means a little of.",
+          "english": "I speak a little Portuguese.",
+          "prompt": "Tell your host that you speak a little Portuguese."
+        },
+        "ja": {
+          "native": "日本語を少し話せます。",
+          "variants": [
+            "日本語が少し話せます。"
+          ],
+          "note": "少し means a little; 話せます means can speak.",
+          "english": "I speak a little Japanese.",
+          "prompt": "Tell your host that you speak a little Japanese.",
+          "romanization": "Nihongo o sukoshi hanasemasu."
+        },
+        "ko": {
+          "native": "한국어를 조금 해요.",
+          "variants": [
+            "한국어를 조금 할 수 있어요."
+          ],
+          "note": "조금 means a little; 한국어 is the Korean language.",
+          "english": "I speak a little Korean.",
+          "prompt": "Tell your host that you speak a little Korean.",
+          "romanization": "Hangugeoreul jogeum haeyo."
+        },
+        "sw": {
+          "native": "Ninazungumza Kiswahili kidogo.",
+          "variants": [
+            "Ninaongea Kiswahili kidogo."
+          ],
+          "note": "Kiswahili names the language; kidogo means a little.",
+          "english": "I speak a little Swahili.",
+          "prompt": "Tell your host that you speak a little Swahili."
+        }
+      }
+    },
+    {
+      "id": "not-understand",
+      "scene": "evening",
+      "english": "I do not understand.",
+      "prompt": "Your host says something unfamiliar. Explain that you do not understand.",
+      "forms": {
+        "es": {
+          "native": "No entiendo.",
+          "variants": [
+            "No lo entiendo."
+          ],
+          "note": "No before entiendo turns I understand into I do not understand."
+        },
+        "fr": {
+          "native": "Je ne comprends pas.",
+          "variants": [
+            "Je n’ai pas compris."
+          ],
+          "note": "Ne ... pas surrounds the verb to make this negative. The variant means I did not understand."
+        },
+        "de": {
+          "native": "Ich verstehe nicht.",
+          "variants": [
+            "Das verstehe ich nicht."
+          ],
+          "note": "Nicht makes the statement negative: I do not understand."
+        },
+        "it": {
+          "native": "Non capisco.",
+          "variants": [
+            "Non ho capito."
+          ],
+          "note": "Non makes the statement negative. The variant means I did not understand."
+        },
+        "pt": {
+          "native": "Não entendo.",
+          "variants": [
+            "Não entendi."
+          ],
+          "note": "Não makes the statement negative. The variant means I did not understand."
+        },
+        "ja": {
+          "native": "わかりません。",
+          "variants": [
+            "よくわかりません。"
+          ],
+          "note": "わかりません is the polite negative of understand.",
+          "romanization": "Wakarimasen."
+        },
+        "ko": {
+          "native": "이해가 안 돼요.",
+          "variants": [
+            "이해하지 못하겠어요."
+          ],
+          "note": "안 makes the expression negative: I cannot understand.",
+          "romanization": "Ihaega an dwaeyo."
+        },
+        "sw": {
+          "native": "Sielewi.",
+          "variants": [
+            "Sijaelewa."
+          ],
+          "note": "Sielewi means I do not understand. The variant means I have not understood."
+        }
+      }
+    },
+    {
+      "id": "meet-tomorrow",
+      "scene": "evening",
+      "english": "Can we meet tomorrow?",
+      "prompt": "You would like to continue this conversation. Ask whether you can meet tomorrow.",
+      "forms": {
+        "es": {
+          "native": "¿Podemos vernos mañana?",
+          "variants": [
+            "¿Nos podemos ver mañana?"
+          ],
+          "note": "Podemos means we can; mañana means tomorrow."
+        },
+        "fr": {
+          "native": "Est-ce qu’on peut se voir demain ?",
+          "variants": [
+            "Pouvons-nous nous voir demain ?"
+          ],
+          "note": "On peut asks whether we can; demain means tomorrow."
+        },
+        "de": {
+          "native": "Können wir uns morgen treffen?",
+          "variants": [
+            "Können wir uns morgen sehen?"
+          ],
+          "note": "Können wir asks can we; morgen means tomorrow."
+        },
+        "it": {
+          "native": "Possiamo vederci domani?",
+          "variants": [
+            "Ci possiamo vedere domani?"
+          ],
+          "note": "Possiamo asks whether we can; domani means tomorrow."
+        },
+        "pt": {
+          "native": "Podemos nos encontrar amanhã?",
+          "variants": [
+            "A gente pode se encontrar amanhã?"
+          ],
+          "note": "Podemos asks can we; amanhã means tomorrow."
+        },
+        "ja": {
+          "native": "明日会えますか。",
+          "variants": [
+            "明日お会いできますか。"
+          ],
+          "note": "明日 means tomorrow; 会えますか asks can we meet.",
+          "romanization": "Ashita aemasu ka."
+        },
+        "ko": {
+          "native": "내일 만날 수 있을까요?",
+          "variants": [
+            "내일 만날 수 있나요?"
+          ],
+          "note": "내일 means tomorrow; 만날 수 있을까요 politely asks whether meeting is possible.",
+          "romanization": "Naeil mannal su isseulkkayo?"
+        },
+        "sw": {
+          "native": "Tunaweza kukutana kesho?",
+          "variants": [
+            "Je, tunaweza kukutana kesho?"
+          ],
+          "note": "Tunaweza means we can; kukutana means meet; kesho means tomorrow."
+        }
+      }
+    }
+  ]
+}

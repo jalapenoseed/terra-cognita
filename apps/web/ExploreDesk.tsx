@@ -13,7 +13,6 @@ import {
   Mountain,
   Orbit,
   Play,
-  TrainFront,
   X,
 } from "lucide-react";
 import {
@@ -24,6 +23,7 @@ import {
 import { discoveryFor } from "../../packages/discoveries";
 import plateData from "../../content/plates.json";
 import { loadCountryGuide } from "../../packages/country-guide";
+import FeaturedTrips from "./FeaturedTrips";
 import { CountryFlag } from "./AtlasEmblem";
 import { languageNames, type Country, type Pair } from "./types";
 
@@ -39,9 +39,10 @@ type Props = {
   onGuide: () => void;
   onHistory: () => void;
   onGeography: () => void;
+  onMapChallenge?: () => void;
   onPhrase: (code: string) => void;
   onRun: () => void;
-  onStartStory: () => void;
+  onStartStory: (country: Country) => void;
 };
 
 function RegionPicker({
@@ -248,6 +249,9 @@ function CountryDesk(p: Props) {
               Dossier
             </button>
           </div>
+          {p.onMapChallenge && <button className="tc-country-challenge" onClick={p.onMapChallenge}>
+            <MapPin size={20}/><span><strong>Map challenge</strong><small>Read the clue and pin the place</small></span><ChevronRight size={18}/>
+          </button>}
           {discovery && (
             <article className="dossier-preview">
               {plate && (
@@ -286,10 +290,7 @@ export default function ExploreDesk(p: Props) {
     return (
       <section className="earth-intro" aria-label="World atlas">
         <h1>Where to?</h1>
-        <p>Pick a place on the globe or catch the last train in Japan.</p>
-        <button className="atlas-cta story-start" onClick={p.onStartStory}>
-          <TrainFront size={24} /><span><small>Japan · Japanese</small><strong>Ride the Night Line</strong></span><ChevronRight size={18} />
-        </button>
+        <FeaturedTrips countries={p.countries} onBoard={p.onStartStory} />
         <RegionPicker onRegion={p.onRegion} />
       </section>
     );

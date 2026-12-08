@@ -7,6 +7,7 @@ import german from "../content/lingua/de.json";
 import italian from "../content/lingua/it.json";
 import portuguese from "../content/lingua/pt.json";
 import swahili from "../content/lingua/sw.json";
+import supplementalTravel from "../content/lingua/tutor-travel.json";
 import { advanceTutor, answerTutor, buildJourney, createTutorSession, gradeAnswer, hintTutor, readTutorSession, tutorSummary } from "../packages/expedition-tutor/model";
 import type { Pack } from "../apps/web/types";
 
@@ -35,6 +36,66 @@ describe("world tutor learning route", () => {
     expect(next.every((s) => !(s.conceptId in progress))).toBe(true);
     const due = buildJourney(pack, "recall", { ...progress, "one-ticket": { right: 5, due: 100 }, "train-station": { right: 2, due: 3000 } }, 2000);
     expect(due[0].conceptId).toBe("one-ticket");
+  });
+  it("mixes new material with overdue reviews even when the review queue is full", () => {
+    const baseline = buildJourney(pack, "recall");
+    const progress = Object.fromEntries(baseline.map((s, i) => [`lang:es:${s.conceptId}`, { right: 3, due: i + 1 }]));
+    const next = buildJourney(pack, "recall", progress, 1000);
+    expect(next.filter((s) => progress[`lang:es:${s.conceptId}`])).toHaveLength(3);
+    expect(next.filter((s) => !progress[`lang:es:${s.conceptId}`]).map((s) => s.conceptId)).toEqual(["next-train", "coffee", "little-language"]);
+    expect(next.filter((s) => progress[`lang:es:${s.conceptId}`]).map((s) => s.conceptId)).toEqual(["train-station", "water", "good-evening"]);
+  });
+  it("keeps the supplemental corpus distinct from the fifty-concept phrasebook", () => {
+    expect(supplementalTravel.reviewStatus).toBe("draft");
+    expect(supplementalTravel.concepts).toHaveLength(9);
+    expect(new Set(supplementalTravel.concepts.map((c) => c.id)).size).toBe(9);
+    for (const place of ["station", "cafe", "evening"])
+      expect(supplementalTravel.concepts.filter((c) => c.scene === place)).toHaveLength(3);
+    for (const language of [spanish, french, german, italian, portuguese, japanese, korean, swahili]) {
+      expect(Object.keys(language.phrases)).toHaveLength(50);
+      for (const concept of supplementalTravel.concepts) expect(concept.id in language.phrases).toBe(false);
+    }
+  });
+  it.each([spanish, french, german, italian, portuguese, japanese, korean, swahili])("reaches all new $code intents and grades their full native/variant/reading forms", (language) => {
+    const p = language as Pack;
+    const ids = [...Object.keys(p.phrases), ...supplementalTravel.concepts.map((c) => c.id)];
+    for (const concept of supplementalTravel.concepts) {
+      const progress = Object.fromEntries(ids.map((id) => [id, { right: 3, due: 10000 }]));
+      progress[concept.id] = { right: 1, due: 0 };
+      const step = buildJourney(p, "recall", progress, 2000).find((s) => s.conceptId === concept.id)!;
+      expect(step).toBeTruthy();
+      expect(step.note).toBeTruthy();
+      expect(step.accepted.length).toBeGreaterThanOrEqual(2);
+      for (const answer of step.accepted) expect(gradeAnswer(answer, step)).toBe(true);
+      if (p.code === "ja" || p.code === "ko") {
+        expect(step.romanization).toBeTruthy();
+        expect(gradeAnswer(step.romanization!, step)).toBe(true);
+      }
+      expect(gradeAnswer("This is not the phrase", step)).toBe(false);
+      expect(gradeAnswer(step.native.slice(0, 2), step)).toBe(false);
+      const saved = createTutorSession(p, "recall", progress, 2000);
+      expect(readTutorSession(JSON.stringify(saved), p)).toEqual(saved);
+    }
+  });
+  it("rotates through all thirty route intents without repeating already-practiced content early", () => {
+    const progress: Record<string, number> = {};
+    const seen = new Set<string>();
+    for (let visit = 0; visit < 6; visit++) {
+      const steps = buildJourney(pack, "recall", progress);
+      for (const step of steps) { seen.add(step.conceptId); progress[step.conceptId] = (progress[step.conceptId] ?? 0) + 1; }
+    }
+    expect(seen.size).toBe(30);
+    for (const concept of supplementalTravel.concepts) expect(seen.has(concept.id)).toBe(true);
+  });
+  it("restores an older version-one route without replacing its original concepts", () => {
+    const oldIds = ["train-station", "one-ticket", "water", "bill", "good-evening", "see-you-tomorrow"];
+    const old = createTutorSession(pack, "recall");
+    expect(old.steps.map((s) => s.conceptId)).toEqual(oldIds);
+    const raw = JSON.stringify(old);
+    const restored = readTutorSession(raw, pack)!;
+    expect(restored.version).toBe(1);
+    expect(restored.steps.map((s) => s.conceptId)).toEqual(oldIds);
+    expect(restored).toEqual(old);
   });
   it("uses approved variants and keyboard romanization without accepting partial or unrelated replies", () => {
     const step = buildJourney(pack, "recall")[0];

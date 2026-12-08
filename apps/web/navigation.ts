@@ -9,6 +9,7 @@ export const screens = [
   "atlas",
   "expedition",
   "tutor",
+  "dispatch",
   "country",
   "practice",
   "trips",
@@ -70,6 +71,7 @@ export function linkTo(d: Destination) {
   return "#" + d.screen + "/" + d.id;
 }
 export function pageLabel(d: Destination, country: string) {
+  if (d.screen === "dispatch") return country + " map challenge";
   if (d.screen === "tutor") return country + " local story";
   if (d.screen === "expedition") return country + " expedition";
   if (d.screen === "country") return country + " guide";

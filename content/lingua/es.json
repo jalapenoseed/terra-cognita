@@ -59,6 +59,7 @@
     "hospital": "¿Dónde está el hospital?"
   },
   "variants": {
+    "one-ticket": ["Un boleto, por favor.", "Un pasaje, por favor."],
     "your-name": [
       "¿Cómo te llamas?"
     ],

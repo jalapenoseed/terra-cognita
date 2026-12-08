@@ -870,3 +870,31 @@
 .earth-intro .story-start small { font: 600 11px/1.2 "DM Sans",sans-serif; }
 .earth-intro .story-start strong { font: 700 21px/1.05 "Barlow Condensed",sans-serif; }
 @media (max-height: 500px) { .earth-intro .story-start { min-height: 42px; padding-block: 4px; } }
+
+.earth-intro .tc-featured { pointer-events: auto; width: min(100%, 332px); overflow: hidden; margin-bottom: 9px; border: 1px solid #92b4b57a; border-radius: 16px; background: #14252e; color: #f7f8ed; box-shadow: 0 8px 26px #07111677; text-shadow: none; }
+.tc-trip-card { position: relative; isolation: isolate; }
+.tc-trip-card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
+.tc-trip-card::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#102130f5,#112333b5 46%,#15293622 88%); }
+.tc-trip-board { display: block; width: 100%; min-height: 110px; text-align: left; padding: 14px 18px; color: #f9f6e9; }
+.tc-trip-writing { display: grid; gap: 4px; }
+.tc-trip-writing small { font-size: 12px; font-weight: 700; }
+.tc-trip-writing strong { font: 700 clamp(30px,4vw,43px)/.98 "Barlow Condensed",sans-serif; }
+.tc-trip-writing > span { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: #ffd481; font-size: 13px; font-weight: 700; }
+.tc-trip-credit { position: absolute; right: 0; bottom: 0; display: grid; place-content: center; width: 44px; height: 44px; color: white; font-size: 16px; text-shadow: 0 0 4px black; text-decoration: none; }
+.tc-trip-picker { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #52676b; }
+.tc-trip-picker button { width: 46px; height: 44px; color: #eef6e9; }
+.tc-trip-picker > div { display: flex; gap: 9px; align-items: center; font-size: 12px; color: #d4e5e2; }
+.tc-trip-dots { display: flex; gap: 3px; }
+.tc-trip-dots i { background: #718687; width: 5px; height: 5px; border-radius: 6px; }
+.tc-trip-dots i.active { background: #ffca68; width: 12px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .tc-trip-board { min-height: 78px; padding: 7px 12px; }
+  .tc-trip-writing strong { font-size: 27px; }
+  .earth-intro:has(.tc-featured) h1 { font-size: 34px; margin-bottom: 5px; }
+  .tc-trip-picker > div { font-size: 10px; gap: 3px; }
+}
+.country-panel .tc-country-challenge { width: 100%; min-height: 58px; margin: 8px 0; padding: 8px 12px; justify-content: flex-start; border: 1px solid #648f83; border-radius: 9px; background: #1e403e; color: #e4f2d8; gap: 12px; text-align: left; }
+.tc-country-challenge > span { display: grid; gap: 2px; flex: 1; }
+.tc-country-challenge strong { font-size: 14px; }
+.tc-country-challenge small { font-size: 12px; color: #cae0d5; }
+.screen-dispatch .gamehud, .screen-dispatch .game-mapfoot { display: none; }

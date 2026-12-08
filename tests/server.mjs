@@ -11,6 +11,7 @@ export async function serve() {
     ".svg": "image/svg+xml",
     ".webp": "image/webp",
     ".png": "image/png",
+    ".mp3": "audio/mpeg",
     ".webmanifest": "application/manifest+json",
     ".woff2": "font/woff2",
   };

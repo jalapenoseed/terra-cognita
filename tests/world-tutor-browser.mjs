@@ -28,10 +28,137 @@ async function reply(page, value) {
   await button(page, "Check my reply").click();
   await page.locator(".wt-feedback").waitFor();
 }
+const dispatchDestinations = {
+  "jpn-capital": "kyoto", "jpn-pilgrimage": "fuji", "jpn-peace": "hiroshima",
+  "mex-metropolis": "teotihuacan", "mex-yucatan": "chichen", "mex-mountain": "monte-alban",
+  "ken-highlands": "mount-kenya", "ken-swahili": "lamu", "ken-port": "fort-jesus",
+  "kor-palace": "changdeokgung", "kor-silla": "gyeongju", "kor-volcano": "jeju",
+};
+async function runDispatch(page, countryId, wrongFirst = false) {
+  const beforeLesson = await state(page), beforeJournal = await journal(page);
+  const input = page.locator("#tutor-answer");
+  const draftBefore = await input.count() ? await input.inputValue() : null;
+  await button(page, "Map challenge").click();
+  const dispatch = page.getByTestId("atlas-dispatch");
+  await dispatch.waitFor();
+  assert.equal(await dispatch.getAttribute("data-country"), countryId);
+  assert.equal(await dispatch.getAttribute("aria-modal"), "true");
+  assert(await dispatch.evaluate(dialog => dialog.contains(document.activeElement)), "dispatch should receive keyboard focus");
+  assert.equal(await page.getByTestId("dispatch-explanation").count(), 0, "the clue must not reveal its explanation before an answer");
+  await page.getByRole("button", { name: "Whole country", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Whole country", exact: true }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Regional view", exact: true }).click();
+  const close = dispatch.getByRole("button", { name: "Return to your conversation", exact: true });
+  await close.focus();
+  await close.press("Shift+Tab");
+  assert(await dispatch.evaluate(dialog => dialog.contains(document.activeElement)), "dispatch must retain focus when tabbing backward");
+  await noOverflow(page, countryId + " map challenge");
+  await page.screenshot({ path: `${resultsDir}/dispatch-${countryId}-clue.png`, fullPage: true, animations: "disabled" });
+  const clues = [];
+  while (await dispatch.getAttribute("data-phase") !== "complete") {
+    assert(clues.length < 6, "dispatch retries must be bounded");
+    const id = await dispatch.getAttribute("data-question");
+    const correct = dispatchDestinations[id];
+    assert(correct, "unknown or mismatched historical clue: " + id);
+    clues.push(id);
+    const beforeText = await dispatch.innerText();
+    if (wrongFirst && clues.length === 1) {
+      const choices = page.locator('[data-testid^="dispatch-pin-"]');
+      const wrong = await choices.evaluateAll((nodes, correct) => nodes.find(node => node.getAttribute("data-testid") !== `dispatch-pin-${correct}`).getAttribute("data-testid"), correct);
+      await page.getByTestId(wrong).click();
+    } else {
+      const pick = page.getByTestId(`${clues.length % 2 ? "dispatch-pin" : "dispatch-choice"}-${correct}`);
+      if (clues.length % 2) await pick.click();
+      else { await pick.focus(); await pick.press("Enter"); }
+    }
+    await page.locator('[data-testid="atlas-dispatch"][data-phase="feedback"]').waitFor();
+    const explanation = page.getByTestId("dispatch-explanation");
+    const explanationText = await explanation.locator("p").first().innerText();
+    assert(!beforeText.includes(explanationText), "the answer explanation must appear only after choosing");
+    assert(await page.getByTestId(`dispatch-pin-${correct}`).isDisabled(), "graded map pins must reject a second answer");
+    assert(await page.getByTestId(`dispatch-choice-${correct}`).isDisabled(), "graded list answers must reject a second answer");
+    const sourceToggle = explanation.locator("summary");
+    await sourceToggle.click();
+    const historySource = explanation.getByRole("link", { name: "UNESCO: site history", exact: true });
+    assert((await historySource.getAttribute("href")).startsWith("https://whc.unesco.org/en/list/"), "feedback must expose its historical source");
+    await sourceToggle.focus();
+    await sourceToggle.press("Tab");
+    assert(await historySource.evaluate(link => document.activeElement === link), "keyboard users must be able to reach source links from the disclosure");
+    await explanation.getByRole("button", { name: /^(Next clue|Finish dispatch)$/ }).click();
+  }
+  assert.equal(new Set(clues).size, 3);
+  assert.equal(clues.length, wrongFirst ? 4 : 3, "a missed clue should return once after the other destinations");
+  assert.equal(await dispatch.locator(".ad-score strong").innerText(), `${wrongFirst ? 2 : 3} / 3`, "retry success cannot inflate the first-attempt score");
+  const saved = await page.evaluate(id => JSON.parse(localStorage.getItem(`terra-cognita.dispatch.v1:${id}`)), countryId);
+  assert.equal(saved.firstTry, wrongFirst ? 2 : 3);
+  assert(Number.isFinite(Date.parse(saved.completedAt)));
+  assert.deepEqual(await journal(page), beforeJournal, "historical map practice must not alter language mastery or XP");
+  assert.deepEqual(await state(page), beforeLesson, "dispatch must preserve the current language turn");
+  await page.screenshot({ path: `${resultsDir}/dispatch-${countryId}-result.png`, fullPage: true, animations: "disabled" });
+  await dispatch.locator(".ad-message").getByRole("button", { name: "Return to your conversation", exact: true }).click();
+  await dispatch.waitFor({ state: "detached" });
+  if (draftBefore !== null) assert.equal(await input.inputValue(), draftBefore, "returning from map practice must preserve the unfinished reply");
+  await page.waitForFunction(() => document.activeElement?.textContent?.includes("Map challenge"));
+  if (wrongFirst) {
+    await button(page, "Map challenge").click();
+    await dispatch.waitFor();
+    await page.keyboard.press("Escape");
+    await dispatch.waitFor({ state: "detached" });
+    assert.deepEqual(await state(page), beforeLesson, "Escape should return to the same language turn");
+    if (draftBefore !== null) assert.equal(await input.inputValue(), draftBefore);
+  }
+}
+async function rehearse(page) {
+  await button(page, "Build from memory").click();
+  const panel = page.getByTestId("phrase-rehearsal");
+  await panel.waitFor();
+  assert.equal(await page.getByTestId("model-phrase").count(), 0, "building from memory must hide the phrase model");
+  const lessonBefore = await state(page), journalBefore = await journal(page);
+  const native = lessonBefore.steps[lessonBefore.index].native.replace(/\s/gu, "");
+  const pieces = await panel.getByRole("button", { name: /^Choose piece \d+:/ }).evaluateAll(nodes => nodes.map(node => ({
+    name: node.getAttribute("aria-label"), text: node.getAttribute("aria-label").replace(/^Choose piece \d+:\s*/, "").replace(/\s/gu, ""),
+  })));
+  assert(pieces.length >= 2, "rehearsal should break the phrase into useful pieces");
+  let remaining = native;
+  const available = [...pieces], ordered = [];
+  while (available.length) {
+    const candidates = available.filter(p => remaining.startsWith(p.text)).sort((a,b) => b.text.length-a.text.length);
+    assert(candidates.length, "displayed pieces must reassemble the taught native phrase");
+    const selected = candidates[0];
+    ordered.push(selected); remaining = remaining.slice(selected.text.length);
+    available.splice(available.indexOf(selected), 1);
+  }
+  assert.equal(remaining, "");
+  await panel.getByRole("button", { name: ordered[0].name, exact: true }).click();
+  const selected = await panel.getByRole("button", { name: /^Remove piece \d+:/ }).allTextContents();
+  await page.getByRole("button", { name: "Radio", exact: true }).click();
+  assert.deepEqual(await panel.getByRole("button", { name: /^Remove piece \d+:/ }).allTextContents(), selected, "mode switching must preserve a rehearsal in progress");
+  await page.reload();
+  await page.getByTestId("phrase-rehearsal").waitFor();
+  assert.deepEqual(await panel.getByRole("button", { name: /^Remove piece \d+:/ }).allTextContents(), selected, "reload must restore rehearsal pieces");
+  assert.deepEqual(await state(page), lessonBefore, "rehearsal cannot advance or grade the language journey");
+  await page.getByRole("button", { name: "Street", exact: true }).click();
+  await panel.getByRole("button", { name: "Reset phrase", exact: true }).click();
+  for (const piece of [...ordered].reverse()) await panel.getByRole("button", { name: piece.name, exact: true }).click();
+  await panel.getByRole("button", { name: "Check phrase", exact: true }).click();
+  assert.equal(await panel.getAttribute("data-complete"), "false", "out-of-order pieces cannot complete rehearsal");
+  assert.deepEqual(await journal(page), journalBefore, "rehearsal mistakes cannot count as a recall attempt");
+  await panel.getByRole("button", { name: "Reset phrase", exact: true }).click();
+  for (const piece of ordered) await panel.getByRole("button", { name: piece.name, exact: true }).click();
+  await panel.getByRole("button", { name: "Check phrase", exact: true }).click();
+  assert.equal(await panel.getAttribute("data-complete"), "true", "correct phrase assembly must receive practice feedback");
+  assert.deepEqual(await journal(page), journalBefore, "guided phrase assembly cannot earn unaided mastery");
+  assert.deepEqual(await state(page), lessonBefore);
+  await noOverflow(page, "390px phrase rehearsal");
+  await page.screenshot({ path: `${resultsDir}/tutor-rehearsal-phone.png`, fullPage: true, animations: "disabled" });
+  await button(page, "View model phrase").click();
+  assert.equal(await page.getByTestId("model-phrase").locator(".wt-phrase strong").innerText(), lessonBefore.steps[lessonBefore.index].native, "the model phrase should remain available on request");
+  assert.deepEqual(await journal(page), journalBefore);
+}
 async function noOverflow(page, label) {
   const width = page.viewportSize().width;
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + " page scrolls horizontally");
-  const boxes = await page.locator(".world-tutor button:visible, .world-tutor input:visible").evaluateAll(nodes => nodes.map(n => {
+  const boxes = await page.locator(".world-tutor button:visible, .world-tutor input:visible, .atlas-dispatch button:visible").evaluateAll(nodes => nodes.map(n => {
     const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, name: n.textContent };
   }));
   assert(boxes.every(r => r.left >= -1 && r.right <= width + 1), label + " control exceeds viewport: " + JSON.stringify(boxes));
@@ -44,10 +171,22 @@ try {
   catch (error) { if (error.code !== "EPERM") throw error; }
   mkdirSync(resultsDir, { recursive: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await context.addInitScript(() => {
+    window.__tutorMedia = [];
+    const originalPlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(...args) {
+      if (this.src.includes("/voice/ja/")) window.__tutorMedia.push(this);
+      return originalPlay.apply(this, args);
+    };
+  });
   const page = await context.newPage();
   activePage = page;
   page.setDefaultTimeout(15000);
   page.on("pageerror", error => errors.push(error.message));
+  await page.goto(server.url + "/#world");
+  await page.getByRole("button", { name: "Start Japan journey in Japanese", exact: true }).click();
+  await page.locator(".wt-arrival").waitFor();
+  assert(page.url().endsWith("#tutor/JPN"), "featured destination must board a playable country journey");
   await page.goto(server.url + "/#atlas/JPN");
   await button(page, "Play Japan").click();
   await page.locator(".wt-arrival").waitFor();
@@ -63,6 +202,20 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByTestId("street-interact").click();
   assert.equal((await state(page)).steps[0].kind, "teach");
+  const journalBeforeVoice = await journal(page);
+  await button(page, "Hear it slowly").click();
+  const canDecodeMp3 = await page.evaluate(() => new Audio().canPlayType("audio/mpeg") !== "");
+  if (kind === "chromium" || canDecodeMp3) {
+    await page.waitForFunction(() => window.__tutorMedia.some(media => /\/voice\/ja\/train-station\.mp3$/.test(media.currentSrc || media.src) && Number.isFinite(media.duration) && media.duration > 0 && media.currentTime > 0));
+    const audio = await page.evaluate(() => {
+      const media = window.__tutorMedia.find(media => media.src.endsWith("/voice/ja/train-station.mp3"));
+      return { duration: media.duration, readyState: media.readyState, played: media.played.length };
+    });
+    assert(audio.duration > .2 && audio.readyState >= 2 && audio.played > 0, "the committed Japanese clip must actually decode and play");
+    console.log("PASS", kind, "recorded Japanese clip decoded and played", audio);
+  } else console.log("SKIP", kind, "MP3 decode unavailable in this browser build");
+  assert.deepEqual(await journal(page), journalBeforeVoice, "hearing a model phrase cannot grade recall");
+  await rehearse(page);
   while ((await state(page)).steps[(await state(page)).index].kind === "teach") await next(page);
 
   const before = await state(page);
@@ -147,6 +300,10 @@ try {
   const replyInput = page.getByRole("textbox", { name: "Your reply in Japanese", exact: true });
   await replyInput.fill(draft);
   const switchingState = await state(page);
+  await page.reload();
+  await replyInput.waitFor();
+  assert.equal(await replyInput.inputValue(), draft, "reload must preserve an unfinished written reply");
+  assert.deepEqual(await state(page), switchingState, "restoring a reply cannot grade it");
   await page.getByRole("button", { name: "Radio", exact: true }).click();
   assert.equal(await page.locator(".world-tutor").getAttribute("data-mode"), "radio");
   assert.equal(await page.getByRole("button", { name: "Radio", exact: true }).getAttribute("aria-pressed"), "true");
@@ -182,6 +339,7 @@ try {
   assert.equal(await replyInput.inputValue(), draft);
   await page.getByRole("button", { name: "Enable sound effects", exact: true }).click();
   assert.deepEqual(await state(page), switchingState, "audio settings cannot change a reply or its grade");
+  await runDispatch(page, "JPN", true);
   await context.close();
 
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -239,8 +397,19 @@ try {
   await receiver.setViewportSize({ width: 320, height: 740 });
   await noOverflow(receiver, "320px radio teaching");
   await receiverContext.close();
+  for (const countryId of ["MEX", "KEN", "KOR"]) {
+    const dispatchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const country = await dispatchContext.newPage();
+    activePage = country;
+    country.setDefaultTimeout(15000);
+    country.on("pageerror", error => errors.push(error.message));
+    await country.goto(server.url + "/#tutor/" + countryId);
+    await country.getByTestId("street-interact").waitFor();
+    await runDispatch(country, countryId);
+    await dispatchContext.close();
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS", kind, "local story: contextual teaching, written recall, romanization, assisted scoring, delayed retry, saved resume, bounded completion phone/desktop layout, interactive Street and tuned Radio modes");
+  console.log("PASS", kind, "local story: contextual teaching, written recall, romanization, assisted scoring, delayed retry, saved resume, bounded completion, two-view phrase rehearsal, draft persistence, four-country history/geography dispatch, phone/desktop layout, interactive Street and tuned Radio modes");
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: `${resultsDir}/tutor-failure.png`, fullPage: true, animations: "disabled" }).catch(() => {});

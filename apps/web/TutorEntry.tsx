@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, Ticket } from "lucide-react";
 import type { Country, Pack } from "./types";
 import { languageNames } from "./types";
 import WorldTutor from "./WorldTutor";
-import "./tutor-entry.css";
 
 const loaders = import.meta.glob<Pack>("../../content/lingua/??.json", { import: "default" });
 type Props = {

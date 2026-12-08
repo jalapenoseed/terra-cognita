@@ -3,6 +3,51 @@ type Result = "unaided" | "assisted" | "miss";
 
 // Authored responses describe this imagined encounter, never a real travel fact.
 const reactions: Record<string, Record<Result, string>> = {
+  "next-train": {
+    unaided: "The clerk points to the next departure on the board.",
+    assisted: "The clerk waits while you find the question, then points out the next train.",
+    miss: "The clerk circles the next departure. Ask when that train leaves.",
+  },
+  platform: {
+    unaided: "The clerk turns your ticket over and writes the platform number.",
+    assisted: "You check the word for platform. The clerk writes the number on your ticket.",
+    miss: "The clerk points to two platforms. Ask which one you need.",
+  },
+  "return-ticket": {
+    unaided: "The clerk slides the outward and return tickets under the glass.",
+    assisted: "You check your phrasebook and receive both parts of the ticket.",
+    miss: "The clerk traces a journey out and back. Ask for a round trip.",
+  },
+  coffee: {
+    unaided: "The host sets a cup of coffee on the counter.",
+    assisted: "You glance at your notes. The host pours your coffee.",
+    miss: "The host lifts the coffee pot and waits for your order.",
+  },
+  takeaway: {
+    unaided: "The host folds the paper bag and hands you your order.",
+    assisted: "You check how to say it. The host packs your food to go.",
+    miss: "The host points to a plate, then a paper bag. Say that you want to take it with you.",
+  },
+  delicious: {
+    unaided: "The host grins and passes your compliment to the cook.",
+    assisted: "You find the words in your notes and the cook gives you a wave.",
+    miss: "The cook looks up from the stove. Tell them how good the meal was.",
+  },
+  "little-language": {
+    unaided: "Your host nods and takes the next sentence slowly.",
+    assisted: "You explain with help from your notes. Your host slows down.",
+    miss: "Your host waits. Explain that you speak a little of the language.",
+  },
+  "not-understand": {
+    unaided: "Your host picks up a map and explains again with a gesture.",
+    assisted: "You find the phrase and your host tries a simpler explanation.",
+    miss: "Your host notices the puzzled look. Tell them you don’t understand.",
+  },
+  "meet-tomorrow": {
+    unaided: "Your host points to tomorrow on the calendar and nods.",
+    assisted: "With your phrasebook open, you arrange to meet the next day.",
+    miss: "Your host taps tomorrow’s date. Ask about meeting then.",
+  },
   "train-station": {
     unaided: "The street guide turns the map toward you and traces a route to the station.",
     assisted: "You check your phrasebook. The guide waits, then traces the station route on the map.",

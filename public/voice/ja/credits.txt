@@ -1,0 +1,3 @@
+Terra Cognita • Night Line
+Six authored Japanese travel phrases synthesized for this game with ElevenLabs.
+Voice: Goriasu – Calm, Clear and Measured. Model: eleven_v4.

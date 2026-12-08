@@ -1,3 +1,5 @@
+import "./tutor-entry.css";
+import { hasAtlasDispatch } from "../../packages/atlas-dispatch/catalog";
 import React, {
   lazy,
   Suspense,
@@ -97,6 +99,7 @@ import "./atlas-edition.css";
 import "./journey.css";
 import "./expedition.css";
 import "./explore.css";
+const AtlasDispatch = lazy(() => import("./AtlasDispatch"));
 const TutorEntry = lazy(() => import("./TutorEntry"));
 const CountryRun = lazy(() => import("./CountryRun"));
 const Lingua = lazy(() => import("./Lingua"));
@@ -237,7 +240,8 @@ function App() {
   const tripOpen = screen === "trips";
   const tutorOpen = screen === "tutor";
   const runOpen = screen === "expedition";
-  const modal = screen !== "atlas" && !mapRound && !tripOpen && !runOpen && !tutorOpen;
+  const dispatchOpen = screen === "dispatch";
+  const modal = screen !== "atlas" && !mapRound && !tripOpen && !runOpen && !tutorOpen && !dispatchOpen;
   const stampedPlaces = useMemo(
     () => new Set(profile.stamps),
     [profile.stamps],
@@ -566,7 +570,7 @@ function App() {
   function close() {
     if (
       c &&
-      (screen === "expedition" || screen === "tutor" ||
+      (screen === "expedition" || screen === "tutor" || screen === "dispatch" ||
         screen === "trips" ||
         (screen !== "atlas" && address.level === "country" && !marker))
     ) {
@@ -1107,7 +1111,7 @@ function App() {
               tripOpen ||
               mapRound ||
               runOpen ||
-              tutorOpen ||
+              tutorOpen || dispatchOpen ||
               modal ||
               address.level !== "country"
                 ? undefined
@@ -1272,13 +1276,23 @@ function App() {
               open("history", { historyCountry: c.iso2 || c.id })
             }
             onGeography={() => open("practice")}
+            onMapChallenge={hasAtlasDispatch(c.id, c) ? () => open("dispatch", {id:c.id, address:{level:"country"}}) : undefined}
             onPhrase={(code) =>
               open("languages", { lang: code, context: c.name })
             }
             onRun={() => enterCountry(c)}
-            onStartStory={() => enterCountry(countries.find(x => x.id === "JPN") || c)}
+            onStartStory={(country) => enterCountry(country)}
             onSite={(point, name) => visit(c, point, name)}
           />
+        )}
+        {dispatchOpen && (
+          <section className="tutor-dock" aria-label={c.name + " map challenge"} key={c.id}>
+            <Suspense fallback={<p className="run-loading">Unfolding your map…</p>}>
+              {hasAtlasDispatch(c.id, c)
+                ? <AtlasDispatch countryId={c.id} country={c} onCloseLabel="Back to map" onClose={close} onCue={(cue) => playExpeditionCue(cue, profile.settings.sound)} />
+                : <div className="tutor-arrival"><div className="tutor-departure"><h1>{c.name}</h1><p>Explore this country’s field guide and try its geography questions.</p><button onClick={() => open("practice")}>Start field exercise</button><button className="tutor-back" onClick={close}>Back to map</button></div></div>}
+            </Suspense>
+          </section>
         )}
         {tutorOpen && (
           <section className="tutor-dock" aria-label={c.name + " local story"} key={c.id}>
@@ -1408,6 +1422,7 @@ function App() {
                 atlas: "World atlas",
                 expedition: "Country expedition",
                 tutor: "Local story",
+                dispatch: "Map challenge",
               }[screen]
             }
             className={"sheet sheet-" + screen}

@@ -1,9 +1,12 @@
+import { useTutorVoice } from "./useTutorVoice";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Coffee, Lightbulb, Moon, Radio, RotateCcw, Ticket, TrainFront, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Coffee, Lightbulb, Moon, Radio, RotateCcw, MapPin, Ticket, TrainFront, Volume2, VolumeX } from "lucide-react";
 import type { Country, Pack } from "./types";
 import TutorStreet from "./TutorStreet";
 import TutorRadio from "./TutorRadio";
 import TutorTickets from "./TutorTickets";
+import PhraseRehearsal from "./PhraseRehearsal";
+import AtlasDispatch, { hasAtlasDispatch } from "./AtlasDispatch";
 import { encounterReaction } from "./tutor-reactions";
 import { playExpeditionCue, playTutorProp } from "./audio";
 import {
@@ -27,32 +30,6 @@ const locations = [
   { id: "evening", name: "After sunset", icon: Moon, goal: "Make a connection before you go" },
 ] as const;
 
-function useTutorVoice(pack: Pack) {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [message, setMessage] = useState("");
-  useEffect(() => {
-    const synth = window.speechSynthesis;
-    if (!synth) return;
-    const refresh = () => setVoices(synth.getVoices());
-    refresh();
-    synth.addEventListener("voiceschanged", refresh);
-    return () => { synth.removeEventListener("voiceschanged", refresh); synth.cancel(); };
-  }, []);
-  const voice = voices.find(v => v.lang.replace(/_/g, "-").toLowerCase() === pack.locale.toLowerCase())
-    || voices.find(v => v.lang.split(/[-_]/)[0].toLowerCase() === pack.code);
-  function speak(text: string) {
-    if (!voice) { setMessage(`This device has no ${pack.name} voice. You can still read and practice.`); return; }
-    try {
-      window.speechSynthesis.cancel();
-      const speech = new SpeechSynthesisUtterance(text);
-      speech.voice = voice; speech.lang = voice.lang; speech.rate = 0.82;
-      speech.onerror = e => { if (!["canceled", "interrupted"].includes(e.error)) setMessage("Playback was interrupted. Try again or read the phrase."); };
-      setMessage(""); window.speechSynthesis.speak(speech);
-    } catch { setMessage("Voice playback is unavailable on this device."); }
-  }
-  return { speak, message, clear: () => { setMessage(""); window.speechSynthesis?.cancel(); } };
-}
-
 export default function WorldTutor(props: Props) {
   return <TutorJourney key={props.country.id + props.pack.code} {...props} />;
 }
@@ -61,7 +38,20 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
   const [session, setSession] = useState<TutorSession | null>(() => {
     try { return readTutorSession(localStorage.getItem(storageKey), pack); } catch { return null; }
   });
-  const [typed, setTyped] = useState("");
+  const step = session?.steps[session.index];
+  const draftId = session && !session.complete && step ? `${session.index}:${step.id}` : "";
+  const draftStorageKey = `${storageKey}:draft`;
+  const [draft, setDraft] = useState<{ id: string; text: string }>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftStorageKey) || "null");
+      if (saved?.id === draftId && typeof saved.text === "string" && saved.text.length <= 350) return saved;
+    } catch { /* A missing draft never prevents a lesson. */ }
+    return { id: draftId, text: "" };
+  });
+  const typed = draft.id === draftId ? draft.text : "";
+  const setTyped = (text: string) => setDraft({ id: draftId, text });
+  const [dispatchOpen, setDispatchOpen] = useState(false);
+  const dispatchTrigger = useRef<HTMLButtonElement>(null);
   const [saveMessage, setSaveMessage] = useState("");
   const [hintOpen, setHintOpen] = useState(false);
   const [mode, setMode] = useState<"street" | "radio">(() =>
@@ -79,7 +69,6 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
   const heading = useRef<HTMLHeadingElement>(null);
   const live = useRef<TutorSession | null>(session);
   const voice = useTutorVoice(pack);
-  const step = session?.steps[session.index];
   const scene = step?.scene || "station";
   const location = locations.find(l => l.id === scene) || locations[0];
   const LocationIcon = location.icon;
@@ -92,12 +81,22 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     catch { setSaveMessage("Your journey is playable, but this browser could not save it."); }
   }
   function start(difficulty: "guided" | "recall") {
-    voice.clear(); setTyped(""); setHintOpen(false); commit(createTutorSession(pack, difficulty, mastery)); cue("travel");
+    voice.clear(); setDraft({ id: "", text: "" }); setHintOpen(false); commit(createTutorSession(pack, difficulty, mastery)); cue("travel");
   }
   useEffect(() => {
-    setTyped(""); setHintOpen(false); voice.clear();
+    setHintOpen(false); voice.clear();
     if (session) heading.current?.focus({ preventScroll: true });
   }, [session?.index, session?.complete]);
+  useEffect(() => {
+    try {
+      if (step?.kind === "recall" && !session?.feedback && !session?.complete) localStorage.setItem(draftStorageKey, JSON.stringify({ id: draftId, text: typed }));
+      else localStorage.removeItem(draftStorageKey);
+    } catch { /* The answer remains editable when browser storage is unavailable. */ }
+  }, [typed, draftId, session?.feedback, session?.complete]);
+  function closeDispatch() {
+    setDispatchOpen(false);
+    requestAnimationFrame(() => dispatchTrigger.current?.focus({ preventScroll: true }));
+  }
   function reveal() {
     if (!live.current || !step || step.kind === "teach" || live.current.feedback) return;
     commit(hintTutor(live.current)); setHintOpen(true);
@@ -155,7 +154,8 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     seed: country.id, reaction, location: city, onInteract: interact, interactLabel,
   } as const;
   return (
-    <section data-mode={mode} className={`world-tutor ${reducedMotion ? "wt-still" : ""}`} aria-label={`Local story in ${country.name}`}>
+    <section data-mode={mode} data-phase={!session ? "arrival" : session.complete ? "complete" : step?.kind} className={`world-tutor ${reducedMotion ? "wt-still" : ""}`} aria-label={`Local story in ${country.name}`}>
+      <div className="wt-game-content" ref={node => { if (node) node.inert = dispatchOpen; }} aria-hidden={dispatchOpen || undefined}>
       <header className="wt-header">
         <button className="wt-icon" onClick={onLeave} aria-label="Return to world map"><ArrowLeft size={19} /></button>
         <div className="wt-brand"><strong>{country.name}</strong><span>{pack.name}</span></div>
@@ -186,11 +186,10 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
             <div className="wt-encounter-top"><span><LocationIcon size={16}/> {step.npc}</span><small>{session.index + 1} / {session.steps.length}</small></div>
             <div className="wt-progress" aria-label={`${Math.round(progress * 100)} percent through journey`}><span style={{ width: `${progress * 100}%` }} /></div>
             <div className="wt-dialogue" key={step.id + session.index} data-testid="tutor-step" data-concept={step.conceptId} data-kind={step.kind}>
+              <div className="wt-turn-label"><span>{step.kind === "teach" ? "Meet the phrase" : feedback ? "The conversation continues" : "Your turn to speak"}</span>{step.kind === "recall" && !feedback && <small>From memory</small>}</div>
               <h2 ref={heading} tabIndex={-1}>{step.prompt}</h2>
               {step.kind === "teach" ? <>
-                <Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />
-                {step.note && <p className="wt-language-note">{step.note}</p>}
-                <div className="wt-study-actions"><button className="wt-subtle" onClick={hear}><Volume2 size={16} /> Hear it slowly</button><button className="wt-primary" onClick={advance}><Ticket size={17}/> Pocket this phrase <ArrowRight size={17} /></button></div>
+                <PhraseRehearsal key={step.id + step.native} native={step.native} english={step.english} locale={pack.locale} storageKey={`${storageKey}:rehearsal:${step.id}`} onTap={() => playExpeditionCue("select", soundEnabled)} onHear={hear} onPocket={advance} model={<><Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />{step.note && <p className="wt-language-note">{step.note}</p>}</>} />
               </> : !feedback ? <form onSubmit={submit}>
                 <label className="wt-input-label" htmlFor="tutor-answer">Your reply in {pack.name}</label>
                 <div className="wt-input-wrap"><input id="tutor-answer" ref={input} value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); }} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={350} placeholder={pack.romanization ? "Type in script or romanization…" : "What do you say?"} /><button type="submit" className="wt-send" aria-label="Check my reply" disabled={!typed.trim()}><ArrowRight size={21} /></button></div>
@@ -206,9 +205,11 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
           </>}
         </div>
         </div>
-        <footer className="wt-footer"><button onClick={onDossier}><BookOpen size={14}/> {country.name} field guide</button><button onClick={openPhrasebook}>Open phrasebook <BookOpen size={14}/></button></footer>
+        <footer className="wt-footer">{hasAtlasDispatch(country.id, country) && <button ref={dispatchTrigger} onClick={() => { voice.clear(); setDispatchOpen(true); }}><MapPin size={16} /> Map challenge</button>}<button onClick={onDossier}><BookOpen size={14}/> {country.name} field guide</button><button onClick={openPhrasebook}>Open phrasebook <BookOpen size={14}/></button></footer>
         {(saveMessage || voice.message) && <p className="wt-device-message" role="status">{[saveMessage, voice.message].filter(Boolean).join(" ")}</p>}
       </div>
+      </div>
+      {dispatchOpen && <AtlasDispatch countryId={country.id} country={country} onCloseLabel="Return to your conversation" onClose={closeDispatch} onCue={cue} />}
     </section>
   );
 }

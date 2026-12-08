@@ -1,5 +1,6 @@
 import { accepts, conceptMap, scenes } from "../lingua";
 import type { Pack } from "../../apps/web/types";
+import supplementalTravel from "../../content/lingua/tutor-travel.json";
 
 export type Difficulty = "guided" | "recall";
 export type TutorScene = "station" | "cafe" | "evening";
@@ -40,6 +41,10 @@ export type TutorSession = {
 };
 export type TutorMastery = Record<string, number | { right: number; due?: number }>;
 
+type SupplementalForm = { native: string; variants: string[]; note: string; romanization?: string; english?: string; prompt?: string };
+type SupplementalConcept = { id: string; scene: TutorScene; english: string; prompt: string; forms: Record<string, SupplementalForm> };
+const supplement = new Map((supplementalTravel.concepts as SupplementalConcept[]).map((concept) => [concept.id, concept]));
+
 const route: {
   scene: TutorScene;
   curriculum: string;
@@ -47,36 +52,48 @@ const route: {
   npc: string;
   preferred: string[];
 }[] = [
-  { scene: "station", curriculum: "station", context: "Your train is leaving soon. Find the station and speak to the ticket clerk.", npc: "Station guide", preferred: ["train-station", "one-ticket", "what-time", "left", "right", "bus-airport", "bathroom"] },
-  { scene: "cafe", curriculum: "cafe", context: "You have time for a meal before continuing. Make yourself understood at a small café.", npc: "Café host", preferred: ["water", "bill", "table-two", "menu", "no-meat", "contains-milk"] },
-  { scene: "evening", curriculum: "arrival", context: "Your host meets you as evening falls. Get acquainted before tomorrow's journey.", npc: "Evening host", preferred: ["good-evening", "see-you-tomorrow", "my-name", "your-name", "nice-to-meet", "where-from", "hello", "goodbye"] },
+  { scene: "station", curriculum: "station", context: "Your train is leaving soon. Find the station and speak to the ticket clerk.", npc: "Station guide", preferred: ["train-station", "one-ticket", "next-train", "platform", "return-ticket", "what-time", "left", "right", "bus-airport", "bathroom"] },
+  { scene: "cafe", curriculum: "cafe", context: "You have time for a meal before continuing. Make yourself understood at a small café.", npc: "Café host", preferred: ["water", "bill", "coffee", "takeaway", "delicious", "table-two", "menu", "no-meat", "contains-milk"] },
+  { scene: "evening", curriculum: "arrival", context: "Your host meets you as evening falls. Get acquainted before tomorrow's journey.", npc: "Evening host", preferred: ["good-evening", "see-you-tomorrow", "little-language", "not-understand", "meet-tomorrow", "my-name", "your-name", "nice-to-meet", "where-from", "hello", "goodbye"] },
 ];
+
+function hasPhrase(pack: Pack, conceptId: string) {
+  return !!(pack.phrases[conceptId] || supplement.get(conceptId)?.forms[pack.code]?.native);
+}
 
 function makeStep(pack: Pack, scene: TutorScene, conceptId: string, kind: TutorStep["kind"], retry = false): TutorStep {
   const place = route.find((r) => r.scene === scene)!;
   const curriculum = scenes.find((s) => s.id === place.curriculum)!;
+  const extra = supplement.get(conceptId);
+  const form = extra?.forms[pack.code];
+  const native = form?.native ?? pack.phrases[conceptId];
   return {
     id: `${scene}:${conceptId}:${kind}${retry ? ":retry" : ""}`,
     conceptId, scene, kind, retry,
-    prompt: curriculum.prompts[conceptId],
+    prompt: form?.prompt ?? extra?.prompt ?? curriculum.prompts[conceptId],
     context: place.context, npc: place.npc,
-    english: conceptMap.get(conceptId)!.english,
-    native: pack.phrases[conceptId],
-    romanization: pack.romanization?.[conceptId],
-    accepted: [pack.phrases[conceptId], ...(pack.variants[conceptId] ?? [])],
-    note: pack.notes[conceptId], code: pack.code, locale: pack.locale,
+    english: form?.english ?? extra?.english ?? conceptMap.get(conceptId)!.english,
+    native,
+    romanization: form?.romanization ?? pack.romanization?.[conceptId],
+    accepted: [native, ...(form?.variants ?? pack.variants[conceptId] ?? [])],
+    note: form?.note ?? pack.notes[conceptId], code: pack.code, locale: pack.locale,
   };
 }
 
-/** Prioritize overdue phrases, then unseen phrases, then those with less practice. */
+/** Mix one overdue review with new material; a review backlog cannot hide unseen phrases forever. */
 export function buildJourney(pack: Pack, difficulty: Difficulty, mastery: TutorMastery = {}, now = Date.now()): TutorStep[] {
   return route.flatMap((place) => {
-    const selected = place.preferred.filter((id) => !!pack.phrases[id]).map((id, order) => {
+    const ranked = place.preferred.filter((id) => hasPhrase(pack, id)).map((id, order) => {
       const entry = mastery[id] ?? mastery[`lang:${pack.code}:${id}`];
       const right = typeof entry === "number" ? entry : entry?.right ?? 0;
       const due = typeof entry === "object" ? entry.due : undefined;
       return { id, order, right, priority: due !== undefined && due <= now ? 0 : entry === undefined ? 1 : 2, due: due ?? Infinity };
-    }).sort((a, b) => a.priority - b.priority || (a.priority === 0 ? a.due - b.due : 0) || a.right - b.right || a.order - b.order).slice(0, 2);
+    }).sort((a, b) => a.priority - b.priority || (a.priority === 0 ? a.due - b.due : 0) || a.right - b.right || a.order - b.order);
+    const due = ranked.filter((item) => item.priority === 0);
+    const unseen = ranked.filter((item) => item.priority === 1);
+    const selected = due.length && unseen.length
+      ? [due[0], unseen[0]]
+      : ranked.slice(0, 2);
     const teaching = difficulty === "guided" ? selected.map(({ id }) => makeStep(pack, place.scene, id, "teach")) : [];
     return [...teaching, ...selected.map(({ id }) => makeStep(pack, place.scene, id, "recall"))];
   });
@@ -143,7 +160,7 @@ export function readTutorSession(raw: string | null, pack: Pack): TutorSession |
     const steps: TutorStep[] = [];
     for (const saved of data.steps) {
       const place = route.find((r) => r.scene === saved?.scene);
-      if (!place || !place.preferred.includes(saved.conceptId) || !["teach", "recall"].includes(saved.kind) || !pack.phrases[saved.conceptId] || (saved.retry !== undefined && typeof saved.retry !== "boolean")) return null;
+      if (!place || !place.preferred.includes(saved.conceptId) || !["teach", "recall"].includes(saved.kind) || !hasPhrase(pack, saved.conceptId) || (saved.retry !== undefined && typeof saved.retry !== "boolean")) return null;
       const step = makeStep(pack, place.scene, saved.conceptId, saved.kind, !!saved.retry);
       if (saved.id !== step.id || steps.some((s) => s.id === step.id)) return null;
       steps.push(step);
