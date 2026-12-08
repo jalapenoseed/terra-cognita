@@ -1,3 +1,4 @@
+import { seeded, shuffled } from "../quiz-engine";
 import { accepts, conceptMap, scenes } from "../lingua";
 import type { Pack } from "../../apps/web/types";
 import supplementalTravel from "../../content/lingua/tutor-travel.json";
@@ -107,6 +108,16 @@ export function gradeAnswer(input: string, step: TutorStep): boolean {
     variants: { [step.conceptId]: step.accepted },
     romanization: step.romanization ? { [step.conceptId]: step.romanization } : undefined,
   } as Pack, step.conceptId, input);
+}
+
+export function replyChoices(pack: Pack, step: TutorStep, countryId: string) {
+  const seed = Array.from(countryId + step.code + step.id).reduce((hash, char) => Math.imul(hash, 31) + char.charCodeAt(0), 7);
+  const rng = seeded(seed);
+  const place = route.find(item => item.scene === step.scene)!;
+  const nearby = place.preferred.filter(id => id !== step.conceptId && hasPhrase(pack, id))
+    .map(id => makeStep(pack, step.scene, id, "recall").native);
+  const distractors = [...new Set(shuffled(nearby, rng))].filter(phrase => !gradeAnswer(phrase, step)).slice(0, 3);
+  return shuffled([step.native, ...distractors], rng);
 }
 
 export function createTutorSession(pack: Pack, difficulty: Difficulty, mastery: TutorMastery = {}, now = Date.now()): TutorSession {

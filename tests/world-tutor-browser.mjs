@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, readFileSync } from "node:fs";
+import { chmodSync, mkdirSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
 import { serve } from "./server.mjs";
 
-const pack = JSON.parse(readFileSync(new URL("../content/lingua/ja.json", import.meta.url), "utf8"));
 const server = await serve();
 const kind = process.env.BROWSER || "chromium";
 const resultsDir = `test-results/${kind}`;
@@ -23,9 +22,10 @@ async function next(page) {
   if (s.steps[s.index].kind === "teach") await button(page, "Pocket this phrase").click();
   else await page.locator(".wt-feedback .wt-primary").click();
 }
+const replyGroup = page => page.getByRole("group", { name: "Choose your reply", exact: true });
+const replyButtons = page => replyGroup(page).getByRole("button");
 async function reply(page, value) {
-  await page.getByRole("textbox", { name: "Your reply in Japanese", exact: true }).fill(value);
-  await button(page, "Check my reply").click();
+  await replyGroup(page).getByRole("button", { name: value, exact: true }).click();
   await page.locator(".wt-feedback").waitFor();
 }
 const dispatchDestinations = {
@@ -36,8 +36,7 @@ const dispatchDestinations = {
 };
 async function runDispatch(page, countryId, wrongFirst = false) {
   const beforeLesson = await state(page), beforeJournal = await journal(page);
-  const input = page.locator("#tutor-answer");
-  const draftBefore = await input.count() ? await input.inputValue() : null;
+  const choicesBefore = await replyButtons(page).allTextContents();
   await button(page, "Map challenge").click();
   const dispatch = page.getByTestId("atlas-dispatch");
   await dispatch.waitFor();
@@ -97,7 +96,7 @@ async function runDispatch(page, countryId, wrongFirst = false) {
   await page.screenshot({ path: `${resultsDir}/dispatch-${countryId}-result.png`, fullPage: true, animations: "disabled" });
   await dispatch.locator(".ad-message").getByRole("button", { name: "Return to your conversation", exact: true }).click();
   await dispatch.waitFor({ state: "detached" });
-  if (draftBefore !== null) assert.equal(await input.inputValue(), draftBefore, "returning from map practice must preserve the unfinished reply");
+  assert.deepEqual(await replyButtons(page).allTextContents(), choicesBefore, "returning from map practice must preserve the choices");
   await page.waitForFunction(() => document.activeElement?.textContent?.includes("Map challenge"));
   if (wrongFirst) {
     await button(page, "Map challenge").click();
@@ -105,7 +104,7 @@ async function runDispatch(page, countryId, wrongFirst = false) {
     await page.keyboard.press("Escape");
     await dispatch.waitFor({ state: "detached" });
     assert.deepEqual(await state(page), beforeLesson, "Escape should return to the same language turn");
-    if (draftBefore !== null) assert.equal(await input.inputValue(), draftBefore);
+    assert.deepEqual(await replyButtons(page).allTextContents(), choicesBefore);
   }
 }
 async function rehearse(page) {
@@ -256,10 +255,15 @@ try {
   const before = await state(page);
   const first = before.steps[before.index];
   const identity = await page.locator(".wt-world svg path").evaluateAll(paths => paths.map(p => p.getAttribute("d")));
-  await reply(page, "this is not a Japanese phrase");
+  const alternatives = await replyButtons(page).allTextContents();
+  assert(alternatives.length >= 3 && new Set(alternatives).size === alternatives.length);
+  assert.equal(alternatives.filter(choice => choice === first.native).length, 1);
+  const wrongPhrase = alternatives.find(choice => !first.accepted.includes(choice));
+  assert(wrongPhrase, "there must be an incorrect reply to test");
+  await reply(page, wrongPhrase);
   const wrong = await state(page);
   assert.equal(await page.getByTestId("tutor-street").getAttribute("data-reaction"), "miss", "street should respond to a missed reply");
-  assert.deepEqual(wrong.feedback, { correct: false, unaided: false, answer: "this is not a Japanese phrase" });
+  assert.deepEqual(wrong.feedback, { correct: false, unaided: false, answer: wrongPhrase });
   const retryAt = wrong.steps.findIndex(s => s.conceptId === first.conceptId && s.kind === "recall" && s.retry);
   assert(retryAt > wrong.index, "mistake must schedule a later recall");
   assert(wrong.steps.slice(wrong.index + 1, retryAt).filter(s => s.kind === "recall").length >= 2,
@@ -280,8 +284,8 @@ try {
   assert.equal(hintedStep.kind, "recall");
   const beforeHintJournal = await journal(page);
   await button(page, "I need a phrase").click();
-  await reply(page, pack.romanization[hintedStep.conceptId]);
-  assert.equal((await state(page)).feedback.correct, true, "taught romanization should be accepted");
+  await reply(page, hintedStep.native);
+  assert.equal((await state(page)).feedback.correct, true, "choosing the model reply after a hint should succeed");
   assert.equal((await state(page)).feedback.unaided, false, "phrasebook use cannot earn unaided recall");
   const afterHintJournal = await journal(page);
   const hintedKey = `lang:ja:${hintedStep.conceptId}`;
@@ -296,7 +300,7 @@ try {
     assert(attempts++ < 30, "journey did not terminate after bounded retries");
     const s = await state(page), step = s.steps[s.index];
     if (step.kind === "recall" && !s.feedback) {
-      await reply(page, pack.romanization[step.conceptId] || pack.phrases[step.conceptId]);
+      await reply(page, step.native);
       assert.equal((await state(page)).feedback.correct, true);
       assert.equal(await page.getByTestId("tutor-street").getAttribute("data-reaction"), "correct", "street should respond to a recalled reply");
     }
@@ -331,50 +335,63 @@ try {
   await noOverflow(page, "320px recall");
   await page.screenshot({ path: `${resultsDir}/tutor-phone-recall.png`, fullPage: true, animations: "disabled" });
 
-  const draft = "My unfinished reply";
-  const replyInput = page.getByRole("textbox", { name: "Your reply in Japanese", exact: true });
-  await replyInput.fill(draft);
+  const choices = await replyButtons(page).allTextContents();
+  const firstReply = replyButtons(page).first();
   const switchingState = await state(page);
   await page.reload();
-  await replyInput.waitFor();
-  assert.equal(await replyInput.inputValue(), draft, "reload must preserve an unfinished written reply");
+  await firstReply.waitFor();
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices, "reload must preserve the choices and their order");
   assert.deepEqual(await state(page), switchingState, "restoring a reply cannot grade it");
   await page.getByRole("button", { name: "Radio", exact: true }).click();
   assert.equal(await page.locator(".world-tutor").getAttribute("data-mode"), "radio");
   assert.equal(await page.getByRole("button", { name: "Radio", exact: true }).getAttribute("aria-pressed"), "true");
-  assert.equal(await replyInput.inputValue(), draft, "Street → Radio must preserve the written reply");
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices, "Street → Radio must preserve the choices");
   assert.deepEqual(await state(page), switchingState, "mode switches cannot reset the learning route");
   await noOverflow(page, "320px radio recall");
   const streetMode = page.getByRole("button", { name: "Street", exact: true });
   await streetMode.focus();
   await streetMode.press("Enter");
   assert.equal(await page.locator(".world-tutor").getAttribute("data-mode"), "street");
-  assert.equal(await replyInput.inputValue(), draft, "Radio → Street must preserve the written reply");
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices, "Radio → Street must preserve the choices");
   assert.deepEqual(await state(page), switchingState);
   const talk = page.getByTestId("street-interact");
   await talk.focus();
   await talk.press("Enter");
-  assert(await replyInput.evaluate(input => document.activeElement === input), "talk action should focus a recall reply with the keyboard");
-  assert.equal(await replyInput.inputValue(), draft);
+  assert(await firstReply.evaluate(choice => document.activeElement === choice), "talk action should focus a recall reply with the keyboard");
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices);
   assert.equal((await state(page)).hinted, false, "talking during recall cannot reveal the answer or consume a hint");
   const clerk = page.getByTestId("street-clerk");
   assert((await clerk.getAttribute("aria-label")).startsWith("Approach "), "the person in the scene must have an accessible interaction name");
   await clerk.click();
-  assert(await replyInput.evaluate(input => document.activeElement === input), "clicking the person should open the same recall interaction");
-  assert.equal(await replyInput.inputValue(), draft);
+  assert(await firstReply.evaluate(choice => document.activeElement === choice), "clicking the person should open the same recall interaction");
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices);
   const cat = page.getByTestId("street-cat");
   assert.equal(await cat.getAttribute("aria-label"), "Pet the platform cat");
   await cat.focus();
   await cat.press("Enter");
   await page.locator('[data-testid="tutor-street"][data-cat="awake"]').waitFor();
   assert.deepEqual(await state(page), switchingState, "the scenery interaction cannot consume or answer a lesson");
-  assert.equal(await replyInput.inputValue(), draft);
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices);
   await page.getByRole("button", { name: "Mute sound effects", exact: true }).click();
   assert(await page.getByRole("button", { name: "Enable sound effects", exact: true }).isVisible(), "effects must be mutable from the game controls");
-  assert.equal(await replyInput.inputValue(), draft);
+  assert.deepEqual(await replyButtons(page).allTextContents(), choices);
   await page.getByRole("button", { name: "Enable sound effects", exact: true }).click();
   assert.deepEqual(await state(page), switchingState, "audio settings cannot change a reply or its grade");
   await runDispatch(page, "JPN", true);
+  await page.goto(server.url + "/#tutor/BOL");
+  await button(page, "I know some Spanish").click();
+  const boliviaChoices = replyGroup(page);
+  await boliviaChoices.waitFor();
+  assert.equal(await page.locator(".world-tutor").getByRole("textbox").count(), 0, "the Bolivia lesson must be playable without a keyboard");
+  const boliviaKey = "terra-cognita.tutor.v1:BOL:es";
+  const bolivia = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), boliviaKey);
+  const spanishPhrase = bolivia.steps[bolivia.index].native;
+  await noOverflow(page, "320px Spanish reply choices");
+  await boliviaChoices.getByRole("button", { name: spanishPhrase, exact: true }).tap();
+  await page.locator(".wt-feedback").waitFor();
+  const graded = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), boliviaKey);
+  assert.equal(graded.feedback.answer, spanishPhrase);
+  assert.equal(graded.feedback.correct, true, "tapping a single Spanish reply must grade it without typing or confirmation");
   await context.close();
 
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -444,7 +461,7 @@ try {
     await dispatchContext.close();
   }
   assert.deepEqual(errors, []);
-  console.log("PASS", kind, "local story: contextual teaching, written recall, romanization, assisted scoring, delayed retry, saved resume, bounded completion, two-view phrase rehearsal, draft persistence, four-country history/geography dispatch, phone/desktop layout, interactive Street and tuned Radio modes");
+  console.log("PASS", kind, "local story: contextual teaching, multiple-choice replies in Japanese and Bolivian Spanish, assisted scoring, delayed retry, saved resume, bounded completion, two-view phrase rehearsal, stable choices across reloads and navigation, four-country history/geography dispatch, phone/desktop layout, interactive Street and tuned Radio modes");
 } catch (error) {
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: `${resultsDir}/tutor-failure.png`, fullPage: true, animations: "disabled" }).catch(() => {});

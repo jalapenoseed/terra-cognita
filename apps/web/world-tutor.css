@@ -212,3 +212,28 @@
   .phr-build-heading > span { font-size: 12px; }
   .world-tutor .phr-view-model, .phr-build .phr-study-actions .wt-subtle { font-size: 13px; }
 }
+
+.wt-reply-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 8px;
+  margin-block: 12px;
+}
+.wt-reply-choices button {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #547078;
+  border-radius: 10px;
+  background: #193035;
+  color: #fff5dc;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.wt-reply-choices button:is(:hover, :focus-visible) {
+  border-color: #ffcf81;
+  background: #264247;
+}
+.wt-reply-choices button:active { background: #385358; }

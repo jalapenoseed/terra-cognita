@@ -10,7 +10,7 @@ import AtlasDispatch, { hasAtlasDispatch } from "./AtlasDispatch";
 import { encounterReaction } from "./tutor-reactions";
 import { playExpeditionCue, playTutorProp } from "./audio";
 import {
-  createTutorSession, hintTutor, answerTutor, advanceTutor, readTutorSession,
+  createTutorSession, replyChoices, hintTutor, answerTutor, advanceTutor, readTutorSession,
   type TutorSession,
 } from "../../packages/expedition-tutor/model";
 import "./world-tutor.css";
@@ -39,17 +39,6 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     try { return readTutorSession(localStorage.getItem(storageKey), pack); } catch { return null; }
   });
   const step = session?.steps[session.index];
-  const draftId = session && !session.complete && step ? `${session.index}:${step.id}` : "";
-  const draftStorageKey = `${storageKey}:draft`;
-  const [draft, setDraft] = useState<{ id: string; text: string }>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(draftStorageKey) || "null");
-      if (saved?.id === draftId && typeof saved.text === "string" && saved.text.length <= 350) return saved;
-    } catch { /* A missing draft never prevents a lesson. */ }
-    return { id: draftId, text: "" };
-  });
-  const typed = draft.id === draftId ? draft.text : "";
-  const setTyped = (text: string) => setDraft({ id: draftId, text });
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const dispatchTrigger = useRef<HTMLButtonElement>(null);
   const [saveMessage, setSaveMessage] = useState("");
@@ -65,7 +54,7 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     window.history.replaceState(window.history.state, "", url);
     playExpeditionCue("select", soundEnabled);
   }
-  const input = useRef<HTMLInputElement>(null);
+  const firstChoice = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const live = useRef<TutorSession | null>(session);
   const voice = useTutorVoice(pack);
@@ -81,18 +70,12 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     catch { setSaveMessage("Your journey is playable, but this browser could not save it."); }
   }
   function start(difficulty: "guided" | "recall") {
-    voice.clear(); setDraft({ id: "", text: "" }); setHintOpen(false); commit(createTutorSession(pack, difficulty, mastery)); cue("travel");
+    voice.clear(); setHintOpen(false); commit(createTutorSession(pack, difficulty, mastery)); cue("travel");
   }
   useEffect(() => {
     setHintOpen(false); voice.clear();
     if (session) heading.current?.focus({ preventScroll: true });
   }, [session?.index, session?.complete]);
-  useEffect(() => {
-    try {
-      if (step?.kind === "recall" && !session?.feedback && !session?.complete) localStorage.setItem(draftStorageKey, JSON.stringify({ id: draftId, text: typed }));
-      else localStorage.removeItem(draftStorageKey);
-    } catch { /* The answer remains editable when browser storage is unavailable. */ }
-  }, [typed, draftId, session?.feedback, session?.complete]);
   function closeDispatch() {
     setDispatchOpen(false);
     requestAnimationFrame(() => dispatchTrigger.current?.focus({ preventScroll: true }));
@@ -110,11 +93,10 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     if (step.kind !== "teach" && !session?.feedback) reveal();
     voice.speak(step.native);
   }
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
+  function submit(reply: string) {
     const now = live.current;
-    if (!now || now.complete || now.feedback || !typed.trim()) return;
-    const next = answerTutor(now, typed.trim());
+    if (!now || now.complete || now.feedback) return;
+    const next = answerTutor(now, reply);
     const feedback = next.feedback;
     if (!feedback) return;
     commit(next);
@@ -147,7 +129,7 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
     if (feedback) return advance();
     if (step?.kind === "teach") return hear();
     // Starting a conversation in the scene never spends a hint.
-    input.current?.focus();
+    firstChoice.current?.focus();
   }
   const stageProps = {
     scene: scene === "evening" ? "home" as const : scene,
@@ -186,17 +168,20 @@ function TutorJourney({ country, pack, onRecord, onLeave, onDossier, onLanguage,
             <div className="wt-encounter-top"><span><LocationIcon size={16}/> {step.npc}</span><small>{session.index + 1} / {session.steps.length}</small></div>
             <div className="wt-progress" aria-label={`${Math.round(progress * 100)} percent through journey`}><span style={{ width: `${progress * 100}%` }} /></div>
             <div className="wt-dialogue" key={step.id + session.index} data-testid="tutor-step" data-concept={step.conceptId} data-kind={step.kind}>
-              <div className="wt-turn-label"><span>{step.kind === "teach" ? "Meet the phrase" : feedback ? "The conversation continues" : "Your turn to speak"}</span>{step.kind === "recall" && !feedback && <small>From memory</small>}</div>
+              <div className="wt-turn-label"><span>{step.kind === "teach" ? "Meet the phrase" : feedback ? "The conversation continues" : "Choose your reply"}</span>{step.kind === "recall" && !feedback && <small>{pack.name}</small>}</div>
               <h2 ref={heading} tabIndex={-1}>{step.prompt}</h2>
               {step.kind === "teach" ? <>
                 <PhraseRehearsal key={step.id + step.native} native={step.native} english={step.english} locale={pack.locale} storageKey={`${storageKey}:rehearsal:${step.id}`} onTap={() => playExpeditionCue("select", soundEnabled)} onHear={hear} onPocket={advance} model={<><Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />{step.note && <p className="wt-language-note">{step.note}</p>}</>} />
-              </> : !feedback ? <form onSubmit={submit}>
-                <label className="wt-input-label" htmlFor="tutor-answer">Your reply in {pack.name}</label>
-                <div className="wt-input-wrap"><input id="tutor-answer" ref={input} value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); }} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={350} placeholder={pack.romanization ? "Type in script or romanization…" : "What do you say?"} /><button type="submit" className="wt-send" aria-label="Check my reply" disabled={!typed.trim()}><ArrowRight size={21} /></button></div>
+              </> : !feedback ? <div>
+                <div className="wt-reply-choices" role="group" aria-label="Choose your reply">
+                  {replyChoices(pack, step, country.id).map((reply, i) => (
+                    <button key={reply} type="button" lang={pack.locale} ref={i === 0 ? firstChoice : undefined} onClick={() => submit(reply)}>{reply}</button>
+                  ))}
+                </div>
                 <div className="wt-recall-tools"><button type="button" className="wt-subtle" onClick={reveal}><Lightbulb size={15} /> {session.hinted ? "Show phrase again" : "I need a phrase"}</button><button type="button" className="wt-subtle" onClick={hear}><Volume2 size={15} /> Hear it · assisted</button></div>
                 {(hintOpen || session.hinted) && <div className="wt-hint" role="status"><span>Phrasebook open · practice attempt</span><Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} /></div>}
-              </form> : <div className={`wt-feedback ${feedback.correct ? "right" : "miss"}`} role="status">
-                <span className="wt-verdict">{feedback.correct ? <Ticket size={18} /> : <RotateCcw size={17} />}{feedback.correct ? feedback.unaided ? "From memory" : "With your phrasebook" : "Try this phrase"}</span>
+              </div> : <div className={`wt-feedback ${feedback.correct ? "right" : "miss"}`} role="status">
+                <span className="wt-verdict">{feedback.correct ? <Ticket size={18} /> : <RotateCcw size={17} />}{feedback.correct ? feedback.unaided ? "Good choice" : "With your phrasebook" : "Try this phrase"}</span>
                 <p className="wt-reaction-line">{encounterReaction(step.conceptId, scene, feedback.correct ? feedback.unaided ? "unaided" : "assisted" : "miss")}</p>
                 <Phrase native={step.native} english={step.english} romanization={step.romanization} locale={pack.locale} />
                 <button className="wt-primary" onClick={advance}>{session.index === session.steps.length - 1 ? "Collect your ticket" : radio ? "Next transmission" : "Keep walking"} <ArrowRight size={17} /></button>
@@ -221,7 +206,7 @@ function JourneyResult({ session, locale, onHear, onRestart, onLeave, onLanguage
   const total = new Set(session.steps.map(s => s.conceptId)).size;
   return <div className="wt-result" data-testid="tutor-summary">
     <span className="wt-eyebrow"><Ticket size={17} /> Route complete</span>
-    <h2 ref={heading} tabIndex={-1}>{recalled.size} of {total} from memory.</h2>
+    <h2 ref={heading} tabIndex={-1}>{recalled.size} of {total} without hints.</h2>
     <TutorTickets session={session} locale={locale} onHear={onHear} />
     <button className="wt-primary" onClick={() => onRestart("recall")}>Next evening · recall mode <ArrowRight size={17} /></button>
     <div className="wt-result-links"><button onClick={onLanguage}>Keep learning</button><button onClick={onLeave}>Return to the world</button></div>
