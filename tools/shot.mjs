@@ -1,0 +1,12 @@
+// usage: node shot.mjs out.png page w h "js to eval"
+import { chromium } from 'playwright'; import { fileURLToPath } from 'url'; import os from 'os';
+import http from 'http'; import fs from 'fs'; import path from 'path';
+export const HOME=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'), TMP=os.tmpdir(); const R=path.resolve(process.env.ROOT||HOME+'/game'), T=HOME+'/node_modules/three';
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary'};
+export const srv=http.createServer((q,s)=>{let u=decodeURI(q.url.split('?')[0]);if(u==='/')u='/index.html';let f=u.startsWith('/three/')?T+u.slice(6):R+u;if(!fs.existsSync(f)){s.writeHead(404);return s.end()}
+ let b=fs.readFileSync(f);if(f.endsWith('.html'))b=b.toString().replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\//g,'/three/');s.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});s.end(b)});
+await new Promise(r=>srv.listen(0,r)); export const port=srv.address().port;
+export const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});
+export async function open(w,h,url='/',dpr=1){const c=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr,hasTouch:w<600});const p=await c.newPage();if(process.env.BLIND!=='0')await p.addInitScript(()=>{self.__blind=true});
+ const F=HOME+'/node_modules/@fontsource/';
+ await c.route('**/fonts.googleapis.com/**',r=>{let css='';const A=(n,file,w,st)=>{css+=`@font-face{font-family:'${n}';font-weight:${w};font-style:${st||'normal'};src:url(data:font/woff2;base64,${fs.readFileSync(file).toString('base64')}) format('woff2')}`};A('Vast Shadow',F+'vast-shadow/files/vast-shadow-latin-400-normal.woff2',400);const B=HOME+'/node_modules/@fontsource-variable/besley/files/besley-latin-wght-';A('Besley',B+'normal.woff2','400 900');A('Besley',B+'italic.woff2','400 900','italic');for(const w of [400,500,700,800])A('Alegreya Sans',F+'alegreya-sans/files/alegreya-sans-latin-'+w+'-normal.woff2',w);r.fulfill({contentType:'text/css',body:css,headers:{'access-control-allow-origin':'*'}})});p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log('['+m.type()+']',m.text().slice(0,900))});p.on('pageerror',e=>console.log('[pageerror]',e.message,(e.stack||'').split('\n')[1]));await p.goto(`http://localhost:${port}${url}`);return p}

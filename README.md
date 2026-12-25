@@ -1,53 +1,60 @@
-# Terra Cognita — Local Stories
+# Terra Cognita
 
-An immersive world tutor by Jalapeño Seed Productions. Pick a place on Earth, step into an evening journey, and find the words to make your way through a station, café and conversation. Written recall, a phrasebook and later retries turn travel phrases into practice.
+A language, history and geography game by Jalapeño Seed Productions, rebuilt from scratch.
 
-**[Play the atlas](https://jalapenoseed.github.io/terra-cognita/) · [Jalapeño Seed Arcade](https://jalapenoseed.github.io/jalapeno-arcade/)**
+You walk through three countries, and everything in them starts as black ink on paper. When you understand a word and use it, the things it names fill with color. The people you meet only speak their own language, so you learn by looking, answering, buying, playing and asking.
 
-[![Terra Cognita’s interactive globe on desktop](docs/media/v0.3/atlas-desktop.jpg)](https://jalapenoseed.github.io/terra-cognita/)
+<p>
+<img src="docs/media/globe.jpg" width="24%" alt="An engraved globe with Brazil in color and a dotted route from Mexico">
+<img src="docs/media/veracruz.jpg" width="24%" alt="Walking along the harbor in Veracruz, with a card reading el mar, the sea">
+<img src="docs/media/salvador.jpg" width="24%" alt="Salvador half in ink and half in color, with a card reading o elevador, the elevator">
+<img src="docs/media/nagasaki-shop.jpg" width="24%" alt="Ordering two castella cakes in Japanese at a shop in Nagasaki">
+</p>
 
-**Start a local story:** [An evening in Japan](https://jalapenoseed.github.io/terra-cognita/#tutor/JPN). Choose guided learning or start directly with written recall.
+| Country | Language | Where you go | Words |
+| --- | --- | --- | --- |
+| Mexico | Spanish | Veracruz harbor, a relief map you climb, Xalapa market | 95 |
+| Brazil | Portuguese | Salvador's lower city and the Pelourinho | 89 |
+| Japan | Japanese, with the reading above each word | Nagasaki harbor and a castella shop | 82 |
 
-**Explore the atlas:** [Land in Japan](https://jalapenoseed.github.io/terra-cognita/#atlas/JPN), explore its terrain and cities, then [try the passport run](https://jalapenoseed.github.io/terra-cognita/#expedition/JPN). [Watch a mobile playthrough](docs/media/v0.3/passport-gameplay.mp4).
+- **History** is a place you visit. A telescope shows the same harbor in different years.
+- **Geography** is done on the globe and the relief map, by finding places yourself.
+- **Quizzes** come after each part. You pass or fail, and you can review what you missed.
+- **Voices** cover every line, male and female to match each character. They are computer-generated.
+- Progress saves in the browser, separately for each country.
 
-Spin Earth and tap a place to fly into its region. Choose a country from the relief map or its directory. Country views show physical terrain, mapped settlements and local learning activities. The regional breadcrumb and **World** let you retrace the journey. Search jumps directly to a country or city.
+This branch replaces the earlier version of the game, which is still on `main`.
 
-## Country exploration
+## Run it
 
-Countries with one of the eight language packs open **Begin local story** as their main action. Three imagined locations teach six useful phrases per journey. Replies are typed in the target language; Japanese and Korean also accept the taught romanization. Missed phrases receive teaching and a delayed retry. Hints count as assisted practice. Returning journeys prioritize due and unseen phrases from the travel curriculum. The story and language journal save on this device.
+There is nothing to compile. The game needs a local web server and an internet connection, because Three.js and the fonts load from public CDNs.
 
-Original seeded scenery gives each country and location a stable visual identity; no geographic facts or translations are generated. Motion and effects respect player settings. Device voice playback depends on an installed voice.
+```sh
+npm start          # then open http://localhost:8080
+```
 
-Each country also has a dossier, geography practice and historical readings where available. Language opens a local phrase course when one is available, or shows the languages listed for the country. The three-stop passport run combines recall with a discovery question. Two unaided correct answers earn a stamp.
+`npm run build` writes the version to host into `dist/`. It packs the 3D data so any static host serves it. It needs GNU `sed`, so run it on Linux.
 
-**Simulations** is a separate arcade for Dominion and Energy transition. Its records are kept apart from the learning passport.
+If this branch is merged into `main`, the workflow in `.github/workflows/pages.yml` publishes it to GitHub Pages in place of the current site.
 
-- [Play Japan](https://jalapenoseed.github.io/terra-cognita/#expedition/JPN), [play Kenya](https://jalapenoseed.github.io/terra-cognita/#expedition/KEN), or [play South Korea](https://jalapenoseed.github.io/terra-cognita/#expedition/KOR).
-- [Explore Eastern Asia](https://jalapenoseed.github.io/terra-cognita/#region/eastern-asia), [land in Japan](https://jalapenoseed.github.io/terra-cognita/#atlas/JPN), or [open Simulations](https://jalapenoseed.github.io/terra-cognita/#simulations).
-- All 264 map entries retain their sourced guides. The collection includes 40 individually authored discovery cards and 22 art or photographic plates. See [coverage and provenance](docs/country-readings.md).
-- Spanish, French, German, Italian, Portuguese, Japanese, Swahili and Korean each cover all 50 travel concepts. Korean and Japanese support native script and romanization. Native-speaker review is pending.
-- The PWA stores learning, stamps and unfinished runs in this browser. Music, effects, motion and text size are configurable. No paid map or voice service is required.
+## Test it
 
-## Game modes
+```sh
+npm install && npx playwright install chromium
+node tools/playtest.mjs jp 390 844
+```
 
-- Atlas and rotatable globe with 264 selectable geographical units, 1,320 cities, 379 named water features and illustrated field guides. Some territories have separate records. Country profiles link their source metadata.
-- Geography sessions include capital recall, map picking, region recognition, a UTC daily draw, optional timers and regional practice.
-- Lingua has eight complete 50-concept packs, recognition and written practice, device voice playback, usage notes and bilingual hotel dialogues. Native-speaker review is pending.
-- Chronos includes 36 sourced historical events across 18 countries, a chronological-order game, and geographic site markers.
-- Dominion's first economic campaign has adjacent charters, upgrades, research, trade, two AI settings and scored matches. The first simulation models fictional renewable-energy adoption with grants, network effects, a deadline and a measurable target.
-- Offline-capable PWA with one local journal, review dates, streaks, learning accuracy and earned mastery.
-- Local music and cues, browser speech, accessibility preferences, and mobile portrait/landscape layouts.
+The playtest finishes a country with real taps and reports overlapping panels, targets a finger can't reach and errors. The options are at the top of the file. Use `mx`, `br` or `jp`.
 
-## Run and verify
+## Where things are
 
-Use Node 22+ and npm. Run `npm ci`, then `npm run dev`. Use `npm test` for content and deterministic model checks. `npm run build` checks TypeScript and writes a self-contained site to `dist/`. Full browser instructions are in [Testing](docs/testing.md).
+- `game/js/` is the engine. `mx/`, `br/` and `jp/` hold one country each: its words, story, quizzes, translations and scenery.
+- `game/people/`, `game/tex/`, `game/ao/` and `game/voice/` hold characters, textures, baked shading and recordings.
+- `tools/` makes those files. Rebuilding the characters needs MPFB, and re-recording the voices needs the speech models. Both are linked in the credits.
 
-## Project documents
+See [adding a country](docs/adding-a-country.md) and [credits and licenses](docs/credits.md).
 
-[Design and roadmap](docs/design.md) · [Architecture and schema](docs/architecture.md) · [Content contributions](docs/contributing-content.md) · [Asset register](docs/licenses.md) · [World data and boundary policy](docs/world-sources.md) · [Deployment](docs/deployment.md) · [Changelog](CHANGELOG.md)
+## Not done yet
 
-Independent packs are credited separately. The machine-readable country database is distributed under ODbL 1.0. See the register before reusing assets or data.
-
-## Gameplay and evidence
-
-[Desktop globe](docs/media/v0.3/atlas-desktop.jpg) · [Phone globe](docs/media/v0.3/atlas-mobile.jpg) · [Japan phrase encounter](docs/media/v0.3/japan-phrase.jpg) · [Passport stamp](docs/media/v0.3/japan-passport-stamp.jpg) · [Mobile gameplay](docs/media/v0.3/passport-gameplay.mp4) · [Country guides edition verification](docs/field-edition-verification.md)
+- Native speakers have not reviewed the Spanish, Portuguese or Japanese.
+- Pronunciation teaching is planned for later.

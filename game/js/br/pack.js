@@ -1,0 +1,31 @@
+// Brazil, in Brazilian Portuguese: Salvador, the city on two floors.
+import { V } from '../clay.js';
+import { LEX, NOTES, GLOSS, NUM } from './words.js';
+import { BEATS, finale, FEM } from './story.js';
+import { QUIZ, ORDER } from './quiz.js';
+import { english } from './en.js';
+import { porto, pelo } from './salvador.js';
+const up = s => s.charAt(0).toUpperCase() + s.slice(1), Ql = t => /^(o que|onde|quanto|como|qual|que cor)\b/.test(t), clean = w => LEX[w].es.split(' / ')[0].replace(/[…?!]/g, '');
+const nameOf = t => { const w = LEX[t.word]; if (!w) return null; if (t.word === 'mar') return 'o mar'; if (/^(dendê|vatapá)$/.test(t.word)) return w.es; const s = clean(t.word) + (t.adj ? ' ' + t.adj : t.cor ? ' ' + FEM[t.cor] : ''); return t.word === 'cidade' ? 'a ' + s : w.a ? (w.a === 'a' ? 'uma ' : 'um ') + s : s; };
+const the = id => (LEX[id].a ? LEX[id].a + ' ' : '') + LEX[id].es, theOf = t => (LEX[t.word].a ? LEX[t.word].a + ' ' : '') + clean(t.word) + (t.adj ? ' ' + t.adj : ''), fem = id => /malagueta/.test(id || ''), N = (n, id) => fem(id) ? ['', 'uma', 'duas', 'três', 'quatro', 'cinco'][n] || '' : NUM[n];
+const GD = { 'm:acaraje': ['acarajé', 'acarajés'], 'm:coco': ['coco', 'cocos'], 'm:malagueta': ['pimenta', 'pimentas'], 'm:camarao': ['camarão', 'camarões'] }, amt = (id, n) => `${N(n, id)} ${GD[id][n > 1 ? 1 : 0]}`, seq = (n, id) => Array.from({ length: n }, (_, k) => k ? N(k + 1, id) : up(N(1, id))).join(', ');
+export default {
+  id: 'br', code: 'pt', bcp: 'pt-BR', langName: 'Portuguese', LEX, NOTES, GLOSS, NUM, voices: 'br/', friend: 'amigo', the,
+  ui: { you: 'Eu', next: 'Vamos', here: 'Aqui!', done: 'Pronto!', pass: 'Aprovado', fail: 'Reprovado', exam: 'Prova', sea: 'o mar', type: 'Escreve aqui' }, finalWord: 'Salvador',
+  verbs: /^(quero|eu me chamo|são|é|põe|oi|obrigad|sim|não|de nada|tchau|bom dia|boa tarde|tudo bem|o que|onde|quanto|muito)/i, nameTile: /^eu me chamo$/i, townTile: /^$/, needsMore: /…$|^eu me chamo$/i, myName: n => 'Eu me chamo ' + n,
+  sex: { yo: 'm', ze: 'm', dalva: 'f', bia: 'f' }, names: { ze: 'Zé', dalva: 'Dona Dalva', bia: 'Bia' }, first: ['yo', 'ze'], later: ['dalva', 'bia'], reader: 'bia', people: ['yo', 'ze', 'dalva'], peopleLater: ['bia'],
+  looks: { acarajé: 'acaraje', pimenta: 'malagueta', camarão: 'camarao', vatapá: 'vatapa', coco: 'coco', dendê: 'dende', semente: 'tane' },
+  pics: [['acaraje', 1, 'acaraje'], ['malagueta'], ['camarao'], ['vatapa'], ['coco'], ['dende'], ['tane']],
+  english, nameOf, counts: ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'], countOf: (n, id) => fem(id) && n < 3 ? N(n, id) : null,
+  stand: { keys: ['tabuleiro', 'acarajé', 'vatapá', 'camarão', 'coco', 'pimenta', 'dendê'], probe: 'coco', who: 'dalva', count: N, right: need => `${up(need.map(n => n[2]).join(' e '))}! Obrigado.`, short: ([id, n, name]) => `Não. ${up(name)}. ${n > 1 ? seq(n, id) + '.' : ''}`.trim(), spell: need => need.map(n => up(n[2]) + (n[1] > 1 ? '. ' + seq(n[1], n[0]) : '')).join('. ') + '.',
+    errand() { const M = Object.keys(GD).sort(() => Math.random() - .5), a = 1 + (Math.random() * 5 | 0), b = 1 + (Math.random() * 5 | 0); return { need: [[M[0], a, amt(M[0], a)], [M[1], b, amt(M[1], b)]], q: `Quero ${amt(M[0], a)} e ${amt(M[1], b)}.`, words: ['', 'um', 'dois', 'três', 'quatro', 'cinco'].filter((w, i) => w && (i === a || i === b)) }; } },
+  p: {
+    no: (x, q) => x ? `Não. Isso é ${x}. ${q || ''}`.trim() : `Não. ${q || ''}`.trim(), tidy: (t, raw) => raw.replace(/([^.?!])$/, Ql(t) ? '$1?' : '$1.'), what: 'O que é isso?', whatId: 'o que é isso', is: t => `É ${nameOf(t)}.`, yesIs: t => `Sim, é ${nameOf(t)}.`, just: x => up(x.split(' / ')[0]) + '.', look: x => `Olha. ${up(x)}.`, here: x => x.replace(/\.$/, '') + '. Aqui.', now: 'E agora?', exam: '{n}, agora… uma prova.', hi: 'Oi, {n}!', bye: 'Valeu, {n}! Até logo.', good: 'Isso! Muito bem.', dir: { w: 'Mais a oeste.', e: 'Mais a leste.', n: 'Mais ao norte.', s: 'Mais ao sul.' },
+    where: t => t.cor ? `Quero uma fita ${FEM[t.cor]}.` : `Onde está ${theOf(t)}?`, nameIt: (t, others) => ({ tray: ['é', 'um', 'uma', ...[t.word, ...others].slice(0, 5).map(clean).sort()], model: `É ${LEX[t.word].a === 'a' ? 'uma ' : 'um '}${clean(t.word)}` }),
+    async other(G, f, t, o) { const say = (x, q = {}) => G.say(f, x, { auto: 1300, look: false, ...q }); let m; if (/nao entendi|outra vez|devagar|nao sei/.test(t)) await say(o.q ? 'Claro, devagar. ' + o.q : 'Claro.', { rate: .65 }); else if ((m = t.match(/onde (?:esta|estao|fica) (?:o |a |os |as )?(.+)/))) { const key = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), id = Object.keys(LEX).find(k => key(clean(k)) === m[1] || key(k) === m[1]), th = id && G.thingOf(id); if (th) { await say('Ali!', { look: th, point: th }); G.learn([id, 'onde está'], 'said', th.at); } else await say('Não sei.', { mood: 'huh' }); } else if (/^(oi|ola|bom dia|boa tarde)/.test(t) && !/^(oi|bom|boa)/i.test(o.model)) await say('Oi!', { mood: 'wave' }); else if (/^obrigad/.test(t)) await say('De nada.'); else { f.mood('huh'); G.voice.no(); await say(o.recast?.(t) || 'Como? Não entendi.'); } },
+  },
+  splice(s, one) { let m; if ((m = s.match(/^(Não|Sim), (.+)$/)) && one(m[2]) && one(m[1] + '.')) return [[one(m[1] + '.'), .1], [one(m[2]), .2]]; if ((m = s.match(/^(Quero )?(.+?) e (.+?)[.!]$/i)) && one((m[1] || '') + m[2]) && one('e ' + m[3])) return [[one((m[1] || '') + m[2]), 0], [one('e ' + m[3]), .2]]; return null; },
+  tune: { base: 196, step: 2100, keep: .94, ring: 1.7, hits: [[0, 0, .20], [.25, 2, .10], [.375, 3, .09], [.5, 1, .12], [.75, 2, .11], [1, 0, .15], [1.125, 3, .10], [1.375, 2, .11], [1.5, 1, .12], [1.75, 3, .09]].map(([a, p, v]) => [a * 1050, p, v]), ch: [[0, 7, 11, 16], [9, 16, 19, 24], [2, 9, 12, 17], [7, 14, 17, 21]] },
+  places: { porto: { name: 'Salvador', make: porto, at: [1.4, 0, 5.0], sea: [.5, 520], first: { t: V(.8, 2.6, .4), yaw: 0, pitch: .12, dist: 11.6 }, after(G, P) { P.onfly = () => G.voice.flap(); } }, pelo: { name: 'Pelourinho', make: pelo, at: [0, 0, 6.4], sea: [.03, 900], after(G, P) { P.onfly = () => G.voice.flap(); } }, globe: { name: 'O mundo', sea: [.04, 520] } },
+  beats: BEATS, quiz: QUIZ, order: ORDER, finale, home: 'porto',
+};

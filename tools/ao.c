@@ -1,0 +1,17 @@
+// Ambient occlusion per vertex, by tracing rays through a BVH.  in: nv nt nq | v[nv*3] | t[nt*3] | q[nq*6](pos,normal) ; out: float[nq]
+// gcc -O3 -march=native -ffast-math -fopenmp ao.c -o ao -lm ;  ./ao in out rays maxdist ground
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+typedef struct{float lo[3],hi[3];int a,n;}Nd; static float*V;static int*T,*O;static Nd*B;static int nb=0;static float*Ce;
+static void bx(int s,int e,Nd*n){for(int k=0;k<3;k++){n->lo[k]=1e9;n->hi[k]=-1e9;}for(int i=s;i<e;i++)for(int j=0;j<3;j++){float*p=V+3*T[3*O[i]+j];for(int k=0;k<3;k++){if(p[k]<n->lo[k])n->lo[k]=p[k];if(p[k]>n->hi[k])n->hi[k]=p[k];}}}
+static int build(int s,int e){int me=nb++;bx(s,e,&B[me]);if(e-s<=4){B[me].a=s;B[me].n=e-s;return me;}float d[3];int ax=0;for(int k=0;k<3;k++){d[k]=B[me].hi[k]-B[me].lo[k];if(d[k]>d[ax])ax=k;}float mid=.5f*(B[me].hi[ax]+B[me].lo[ax]);int i=s,j=e-1;while(i<=j){if(Ce[3*O[i]+ax]<mid)i++;else{int t=O[i];O[i]=O[j];O[j]=t;j--;}}if(i==s||i==e){i=(s+e)/2;}
+ B[me].n=0;build(s,i);int r=build(i,e);B[me].a=r;return me;}
+static int hit(const float*o,const float*d,float tm){float iv[3]={1/(fabsf(d[0])<1e-8?1e-8f:d[0]),1/(fabsf(d[1])<1e-8?1e-8f:d[1]),1/(fabsf(d[2])<1e-8?1e-8f:d[2])};int st[64],sp=0;st[sp++]=0;while(sp){int i=st[--sp];Nd*n=&B[i];float t0=0,t1=tm;for(int k=0;k<3;k++){float a=(n->lo[k]-o[k])*iv[k],b=(n->hi[k]-o[k])*iv[k];if(a>b){float c=a;a=b;b=c;}if(a>t0)t0=a;if(b<t1)t1=b;}if(t0>t1)continue;if(n->n){for(int q=n->a;q<n->a+n->n;q++){float*A=V+3*T[3*O[q]],*Bq=V+3*T[3*O[q]+1],*C=V+3*T[3*O[q]+2],e1[3],e2[3],p[3],s[3],r[3];for(int k=0;k<3;k++){e1[k]=Bq[k]-A[k];e2[k]=C[k]-A[k];s[k]=o[k]-A[k];}p[0]=d[1]*e2[2]-d[2]*e2[1];p[1]=d[2]*e2[0]-d[0]*e2[2];p[2]=d[0]*e2[1]-d[1]*e2[0];float de=e1[0]*p[0]+e1[1]*p[1]+e1[2]*p[2];if(fabsf(de)<1e-12f)continue;float id=1/de,u=(s[0]*p[0]+s[1]*p[1]+s[2]*p[2])*id;if(u<0||u>1)continue;r[0]=s[1]*e1[2]-s[2]*e1[1];r[1]=s[2]*e1[0]-s[0]*e1[2];r[2]=s[0]*e1[1]-s[1]*e1[0];float v=(d[0]*r[0]+d[1]*r[1]+d[2]*r[2])*id;if(v<0||u+v>1)continue;float t=(e2[0]*r[0]+e2[1]*r[1]+e2[2]*r[2])*id;if(t>1e-4f&&t<tm)return 1;}}else{st[sp++]=n->a;st[sp++]=i+1;}}return 0;}
+int main(int c,char**v){FILE*f=fopen(v[1],"rb");int h[3];fread(h,4,3,f);int nv=h[0],nt=h[1],nq=h[2];V=malloc(12L*nv);T=malloc(12L*nt);float*Q=malloc(24L*nq);fread(V,12,nv,f);fread(T,12,nt,f);fread(Q,24,nq,f);fclose(f);int R=atoi(v[3]);float md=atof(v[4]);int gr=atoi(v[5]);
+ O=malloc(4L*nt);Ce=malloc(12L*nt);B=malloc(sizeof(Nd)*(2L*nt+8));for(int i=0;i<nt;i++){O[i]=i;for(int k=0;k<3;k++)Ce[3*i+k]=(V[3*T[3*i]+k]+V[3*T[3*i+1]+k]+V[3*T[3*i+2]+k])/3;}build(0,nt);float*A=malloc(4L*nq);
+ #pragma omp parallel for schedule(dynamic,256)
+ for(int i=0;i<nq;i++){float*q=Q+6*i,n[3]={q[3],q[4],q[5]},t[3],b[3];if(fabsf(n[1])<.9f){t[0]=n[2];t[1]=0;t[2]=-n[0];}else{t[0]=0;t[1]=-n[2];t[2]=n[1];}float l=1/sqrtf(t[0]*t[0]+t[1]*t[1]+t[2]*t[2]+1e-12f);for(int k=0;k<3;k++)t[k]*=l;b[0]=n[1]*t[2]-n[2]*t[1];b[1]=n[2]*t[0]-n[0]*t[2];b[2]=n[0]*t[1]-n[1]*t[0];float rot=fmodf(i*.61803f,1),s=0;float o[3];for(int k=0;k<3;k++)o[k]=q[k]+n[k]*.004f;
+  for(int r=0;r<R;r++){float u=(r+.5f)/R,ph=6.2831853f*fmodf(r*.61803399f+rot,1),z=sqrtf(1-u),x=sqrtf(u)*cosf(ph),y=sqrtf(u)*sinf(ph),d[3];for(int k=0;k<3;k++)d[k]=t[k]*x+b[k]*y+n[k]*z;if(gr&&d[1]<-.02f&&(o[1]/-d[1])<md)continue;if(!hit(o,d,md))s+=1;}A[i]=s/R;}
+ f=fopen(v[2],"wb");fwrite(A,4,nq,f);fclose(f);return 0;}

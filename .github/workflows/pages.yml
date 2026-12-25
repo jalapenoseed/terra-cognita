@@ -1,4 +1,4 @@
-name: Verify and publish atlas
+name: Build and publish the game
 on:
   push:
     branches: [main]
@@ -7,59 +7,22 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: atlas-${{ github.ref }}
+  group: game-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  verify:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    # Match the Playwright version in package-lock.json. The image includes all three browsers and native libraries.
-    container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: npm run playtest
-        env:
-          FULL_QA: '1'
-      - name: Start a virtual audio output for browser listening tests
-        run: |
-          if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
-            apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
-          fi
-          install -d -m 700 -o pwuser -g pwuser /tmp/terra-audio
-          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pulseaudio --start --exit-idle-time=-1 --log-target=stderr
-          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl load-module module-null-sink sink_name=terra_test_output
-          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl set-default-sink terra_test_output
-          runuser -u pwuser -- env XDG_RUNTIME_DIR=/tmp/terra-audio pactl get-default-sink
-          echo "PULSE_SERVER=unix:/tmp/terra-audio/pulse/native" >> "$GITHUB_ENV"
-          echo "PULSE_COOKIE=/home/pwuser/.config/pulse/cookie" >> "$GITHUB_ENV"
-      - run: runuser -u pwuser --preserve-environment -- npm run playtest
-        env:
-          BROWSER: firefox
-      - run: runuser -u pwuser --preserve-environment -- npm run playtest
-        env:
-          BROWSER: webkit
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: browser-playtests
-          path: test-results/
-          retention-days: 7
+      - run: bash tools/build.sh
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify
+    needs: build
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}

@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body style="margin:0;height:100vh;overflow:hidden"><canvas id="c" style="width:100%;height:100%;display:block"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+import {Stage} from './js/stage.js'; import {V,loadTex} from './js/clay.js'; const q=new URLSearchParams(location.search); await loadTex();
+const s=new Stage(document.getElementById('c')); s.maxDpr=+(q.get('dpr')||2); s.msaa=+(q.get('aa')||0); s.size(); const nm=q.get('p')||'mx/veracruz'; const mod=await import('./js/'+nm+'.js'); const P=await mod[q.get('f')||nm.split('/').pop()](s); s.add('p',P); s.show('p');
+s.shop.set('ink',1);s.shop.set('tinta',1); window.S=s;window.P=P;window.V3=V; window.paint=(...k)=>{for(const x of (k[0]==='*'?[...s.shop.keys.keys()]:k))s.shop.set(x,1)};
+window.cam=(x,y,z,yaw,pitch,dist)=>s.frame({t:V(x,y,z),yaw,pitch,dist},1,true); window.go=(n=1,dt=.05)=>{for(let i=0;i<n;i++)s.tick(dt);s.render();}; window.ready=1; s.plate={l:0,t:0,r:0,b:0}; s.plateGoal={l:0,t:0,r:0,b:0};
+</script></body></html>
