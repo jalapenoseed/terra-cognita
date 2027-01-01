@@ -42,6 +42,7 @@ type Props = {
   onMapChallenge?: () => void;
   onPhrase: (code: string) => void;
   onRun: () => void;
+  onInternational:()=>void;
   onStartStory: (country: Country) => void;
 };
 
@@ -199,9 +200,7 @@ function CountryDesk(p: Props) {
               {languageNames[code]} phrases <ChevronRight size={15} />
             </button>
           ))}
-          {!packs.length && c.languageNames.length > 0 && (
-            <small>A local phrase course is still to come.</small>
-          )}
+          <button onClick={p.onInternational}><Languages size={16}/>World languages<ChevronRight size={15}/></button>
         </div>
       ) : (
         <>
@@ -289,7 +288,7 @@ export default function ExploreDesk(p: Props) {
   if (address.level === "world")
     return (
       <section className="earth-intro" aria-label="World atlas">
-        <h1>Where to?</h1>
+        <h1>Where to? <button className="intl-link" aria-label="World languages" onClick={p.onInternational}><Languages size={19}/>25</button></h1>
         <FeaturedTrips countries={p.countries} onBoard={p.onStartStory} />
         <RegionPicker onRegion={p.onRegion} />
       </section>

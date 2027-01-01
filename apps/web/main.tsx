@@ -1,3 +1,5 @@
+import International, { remember, saved } from "./International";
+import { codes, detect } from "../../packages/world-languages";
 import "./tutor-entry.css";
 import { hasAtlasDispatch } from "../../packages/atlas-dispatch/catalog";
 import React, {
@@ -145,7 +147,21 @@ const nav = [
 ] as const;
 const pos = (n: number, positive: string, negative: string) =>
   Math.abs(n).toFixed(1) + "° " + (n < 0 ? negative : positive);
+const requested = new URLSearchParams(location.search).get("world");
+const base = [requested, saved("from")].find((v): v is string => !!v && codes.includes(v)) || detect(navigator.languages || [navigator.language]);
 function App() {
+  const [international, setInternational] = useState(initialEntry.destination.screen === "atlas" && (requested !== null || (!location.hash && (saved("active") ? saved("active")==="yes" : base!=="en"))));
+  function switchAtlas(active:boolean) {
+    setMenuOpen(false);
+    remember("active",active?"yes":"no");
+    setInternational(active);
+    if (!active && requested !== null) {
+      const url=new URL(location.href);
+      url.searchParams.delete("world");
+      url.searchParams.delete("learn");
+      history.replaceState(history.state,"",url);
+    }
+  }
   const [db, setDB] = useState<Registry | null>(null),
     [loadError, fail] = useState(false),
     [showIdent, replayIdent] = useState(false),
@@ -580,6 +596,7 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (international) return;
       if (e.key === "Escape") {
         if (menuOpen) setMenuOpen(false);
         else if (controlsOpen && !layers) setControlsOpen(false);
@@ -623,6 +640,7 @@ function App() {
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [
+    international,
     screen,
     layers,
     searchOpen,
@@ -880,13 +898,14 @@ function App() {
       {title}
     </a>
   );
+  if(international && db && c) return <International countries={countries} country={c} base={saved("from") && codes.includes(saved("from")) && requested===null ? saved("from"):base} profile={profile} onRecord={(key,ok)=>setProfile(p=>record(p,key,ok))} onClose={()=>switchAtlas(false)}/>;
   if (!db || !c)
     return (
       <main className="loading">
         <img src="./compass.svg" alt="" />
         <h1>Terra Cognita</h1>
         <p>
-          {loadError
+          {international && !loadError ? "…" : loadError
             ? "The atlas could not be loaded."
             : "Opening the world atlas…"}
         </p>
@@ -1059,6 +1078,7 @@ function App() {
               onClick={() => setMenuOpen(false)}
             />
             <nav className="game-menu" aria-label="Game menu">
+              {screen==="atlas" && <button onClick={()=>switchAtlas(true)}><Languages size={18}/> World languages <ChevronRight size={15}/></button>}
               {nav.map(({ screen: mode, icon: Icon, label }) => (
                 <button
                   key={mode}
@@ -1265,6 +1285,7 @@ function App() {
         )}
         {screen === "atlas" && (
           <ExploreDesk
+            onInternational={()=>switchAtlas(true)}
             address={address}
             country={c}
             countries={countries}

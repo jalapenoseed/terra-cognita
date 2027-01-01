@@ -12,6 +12,12 @@ An immersive world tutor by Jalapeño Seed Productions. Pick a place on Earth, s
 
 Spin Earth and tap a place to fly into its region. Choose a country from the relief map or its directory. Country views show physical terrain, mapped settlements and local learning activities. The regional breadcrumb and **World** let you retrace the journey. Search jumps directly to a country or city.
 
+## World languages · preview
+
+Choose **World languages** from the atlas menu or use the language icon beside **Where to?** on this branch. Pick an interface and a learning language independently. The multilingual globe supports 25 languages, 600 directions and 50 shared travel concepts, with written, listening and choice practice, a phrasebook, review and short geography and history rounds. Translations are drafts. The original English-led stories and guides remain separate.
+
+See [World languages](docs/world-languages.md) for regional coverage, offline builds, tests, translation contributions and limitations.
+
 ## Country exploration
 
 Countries with one of the eight language packs open **Begin local story** as their main action. Three imagined locations teach six useful phrases per journey. Replies are typed in the target language; Japanese and Korean also accept the taught romanization. Missed phrases receive teaching and a delayed retry. Hints count as assisted practice. Returning journeys prioritize due and unseen phrases from the travel curriculum. The story and language journal save on this device.

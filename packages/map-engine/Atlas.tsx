@@ -24,6 +24,8 @@ import type { Country, Pair } from "../../apps/web/types";
 export type View = { lon: number; lat: number; zoom: number; globe: boolean };
 export const homeView: View = { lon: 11, lat: 14, zoom: 1, globe: false };
 type Props = {
+  label?: string;
+  continentNames?: string[];
   scope?: AtlasAddress;
   water: boolean;
   countries: Country[];
@@ -575,7 +577,7 @@ export function Atlas(props: Props) {
           pins.push(xy);
         }
       }
-      if (p.scope?.level !== "world" || !v.globe)
+      if (!p.continentNames && (p.scope?.level !== "world" || !v.globe))
         for (const [n, x, y] of oceans)
           label(n, x, y, tiny ? 13 : 17, "#c0dadd", "italic", 1.3, "#173b50b5");
       if (
@@ -583,15 +585,15 @@ export function Atlas(props: Props) {
         p.scope?.level !== "region" &&
         p.scope?.level !== "country"
       )
-        for (const [n, x, y] of continents)
+        for (const [i,[n, x, y]] of continents.entries())
           label(
-            n,
+            p.continentNames?.[i] || n,
             x,
             y,
             tiny ? 12 : Math.min(22, Math.max(15, w / 78)),
             earth ? "#fff5db" : "#304a41",
             "",
-            tiny ? 2 : 3.8,
+            p.continentNames ? 0 : tiny ? 2 : 3.8,
             earth ? "#142b35d9" : "#e9e3c190",
           );
       for (const c of p.countries) {
@@ -924,7 +926,7 @@ export function Atlas(props: Props) {
             });
           }
         }}
-        aria-label="Interactive world map. Search for a country or city for keyboard selection."
+        aria-label={props.label || "Interactive world map. Search for a country or city for keyboard selection."}
         role="img"
       />
       <span
